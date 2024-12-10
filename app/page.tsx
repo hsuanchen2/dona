@@ -46,6 +46,7 @@ export default function Home() {
       debouncedFetchData(inputValue);
     } else {
       setOptions([]);
+      debouncedFetchData.clear();
     }
   }, [inputValue, debouncedFetchData]);
 
