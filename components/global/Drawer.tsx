@@ -17,12 +17,14 @@ const DRAWER_WIDTH = 250;
 
 interface AppDrawerProps {
   mobileOpen: boolean;
+  desktopOpen: boolean;
   handleDrawerToggle: () => void;
   handleDrawerClose: () => void;
 }
 
 export default function AppDrawer({
   mobileOpen,
+  desktopOpen,
   handleDrawerToggle,
   handleDrawerClose,
 }: AppDrawerProps) {
@@ -88,12 +90,14 @@ export default function AppDrawer({
         aria-label="mailbox folders"
       >
         <Drawer
-          variant="persistent"
+          variant="temporary"
+          hideBackdrop={false}
           open={mobileOpen}
           onTransitionEnd={handleDrawerTransitionEnd}
           onClose={handleDrawerClose}
           ModalProps={{
             keepMounted: true, // Better open performance on mobile.
+            hideBackdrop: false,
           }}
           sx={{
             display: { xs: "block", sm: "none" },
@@ -106,7 +110,7 @@ export default function AppDrawer({
           {drawer}
         </Drawer>
         <Drawer
-          variant="permanent"
+          variant="persistent"
           sx={{
             display: { xs: "none", sm: "block" },
             "& .MuiDrawer-paper": {
@@ -114,7 +118,7 @@ export default function AppDrawer({
               width: DRAWER_WIDTH,
             },
           }}
-          open
+          open={desktopOpen}
         >
           {drawer}
         </Drawer>

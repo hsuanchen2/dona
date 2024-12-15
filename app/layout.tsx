@@ -8,7 +8,10 @@ import IconButton from "@mui/material/IconButton";
 import AppDrawer from "@/components/global/Drawer";
 import BreadCrumb from "@/components/global/BreadCrumb";
 import MenuOpenOutlinedIcon from "@mui/icons-material/MenuOpenOutlined";
+import LastPageOutlinedIcon from "@mui/icons-material/LastPageOutlined";
 import Divider, { dividerClasses } from "@mui/material/Divider";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import { useTheme } from "@mui/material/styles";
 import { useState } from "react";
 
 import "./globals.css";
@@ -39,10 +42,18 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState<boolean>(false);
+  const [desktopOpen, setDesktopOpen] = useState<boolean>(true);
+
+  const theme = useTheme();
+  const isLargerThanSmallScreen = useMediaQuery(theme.breakpoints.up("sm"));
 
   const handleDrawerToggle = () => {
     setMobileOpen(!mobileOpen);
+  };
+
+  const toggleDesktopDrawer = () => {
+    setDesktopOpen((prevValue) => !prevValue);
   };
 
   const handleDrawerClose = () => {
@@ -54,28 +65,41 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
         style={{ padding: 0, margin: 0 }}
       >
-        <Box sx={{ display: "flex", width: "100%", minHeight: "100vh" }}>
+        <Box sx={{ display: "flex", minHeight: "100vh" }}>
           <AppBar
             position="fixed"
             color="transparent"
             elevation={0}
             sx={{
-              width: { sm: `calc(100% - ${DRAWER_WIDTH}px)` },
+              width: {
+                sm: desktopOpen ? `calc(100% - ${DRAWER_WIDTH}px)` : "100%",
+              },
               ml: { sm: `${DRAWER_WIDTH}px` },
               borderBottom: 1,
               borderColor: "divider",
               display: "flex",
               flexDirection: "row",
               alignItems: "center",
+              transition: (theme) =>
+                theme.transitions.create(["margin", "width"], {
+                  easing: theme.transitions.easing.sharp,
+                  duration: theme.transitions.duration.leavingScreen,
+                }),
             }}
           >
             <Toolbar variant="dense" sx={{ display: "flex", gap: 1 }}>
               <IconButton
-                onClick={handleDrawerToggle}
+                onClick={
+                  isLargerThanSmallScreen ? toggleDesktopDrawer : handleDrawerToggle
+                }
                 size="small"
                 aria-label="toggleDrawer"
               >
-                <MenuOpenOutlinedIcon sx={{ color: "black" }} />
+                {!desktopOpen || !isLargerThanSmallScreen ? (
+                  <LastPageOutlinedIcon />
+                ) : (
+                  <MenuOpenOutlinedIcon />
+                )}
               </IconButton>
               <Divider
                 orientation="vertical"
@@ -87,7 +111,8 @@ export default function RootLayout({
           </AppBar>
           <AppDrawer
             mobileOpen={mobileOpen}
-            handleDrawerToggle={handleDrawerToggle}
+            desktopOpen={desktopOpen}
+            handleDrawerToggle={toggleDesktopDrawer}
             handleDrawerClose={handleDrawerClose}
           />
           <Box
@@ -95,8 +120,16 @@ export default function RootLayout({
             sx={{
               flexGrow: 1,
               p: 3,
-              width: { sm: `calc(100% - ${DRAWER_WIDTH}px)` },
-              mt: "48px", // Adjust based on your AppBar height
+              mt: "48px",
+              ml: {
+                xs: 0,
+                sm: desktopOpen ? 0 : `-${DRAWER_WIDTH}px`,
+              },
+              transition: (theme) =>
+                theme.transitions.create(["margin", "width"], {
+                  easing: theme.transitions.easing.sharp,
+                  duration: theme.transitions.duration.leavingScreen,
+                }),
             }}
           >
             {children}
