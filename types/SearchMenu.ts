@@ -6,3 +6,7 @@ export interface StockDetail {
 export interface StockOption {
   data: StockDetail[];
 }
+
+export interface ApiResponse<T> {
+  data: T;
+}

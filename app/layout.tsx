@@ -9,13 +9,11 @@ import AppDrawer from "@/components/global/Drawer";
 import BreadCrumb from "@/components/global/BreadCrumb";
 import MenuOpenOutlinedIcon from "@mui/icons-material/MenuOpenOutlined";
 import LastPageOutlinedIcon from "@mui/icons-material/LastPageOutlined";
-import Divider, { dividerClasses } from "@mui/material/Divider";
+import Divider from "@mui/material/Divider";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTheme } from "@mui/material/styles";
-import { useState } from "react";
-
+import { useState, useEffect } from "react";
 import "./globals.css";
-import { BorderLeft, DisplaySettings } from "@mui/icons-material";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -42,11 +40,14 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const theme = useTheme();
   const [mobileOpen, setMobileOpen] = useState<boolean>(false);
   const [desktopOpen, setDesktopOpen] = useState<boolean>(true);
-
-  const theme = useTheme();
   const isLargerThanSmallScreen = useMediaQuery(theme.breakpoints.up("sm"));
+
+  useEffect(() => {
+    setDesktopOpen(isLargerThanSmallScreen);
+  }, [isLargerThanSmallScreen]);
 
   const handleDrawerToggle = () => {
     setMobileOpen(!mobileOpen);
@@ -59,6 +60,7 @@ export default function RootLayout({
   const handleDrawerClose = () => {
     setMobileOpen(false);
   };
+
   return (
     <html lang="en">
       <body
@@ -80,17 +82,14 @@ export default function RootLayout({
               display: "flex",
               flexDirection: "row",
               alignItems: "center",
-              transition: (theme) =>
-                theme.transitions.create(["margin", "width"], {
-                  easing: theme.transitions.easing.sharp,
-                  duration: theme.transitions.duration.leavingScreen,
-                }),
             }}
           >
             <Toolbar variant="dense" sx={{ display: "flex", gap: 1 }}>
               <IconButton
                 onClick={
-                  isLargerThanSmallScreen ? toggleDesktopDrawer : handleDrawerToggle
+                  isLargerThanSmallScreen
+                    ? toggleDesktopDrawer
+                    : handleDrawerToggle
                 }
                 size="small"
                 aria-label="toggleDrawer"
@@ -125,11 +124,6 @@ export default function RootLayout({
                 xs: 0,
                 sm: desktopOpen ? 0 : `-${DRAWER_WIDTH}px`,
               },
-              transition: (theme) =>
-                theme.transitions.create(["margin", "width"], {
-                  easing: theme.transitions.easing.sharp,
-                  duration: theme.transitions.duration.leavingScreen,
-                }),
             }}
           >
             {children}

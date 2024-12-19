@@ -18,7 +18,7 @@ const BreadCrumb = () => {
     // 最後一個是股號，不顯示在 breadcrumb (TBD)
     if (index !== pathParams.length - 1) {
       return (
-        <Typography key={index} sx={{ color: "text.secondary" }}>
+        <Typography key={index} sx={{ color: "text.secondary", fontSize: 14 }}>
           {PathMap[item as keyof typeof PathMap]}
         </Typography>
       );
