@@ -9,6 +9,7 @@ import SearchIcon from "@mui/icons-material/Search";
 import Box from "@mui/material/Box";
 import * as echarts from "echarts";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
+import { convertInsiderOwenership } from "@/utils/utils";
 import type { StockDetail, StockOption } from "@/types/SearchMenu";
 
 const theme = createTheme({
@@ -32,25 +33,25 @@ const theme = createTheme({
 
 export default function ShareHolders() {
   const [inputValue, setInputValue] = useState<string | null>(null);
-  const [stockOnwership, setStockOnwershipData] = useState<any>(null);
+  const [stockOwnershipData, setStockOnwershipData] = useState<any>(null);
   const [options, setOptions] = useState<StockDetail[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [chartInstance, setChartInstance] = useState<echarts.ECharts | null>(
     null
   );
 
-  const getStockOnwership = async (symbol: string = "2317") => {
+  const getStockOnwership = async (symbol: string = "9934") => {
     try {
       const data = await getInsidersOnwership(symbol);
-      setStockOnwershipData(data);
-      console.log(data);
+      const convertedData = convertInsiderOwenership(data);
+      setStockOnwershipData(convertedData);
     } catch (error: any) {
       console.log(error);
     }
   };
 
   useEffect(() => {
-    getStockOnwership();
+    getStockOnwership("2542");
   }, []);
 
   useEffect(() => {
@@ -58,91 +59,82 @@ export default function ShareHolders() {
     if (chartDom) {
       const myChart = echarts.init(chartDom);
       setChartInstance(myChart);
-      const option = {
-        title: {
-          text: "Stacked Line",
-        },
-        tooltip: {
-          trigger: "axis",
-        },
-        legend: {
-          data: ["Email", "Union Ads", "Video Ads", "Direct", "Search Engine"],
-          x: "right",
-          orientation: "vertical",
-        },
-        grid: {
-          left: "3%",
-          right: "4%",
-          bottom: "3%",
-          containLabel: true,
-        },
-        toolbox: {},
-        xAxis: {
-          type: "category",
-          boundaryGap: false,
-          data: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-        },
-        yAxis: {
-          type: "value",
-        },
-        series: [
-          {
-            name: "Email",
-            type: "line",
-            stack: "Total",
-            data: [120, 132, 101, 134, 90, 230, 210],
-          },
-          {
-            name: "Union Ads",
-            type: "line",
-            stack: "Total",
-            data: [220, 182, 191, 234, 290, 330, 310],
-          },
-          {
-            name: "Video Ads",
-            type: "line",
-            stack: "Total",
-            data: [150, 232, 201, 154, 190, 330, 410],
-          },
-          {
-            name: "Direct",
-            type: "line",
-            stack: "Total",
-            data: [320, 332, 301, 334, 390, 330, 320],
-          },
-          {
-            name: "Search Engine",
-            type: "line",
-            stack: "Total",
-            data: [820, 932, 901, 934, 1290, 1330, 1320],
-          },
-        ],
-      };
-      myChart.setOption(option);
     }
+  }, []);
+
+  useEffect(() => {
+    const option = {
+      title: {
+        text: "鴻海",
+      },
+      dataset: {
+        source: stockOwnershipData,
+      },
+      tooltip: {
+        show: true,
+        trigger: "axis",
+        formatter: (params: any) => {
+          const month = params[0].axisValueLabel;
+          const currentKeys = params[0].data;
+          console.log(currentKeys);
+          const tooltipContent = params
+            .map((param: any) => {
+              // 需要把0的也顯示出來 (因 0 會被判定為 false)
+              if (
+                !currentKeys[param.seriesName] &&
+                currentKeys[param.seriesName] !== 0
+              ) {
+                return null;
+              } else {
+                return `${param.marker} ${param.seriesName}: ${
+                  currentKeys[param.seriesName]
+                }`;
+              }
+            })
+            .filter((item: any) => item !== null)
+            .join("<br/>");
+
+          return `${month}<br/>${tooltipContent}`;
+        },
+      },
+      legend: {
+        show: true,
+        x: "right",
+        orientation: "vertical",
+      },
+      grid: {
+        left: "3%",
+        right: "4%",
+        bottom: "3%",
+        containLabel: true,
+      },
+      toolbox: {},
+      xAxis: {
+        type: "category",
+      },
+      yAxis: {
+        type: "value",
+      },
+      series: stockOwnershipData
+        ? Object.keys(stockOwnershipData[0])
+            .filter((key) => key !== "date")
+            .map((key) => ({
+              type: "line",
+              smooth: true,
+              seriesLayoutBy: "row",
+              encode: { x: "date", y: key },
+              name: key,
+            }))
+        : [],
+    };
+    chartInstance?.setOption(option);
 
     return () => {
       if (chartInstance) {
         chartInstance.dispose();
       }
     };
-  }, [chartInstance]);
-
-  const [chartOption, setChartOption] = useState<any>({
-    xAxis: {
-      type: "category",
-      data: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-    },
-    yAxis: {
-      type: "value",
-    },
-    series: [
-      {
-        data: [120, 200, 150, 80, 70, 110, 130],
-        type: "bar",
-      },
-    ],
-  });
+  }, [stockOwnershipData]);
 
   const defaultProps = {
     options,
