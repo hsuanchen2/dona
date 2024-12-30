@@ -2,6 +2,7 @@
 import Autocomplete, { autocompleteClasses } from "@mui/material/Autocomplete";
 import Card from "@mui/material/Card";
 import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
 import { useState, useEffect, useMemo } from "react";
 import { debounce } from "@mui/material/utils";
 import { searchStockHolders, getInsidersOnwership } from "@/services/holders";
@@ -29,12 +30,20 @@ const theme = createTheme({
       },
     },
   },
+  palette: {
+    primary: {
+      main: "#0a2540",
+    },
+  },
 });
 
 export default function ShareHolders() {
-  const [inputValue, setInputValue] = useState<string | null>(null);
+  const [inputValue, setInputValue] = useState<string>("");
+  const [stockName, setStockName] = useState<string | null>(null);
+  const [stockSymbol, setStockSymbol] = useState<string | null>(null);
   const [stockOwnershipData, setStockOnwershipData] = useState<any>(null);
   const [options, setOptions] = useState<StockDetail[]>([]);
+  const [chartOption, setChartOption] = useState<any>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [chartInstance, setChartInstance] = useState<echarts.ECharts | null>(
     null
@@ -43,15 +52,17 @@ export default function ShareHolders() {
   const getStockOnwership = async (symbol: string = "9934") => {
     try {
       const data = await getInsidersOnwership(symbol);
-      const convertedData = convertInsiderOwenership(data);
+      const convertedData = convertInsiderOwenership(data.holders);
       setStockOnwershipData(convertedData);
+      setStockName(data.stockName);
+      setStockSymbol(data.symbol);
     } catch (error: any) {
       console.log(error);
     }
   };
 
   useEffect(() => {
-    getStockOnwership("2542");
+    getStockOnwership("2330");
   }, []);
 
   useEffect(() => {
@@ -63,20 +74,21 @@ export default function ShareHolders() {
   }, []);
 
   useEffect(() => {
+    if (chartInstance || stockOwnershipData) {
+      chartInstance?.clear();
+    }
     const option = {
-      title: {
-        text: "鴻海",
-      },
       dataset: {
         source: stockOwnershipData,
       },
       tooltip: {
+        enterable: true,
         show: true,
+        appendTo: "body",
         trigger: "axis",
         formatter: (params: any) => {
           const month = params[0].axisValueLabel;
           const currentKeys = params[0].data;
-          console.log(currentKeys);
           const tooltipContent = params
             .map((param: any) => {
               // 需要把0的也顯示出來 (因 0 會被判定為 false)
@@ -99,12 +111,13 @@ export default function ShareHolders() {
       },
       legend: {
         show: true,
-        x: "right",
-        orientation: "vertical",
+        orient: "vertical",
+        right: "1%",
+        top: "center",
       },
       grid: {
         left: "3%",
-        right: "4%",
+        right: "3%",
         bottom: "3%",
         containLabel: true,
       },
@@ -127,13 +140,9 @@ export default function ShareHolders() {
             }))
         : [],
     };
+    // setChartOption(option);
     chartInstance?.setOption(option);
-
-    return () => {
-      if (chartInstance) {
-        chartInstance.dispose();
-      }
-    };
+    console.log(option);
   }, [stockOwnershipData]);
 
   const defaultProps = {
@@ -146,7 +155,7 @@ export default function ShareHolders() {
     setLoading(true);
     try {
       const data = await searchStockHolders(keyword);
-      setOptions(data);
+      setOptions(data.stocks);
     } catch (error) {
       console.error(error);
     } finally {
@@ -188,7 +197,7 @@ export default function ShareHolders() {
             popupIndicator: {
               title: "",
               onClick: () => {
-                console.log("click search");
+                // console.log("click search");
               },
             },
             paper: {
@@ -208,6 +217,9 @@ export default function ShareHolders() {
           filterOptions={(x) => x}
           noOptionsText="查無資料"
           onChange={(event: any, newValue: any) => {
+            if (newValue === null || "") return;
+            console.log(newValue);
+            getStockOnwership(newValue.symbol);
             setOptions(newValue ? [newValue, ...options] : options);
           }}
           onInputChange={(event, newInputValue) => {
@@ -239,6 +251,21 @@ export default function ShareHolders() {
             />
           )}
         />
+        <Typography
+          sx={{
+            fontSize: "18px",
+            fontWeight: "bold",
+            color: "primary.main",
+            mt: 2,
+            mb: 1,
+          }}
+          color="textPrimary"
+          variant="h1"
+          gutterBottom
+        >
+          {stockName} ({stockSymbol})
+        </Typography>
+
         <Card>
           <Box
             component="div"
