@@ -54,6 +54,7 @@ export default function ShareHolders() {
       const data = await getInsidersOnwership(symbol);
       const convertedData = convertInsiderOwenership(data.holders);
       setStockOnwershipData(convertedData);
+      console.log(convertedData);
       setStockName(data.stockName);
       setStockSymbol(data.symbol);
     } catch (error: any) {
@@ -77,35 +78,40 @@ export default function ShareHolders() {
     if (chartInstance || stockOwnershipData) {
       chartInstance?.clear();
     }
+
+    const allHolders = new Set<string>();
+    stockOwnershipData.forEach((data) => {
+      Object.keys(data)
+        .filter((key) => key !== "date")
+        .forEach((holder) => allHolders.add(holder));
+    });
     const option = {
-      dataset: {
-        source: stockOwnershipData,
-      },
+      dataset: [
+        {
+          source: stockOwnershipData,
+        },
+      ],
       tooltip: {
-        enterable: true,
+        confine: true,
         show: true,
-        appendTo: "body",
+        // backgroundColor: "transparent",
+        // appendTo: "body",
         trigger: "axis",
+        position: "inside",
         formatter: (params: any) => {
+          console.log(params);
           const month = params[0].axisValueLabel;
           const currentKeys = params[0].data;
           const tooltipContent = params
             .map((param: any) => {
-              // 需要把0的也顯示出來 (因 0 會被判定為 false)
-              if (
-                !currentKeys[param.seriesName] &&
-                currentKeys[param.seriesName] !== 0
-              ) {
+              const value = currentKeys[param.seriesName];
+              if (value === undefined) {
                 return null;
-              } else {
-                return `${param.marker} ${param.seriesName}: ${
-                  currentKeys[param.seriesName]
-                }`;
               }
+              return `${param.marker} ${param.seriesName}: ${value}`;
             })
             .filter((item: any) => item !== null)
             .join("<br/>");
-
           return `${month}<br/>${tooltipContent}`;
         },
       },
@@ -114,13 +120,15 @@ export default function ShareHolders() {
         orient: "vertical",
         right: "1%",
         top: "center",
+        type: "scroll",
       },
       grid: {
         left: "3%",
-        right: "3%",
+        right: "15%",
         bottom: "3%",
         containLabel: true,
       },
+
       toolbox: {},
       xAxis: {
         type: "category",
@@ -128,21 +136,12 @@ export default function ShareHolders() {
       yAxis: {
         type: "value",
       },
-      series: stockOwnershipData
-        ? Object.keys(stockOwnershipData[0])
-            .filter((key) => key !== "date")
-            .map((key) => ({
-              type: "line",
-              smooth: true,
-              seriesLayoutBy: "row",
-              encode: { x: "date", y: key },
-              name: key,
-            }))
-        : [],
+      series: {
+        type: "line",
+      },
     };
     // setChartOption(option);
     chartInstance?.setOption(option);
-    console.log(option);
   }, [stockOwnershipData]);
 
   const defaultProps = {
@@ -218,7 +217,6 @@ export default function ShareHolders() {
           noOptionsText="查無資料"
           onChange={(event: any, newValue: any) => {
             if (newValue === null || "") return;
-            console.log(newValue);
             getStockOnwership(newValue.symbol);
             setOptions(newValue ? [newValue, ...options] : options);
           }}
@@ -267,6 +265,13 @@ export default function ShareHolders() {
         </Typography>
 
         <Card>
+          <button
+            onClick={() => {
+              console.log(stockOwnershipData);
+            }}
+          >
+            123
+          </button>
           <Box
             component="div"
             id="chart"
