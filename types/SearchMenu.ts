@@ -27,5 +27,5 @@ export interface DirectorHolders {
   symbol: string;
   name: string;
   stockName: string;
-  holders: any[];
+  holderData: any[];
 }

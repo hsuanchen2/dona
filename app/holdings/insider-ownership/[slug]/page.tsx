@@ -52,9 +52,8 @@ export default function ShareHolders() {
   const getStockOnwership = async (symbol: string = "9934") => {
     try {
       const data = await getInsidersOnwership(symbol);
-      const convertedData = convertInsiderOwenership(data.holders);
+      const convertedData = convertInsiderOwenership(data.holderData);
       setStockOnwershipData(convertedData);
-      console.log(convertedData);
       setStockName(data.stockName);
       setStockSymbol(data.symbol);
     } catch (error: any) {
@@ -79,12 +78,13 @@ export default function ShareHolders() {
       chartInstance?.clear();
     }
 
-    const allHolders = new Set<string>();
-    stockOwnershipData.forEach((data) => {
+    const uniqueHolders = new Set<string>();
+    stockOwnershipData?.forEach((data: any) => {
       Object.keys(data)
         .filter((key) => key !== "date")
-        .forEach((holder) => allHolders.add(holder));
+        .forEach((holder) => uniqueHolders.add(holder));
     });
+
     const option = {
       dataset: [
         {
@@ -95,11 +95,10 @@ export default function ShareHolders() {
         confine: true,
         show: true,
         // backgroundColor: "transparent",
-        // appendTo: "body",
+        appendTo: "body",
         trigger: "axis",
         position: "inside",
         formatter: (params: any) => {
-          console.log(params);
           const month = params[0].axisValueLabel;
           const currentKeys = params[0].data;
           const tooltipContent = params
@@ -115,6 +114,7 @@ export default function ShareHolders() {
           return `${month}<br/>${tooltipContent}`;
         },
       },
+      showAllSymbol: false,
       legend: {
         show: true,
         orient: "vertical",
@@ -134,11 +134,16 @@ export default function ShareHolders() {
         type: "category",
       },
       yAxis: {
-        type: "value",
+        // type: "value",
       },
-      series: {
-        type: "line",
-      },
+      series: stockOwnershipData
+        ? stockOwnershipData.map((data: any) => {
+            return {
+              type: "line",
+              datasetIndex: 0,
+            };
+          })
+        : [],
     };
     // setChartOption(option);
     chartInstance?.setOption(option);
