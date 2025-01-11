@@ -11,6 +11,7 @@ import Box from "@mui/material/Box";
 import * as echarts from "echarts";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import { convertInsiderOwenership } from "@/utils/utils";
+import { useParams, usePathname, useRouter } from "next/navigation";
 import type { StockDetail, StockOption } from "@/types/SearchMenu";
 
 const theme = createTheme({
@@ -38,6 +39,9 @@ const theme = createTheme({
 });
 
 export default function ShareHolders() {
+  const params = useParams();
+  const router = useRouter();
+  const initialSlug = params.slug as string;
   const [inputValue, setInputValue] = useState<string>("");
   const [stockName, setStockName] = useState<string | null>(null);
   const [stockSymbol, setStockSymbol] = useState<string | null>(null);
@@ -45,6 +49,7 @@ export default function ShareHolders() {
   const [options, setOptions] = useState<StockDetail[]>([]);
   const [chartOption, setChartOption] = useState<any>(null);
   const [loading, setLoading] = useState<boolean>(false);
+  const [slug, setSlug] = useState<string>(initialSlug);
   const [chartInstance, setChartInstance] = useState<echarts.ECharts | null>(
     null
   );
@@ -56,14 +61,22 @@ export default function ShareHolders() {
       setStockOnwershipData(convertedData);
       setStockName(data.stockName);
       setStockSymbol(data.symbol);
+      window.history.pushState(
+        null,
+        "",
+        `/holdings/insider-ownership/${symbol}`
+      );
     } catch (error: any) {
       console.log(error);
     }
   };
 
   useEffect(() => {
-    getStockOnwership("2330");
-  }, []);
+    if (initialSlug) {
+      console.log("useeffect");
+      getStockOnwership(slug);
+    }
+  }, [slug]);
 
   useEffect(() => {
     const chartDom = document.getElementById("chart");
@@ -78,23 +91,36 @@ export default function ShareHolders() {
       chartInstance?.clear();
     }
 
+    if (!stockOwnershipData?.length) return;
+
+    // 获取所有持有者（除了 date 列）
     const uniqueHolders = new Set<string>();
-    stockOwnershipData?.forEach((data: any) => {
+    stockOwnershipData.forEach((data: any) => {
       Object.keys(data)
         .filter((key) => key !== "date")
         .forEach((holder) => uniqueHolders.add(holder));
     });
 
+    const series = Array.from(uniqueHolders).map((holder) => ({
+      name: holder,
+      type: "line",
+      smooth: true,
+      encode: {
+        x: "date",
+        y: holder,
+      },
+      // symbolSize: ,
+      showSymbol: false,
+    }));
+
     const option = {
-      dataset: [
-        {
-          source: stockOwnershipData,
-        },
-      ],
+      dataset: {
+        dimensions: ["date", ...Array.from(uniqueHolders)],
+        source: stockOwnershipData,
+      },
       tooltip: {
         confine: true,
         show: true,
-        // backgroundColor: "transparent",
         appendTo: "body",
         trigger: "axis",
         position: "inside",
@@ -128,7 +154,6 @@ export default function ShareHolders() {
         bottom: "3%",
         containLabel: true,
       },
-
       toolbox: {},
       xAxis: {
         type: "category",
@@ -136,16 +161,9 @@ export default function ShareHolders() {
       yAxis: {
         // type: "value",
       },
-      series: stockOwnershipData
-        ? stockOwnershipData.map((data: any) => {
-            return {
-              type: "line",
-              datasetIndex: 0,
-            };
-          })
-        : [],
+      series: series,
     };
-    // setChartOption(option);
+
     chartInstance?.setOption(option);
   }, [stockOwnershipData]);
 
@@ -222,7 +240,9 @@ export default function ShareHolders() {
           noOptionsText="查無資料"
           onChange={(event: any, newValue: any) => {
             if (newValue === null || "") return;
-            getStockOnwership(newValue.symbol);
+            // getStockOnwership(newValue.symbol);
+            setSlug(newValue.symbol);
+            console.log(slug);
             setOptions(newValue ? [newValue, ...options] : options);
           }}
           onInputChange={(event, newInputValue) => {
