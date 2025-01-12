@@ -1,6 +1,7 @@
 "use client";
 import Autocomplete, { autocompleteClasses } from "@mui/material/Autocomplete";
 import Card from "@mui/material/Card";
+import { numberWithCommas } from "@/utils/utils";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useState, useEffect, useMemo } from "react";
@@ -133,14 +134,27 @@ export default function ShareHolders() {
               if (value === undefined) {
                 return null;
               }
-              return `${param.marker} ${param.seriesName}: ${value}`;
+              return `
+              <tr>
+                <td style="padding-right: 10px; word-wrap: break-word">
+                ${param.marker} ${param.seriesName}
+                </td>
+                <td style="text-align: right">${numberWithCommas(value)}</td>
+              </tr>`;
             })
             .filter((item: any) => item !== null)
-            .join("<br/>");
-          return `${month}<br/>${tooltipContent}`;
+            .join("");
+          return `
+          <div>
+            ${month}
+            <hr style="border: 0; height: 1px; background: #e5e5e5; margin: 5px 0"/>
+            <table style="max-width: 250px; border-spacing: 0;">
+              ${tooltipContent}
+            </table>
+            </div>
+          `;
         },
       },
-      showAllSymbol: false,
       legend: {
         show: true,
         orient: "vertical",
@@ -157,9 +171,14 @@ export default function ShareHolders() {
       toolbox: {},
       xAxis: {
         type: "category",
+        boundaryGap: true,
       },
       yAxis: {
-        // type: "value",
+        type: "value",
+        name: "持\n股\n張\n數\n",
+        // nameGap: 40,
+        nameLocation: "center",
+        position: "left",
       },
       series: series,
     };
@@ -288,15 +307,7 @@ export default function ShareHolders() {
         >
           {stockName} ({stockSymbol})
         </Typography>
-
         <Card>
-          <button
-            onClick={() => {
-              console.log(stockOwnershipData);
-            }}
-          >
-            123
-          </button>
           <Box
             component="div"
             id="chart"
