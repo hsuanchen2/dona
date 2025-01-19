@@ -175,6 +175,9 @@ export default function ShareHolders() {
     };
 
     chartInstance?.setOption(option);
+    return () => {
+      chartInstance?.clear();
+    };
   }, [stockOwnershipData]);
 
   const defaultProps = {

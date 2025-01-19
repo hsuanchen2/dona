@@ -35,7 +35,6 @@ const DRAWER_WIDTH = 240;
 
 const LayoutContent = ({ children }: any) => {
   const colorMode = useContext(ColorModeContext);
-  console.log(colorMode);
   const theme = useTheme();
   const [mobileOpen, setMobileOpen] = useState<boolean>(false);
   const [desktopOpen, setDesktopOpen] = useState<boolean>(true);
