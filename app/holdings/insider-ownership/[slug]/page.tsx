@@ -1,18 +1,20 @@
 "use client";
 import Autocomplete, { autocompleteClasses } from "@mui/material/Autocomplete";
+import CircularProgress from "@mui/material/CircularProgress";
 import Card from "@mui/material/Card";
 import { numberWithCommas } from "@/utils/utils";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useState, useEffect, useMemo } from "react";
 import { debounce } from "@mui/material/utils";
-import { searchStockHolders, getInsidersOnwership } from "@/services/holders";
+import { searchStockHolders, getInsidersOwnership } from "@/services/holders";
 import SearchIcon from "@mui/icons-material/Search";
 import Box from "@mui/material/Box";
 import * as echarts from "echarts";
-import { createTheme, ThemeProvider } from "@mui/material/styles";
-import { convertInsiderOwenership } from "@/utils/utils";
+import { createTheme, ThemeProvider, useTheme } from "@mui/material/styles";
+import { convertInsiderOwnership } from "@/utils/utils";
 import { useParams, usePathname, useRouter } from "next/navigation";
+
 import type { StockDetail, StockOption } from "@/types/SearchMenu";
 
 const theme = createTheme({
@@ -32,52 +34,44 @@ const theme = createTheme({
       },
     },
   },
-  palette: {
-    primary: {
-      main: "#0a2540",
-    },
-  },
 });
 
 export default function ShareHolders() {
   const params = useParams();
-  const router = useRouter();
+  const rootTheme = useTheme();
   const initialSlug = params.slug as string;
+  const router = useRouter();
   const [inputValue, setInputValue] = useState<string>("");
   const [stockName, setStockName] = useState<string | null>(null);
   const [stockSymbol, setStockSymbol] = useState<string | null>(null);
-  const [stockOwnershipData, setStockOnwershipData] = useState<any>(null);
+  const [stockOwnershipData, setStockOwnershipData] = useState<any>(null);
   const [options, setOptions] = useState<StockDetail[]>([]);
-  const [chartOption, setChartOption] = useState<any>(null);
-  const [loading, setLoading] = useState<boolean>(false);
-  const [slug, setSlug] = useState<string>(initialSlug);
+  const [isFetchingSearchResult, setIsFetchingSearchResult] =
+    useState<boolean>(false);
+  const [isLoadingChartData, setIsLoadingChartData] = useState<boolean>(false);
+  // const [slug, setSlug] = useState<string>(initialSlug);
   const [chartInstance, setChartInstance] = useState<echarts.ECharts | null>(
     null
   );
 
-  const getStockOnwership = async (symbol: string = "9934") => {
+  const getStockOwnership = async (symbol: string) => {
     try {
-      const data = await getInsidersOnwership(symbol);
-      const convertedData = convertInsiderOwenership(data.holderData);
-      setStockOnwershipData(convertedData);
+      const data = await getInsidersOwnership(symbol);
+      const convertedData = convertInsiderOwnership(data.holderData);
+      setStockOwnershipData(convertedData);
       setStockName(data.stockName);
       setStockSymbol(data.symbol);
-      window.history.pushState(
-        null,
-        "",
-        `/holdings/insider-ownership/${symbol}`
-      );
     } catch (error: any) {
       console.log(error);
+    } finally {
     }
   };
 
   useEffect(() => {
     if (initialSlug) {
-      console.log("useeffect");
-      getStockOnwership(slug);
+      getStockOwnership(initialSlug);
     }
-  }, [slug]);
+  }, []);
 
   useEffect(() => {
     const chartDom = document.getElementById("chart");
@@ -94,7 +88,6 @@ export default function ShareHolders() {
 
     if (!stockOwnershipData?.length) return;
 
-    // 获取所有持有者（除了 date 列）
     const uniqueHolders = new Set<string>();
     stockOwnershipData.forEach((data: any) => {
       Object.keys(data)
@@ -110,7 +103,6 @@ export default function ShareHolders() {
         x: "date",
         y: holder,
       },
-      // symbolSize: ,
       showSymbol: false,
     }));
 
@@ -122,9 +114,11 @@ export default function ShareHolders() {
       tooltip: {
         confine: true,
         show: true,
-        appendTo: "body",
+        // appendTo: "body",
+        appendTo: () => document.getElementById("chart"),
         trigger: "axis",
         position: "inside",
+        // position: [10, 10],
         formatter: (params: any) => {
           const month = params[0].axisValueLabel;
           const currentKeys = params[0].data;
@@ -175,10 +169,7 @@ export default function ShareHolders() {
       },
       yAxis: {
         type: "value",
-        name: "持\n股\n張\n數\n",
-        // nameGap: 40,
-        nameLocation: "center",
-        position: "left",
+        // name: "持股張數",
       },
       series: series,
     };
@@ -193,14 +184,14 @@ export default function ShareHolders() {
   };
 
   const fetchData = async (keyword: string): Promise<void> => {
-    setLoading(true);
+    setIsFetchingSearchResult(true);
     try {
       const data = await searchStockHolders(keyword);
       setOptions(data.stocks);
     } catch (error) {
       console.error(error);
     } finally {
-      setLoading(false);
+      setIsFetchingSearchResult(false);
     }
   };
 
@@ -258,11 +249,20 @@ export default function ShareHolders() {
           filterOptions={(x) => x}
           noOptionsText="查無資料"
           onChange={(event: any, newValue: any) => {
-            if (newValue === null || "") return;
-            // getStockOnwership(newValue.symbol);
-            setSlug(newValue.symbol);
-            console.log(slug);
-            setOptions(newValue ? [newValue, ...options] : options);
+            if (!newValue) return;
+            const symbol = newValue.symbol;
+            // setSlug(symbol);
+            router.push(symbol);
+            // window.history.replaceState(
+            //   {
+            //     ...window.history.state,
+            //     as: symbol,
+            //     url: symbol,
+            //   },
+            //   "",
+            //   symbol
+            // );
+            // setOptions(newValue ? [newValue, ...options] : options);
           }}
           onInputChange={(event, newInputValue) => {
             setInputValue(newInputValue);
@@ -274,7 +274,7 @@ export default function ShareHolders() {
               }}
             />
           }
-          loading={loading}
+          loading={isFetchingSearchResult}
           clearOnBlur={false}
           renderInput={(params) => (
             <TextField
@@ -293,29 +293,42 @@ export default function ShareHolders() {
             />
           )}
         />
-        <Typography
-          sx={{
-            fontSize: "18px",
-            fontWeight: "bold",
-            color: "primary.main",
-            mt: 2,
-            mb: 1,
-          }}
-          color="textPrimary"
-          variant="h1"
-          gutterBottom
-        >
-          {stockName} ({stockSymbol})
-        </Typography>
-        <Card>
+        {isLoadingChartData ? (
           <Box
-            component="div"
-            id="chart"
-            width="100%"
+            display="flex"
+            justifyContent="center"
+            alignItems="center"
             height={500}
-            sx={{ mt: 2 }}
-          ></Box>
-        </Card>
+          >
+            <CircularProgress />
+          </Box>
+        ) : (
+          <>
+            <Typography
+              sx={{
+                fontSize: "18px",
+                fontWeight: "bold",
+                color: rootTheme.palette.primary.main,
+                mt: 2,
+                mb: 1,
+              }}
+              color="textPrimary"
+              variant="h1"
+              gutterBottom
+            >
+              {stockName} ({stockSymbol})
+            </Typography>
+            <Card>
+              <Box
+                component="div"
+                id="chart"
+                width="100%"
+                height={500}
+                sx={{ mt: 2 }}
+              ></Box>
+            </Card>
+          </>
+        )}
       </ThemeProvider>
     </>
   );

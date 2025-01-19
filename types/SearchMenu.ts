@@ -11,7 +11,7 @@ interface Director {
 
 export interface StockOption {
   data: StockDetail[];
-  diretor?: Director[];
+  director?: Director[];
 }
 
 export interface ApiResponse<T> {

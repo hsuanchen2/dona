@@ -18,7 +18,7 @@ export const searchStockHolders = async (
   return data.data;
 };
 
-export const getInsidersOnwership = async (
+export const getInsidersOwnership = async (
   symbol: string | number = 2330
 ): Promise<DirectorHolders> => {
   const response = await fetch(`${baseUrl}/director-holders/${symbol}`, {
