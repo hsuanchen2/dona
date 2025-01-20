@@ -12,6 +12,7 @@ import MenuOpenOutlinedIcon from "@mui/icons-material/MenuOpenOutlined";
 import LastPageOutlinedIcon from "@mui/icons-material/LastPageOutlined";
 import Divider from "@mui/material/Divider";
 import useMediaQuery from "@mui/material/useMediaQuery";
+import { LayoutContent } from "@/layouts/LayoutContent";
 import { useTheme } from "@mui/material/styles";
 import {
   CustomThemeProvider,
@@ -30,101 +31,6 @@ const geistMono = localFont({
   variable: "--font-geist-mono",
   weight: "100 900",
 });
-
-const DRAWER_WIDTH = 240;
-
-const LayoutContent = ({ children }: any) => {
-  const colorMode = useContext(ColorModeContext);
-  const theme = useTheme();
-  const [mobileOpen, setMobileOpen] = useState<boolean>(false);
-  const [desktopOpen, setDesktopOpen] = useState<boolean>(true);
-  const isLargerThanSmallScreen = useMediaQuery(theme.breakpoints.up("sm"));
-
-  useEffect(() => {
-    setDesktopOpen(isLargerThanSmallScreen);
-  }, [isLargerThanSmallScreen]);
-
-  const handleDrawerToggle = (): void => {
-    setMobileOpen(!mobileOpen);
-  };
-
-  const toggleDesktopDrawer = (): void => {
-    setDesktopOpen((prevValue: boolean) => !prevValue);
-  };
-
-  const handleDrawerClose = (): void => {
-    setMobileOpen(false);
-  };
-
-  return (
-    <Box sx={{ display: "flex", minHeight: "100vh" }}>
-      <AppBar
-        position="fixed"
-        elevation={0}
-        sx={{
-          width: {
-            sm: desktopOpen ? `calc(100% - ${DRAWER_WIDTH}px)` : "100%",
-          },
-          ml: { sm: `${DRAWER_WIDTH}px` },
-          borderBottom: 1,
-          borderColor: "divider",
-          display: "flex",
-          flexDirection: "row",
-          alignItems: "center",
-          backgroundColor: "transparent",
-        }}
-      >
-        <Toolbar
-          variant="dense"
-          sx={{ display: "flex", gap: 1, width: "100%" }}
-        >
-          <IconButton
-            onClick={
-              isLargerThanSmallScreen ? toggleDesktopDrawer : handleDrawerToggle
-            }
-            size="small"
-            aria-label="toggleDrawer"
-          >
-            {!desktopOpen || !isLargerThanSmallScreen ? (
-              <LastPageOutlinedIcon />
-            ) : (
-              <MenuOpenOutlinedIcon />
-            )}
-          </IconButton>
-          <Divider orientation="vertical" variant="middle" flexItem></Divider>
-          <BreadCrumb />
-          <IconButton onClick={colorMode} sx={{ ml: "auto" }}>
-            {theme.palette.mode === "dark" ? (
-              <WbSunnyOutlinedIcon />
-            ) : (
-              <DarkModeOutlinedIcon />
-            )}
-          </IconButton>
-        </Toolbar>
-      </AppBar>
-      <AppDrawer
-        mobileOpen={mobileOpen}
-        desktopOpen={desktopOpen}
-        handleDrawerToggle={toggleDesktopDrawer}
-        handleDrawerClose={handleDrawerClose}
-      />
-      <Box
-        component="main"
-        sx={{
-          flexGrow: 1,
-          p: 3,
-          mt: "48px",
-          ml: {
-            xs: 0,
-            sm: desktopOpen ? 0 : `-${DRAWER_WIDTH}px`,
-          },
-        }}
-      >
-        {children}
-      </Box>
-    </Box>
-  );
-};
 
 export default function RootLayout({
   children,

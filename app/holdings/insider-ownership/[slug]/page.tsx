@@ -13,32 +13,13 @@ import Box from "@mui/material/Box";
 import * as echarts from "echarts";
 import { createTheme, ThemeProvider, useTheme } from "@mui/material/styles";
 import { convertInsiderOwnership } from "@/utils/utils";
-import { useParams, usePathname, useRouter } from "next/navigation";
-
+import { useParams, useRouter } from "next/navigation";
+import Head from "next/head";
 import type { StockDetail, StockOption } from "@/types/SearchMenu";
-
-const theme = createTheme({
-  components: {
-    MuiInputLabel: {
-      defaultProps: {
-        sx: {
-          fontSize: "14px",
-        },
-      },
-    },
-    MuiOutlinedInput: {
-      defaultProps: {
-        sx: {
-          fontSize: "14px",
-        },
-      },
-    },
-  },
-});
 
 export default function ShareHolders() {
   const params = useParams();
-  const rootTheme = useTheme();
+  const theme = useTheme();
   const initialSlug = params.slug as string;
   const router = useRouter();
   const [inputValue, setInputValue] = useState<string>("");
@@ -65,6 +46,15 @@ export default function ShareHolders() {
       console.log(error);
     } finally {
     }
+  };
+  const handleListClick = (
+    event: React.SyntheticEvent,
+    value: StockDetail | null
+  ): void => {
+    if (!value) return;
+    event.preventDefault();
+    const symbol = value.symbol;
+    router.push(`/holdings/insider-ownership/${symbol}`);
   };
 
   useEffect(() => {
@@ -110,6 +100,9 @@ export default function ShareHolders() {
       dataset: {
         dimensions: ["date", ...Array.from(uniqueHolders)],
         source: stockOwnershipData,
+      },
+      emphasis: {
+        focus: "series",
       },
       tooltip: {
         confine: true,
@@ -214,125 +207,107 @@ export default function ShareHolders() {
 
   return (
     <>
-      <ThemeProvider theme={theme}>
-        <Autocomplete
-          sx={{
-            fontSize: "14px",
-            width: 300,
-            [`& .${autocompleteClasses.popupIndicator}`]: {
-              transform: "none",
-              marginRight: 0.5,
+      <Autocomplete
+        sx={{
+          fontSize: "14px",
+          width: 300,
+          [`& .${autocompleteClasses.popupIndicator}`]: {
+            transform: "none",
+            marginRight: 0.5,
+          },
+        }}
+        {...defaultProps}
+        disableClearable={false}
+        autoHighlight={true}
+        options={options}
+        slotProps={{
+          popupIndicator: {
+            title: "",
+            onClick: () => {
+              // console.log("click search");
             },
-          }}
-          {...defaultProps}
-          disableClearable={false}
-          autoHighlight={true}
-          options={options}
-          slotProps={{
-            popupIndicator: {
-              title: "",
-              onClick: () => {
-                // console.log("click search");
+          },
+          paper: {
+            sx: {
+              fontSize: 14,
+              marginTop: 0.5,
+              "& .MuiAutocomplete-listbox": {
+                paddingX: 0.5,
+                borderRadius: "0 0 4px 4px",
+              },
+              "& .MuiAutocomplete-option": {
+                borderRadius: 2,
               },
             },
-            paper: {
-              sx: {
-                fontSize: 14,
-                marginTop: 0.5,
-                "& .MuiAutocomplete-listbox": {
-                  paddingX: 0.5,
-                  borderRadius: "0 0 4px 4px",
-                },
-                "& .MuiAutocomplete-option": {
-                  borderRadius: 2,
-                },
+          },
+        }}
+        filterOptions={(x) => x}
+        noOptionsText="查無資料"
+        onChange={handleListClick}
+        onInputChange={(event, newInputValue) => {
+          setInputValue(newInputValue);
+        }}
+        popupIcon={
+          <SearchIcon
+            sx={{
+              width: 22,
+            }}
+          />
+        }
+        loading={isFetchingSearchResult}
+        clearOnBlur={false}
+        renderInput={(params) => (
+          <TextField
+            {...params}
+            slotProps={{}}
+            size="small"
+            sx={{
+              fontSize: 14,
+              "& .MuiOutlinedInput-root": {
+                borderRadius: "50px",
+                boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
               },
-            },
-          }}
-          filterOptions={(x) => x}
-          noOptionsText="查無資料"
-          onChange={(event: any, newValue: any) => {
-            if (!newValue) return;
-            const symbol = newValue.symbol;
-            // setSlug(symbol);
-            router.push(symbol);
-            // window.history.replaceState(
-            //   {
-            //     ...window.history.state,
-            //     as: symbol,
-            //     url: symbol,
-            //   },
-            //   "",
-            //   symbol
-            // );
-            // setOptions(newValue ? [newValue, ...options] : options);
-          }}
-          onInputChange={(event, newInputValue) => {
-            setInputValue(newInputValue);
-          }}
-          popupIcon={
-            <SearchIcon
-              sx={{
-                width: 22,
-              }}
-            />
-          }
-          loading={isFetchingSearchResult}
-          clearOnBlur={false}
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              slotProps={{}}
-              size="small"
-              sx={{
-                fontSize: 14,
-                "& .MuiOutlinedInput-root": {
-                  borderRadius: "50px",
-                  boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
-                },
-              }}
-              label="輸入公司代號/簡稱"
-              variant="outlined"
-            />
-          )}
-        />
-        {isLoadingChartData ? (
-          <Box
-            display="flex"
-            justifyContent="center"
-            alignItems="center"
-            height={500}
-          >
-            <CircularProgress />
-          </Box>
-        ) : (
-          <>
-            <Typography
-              sx={{
-                fontSize: "18px",
-                fontWeight: "bold",
-                color: rootTheme.palette.primary.main,
-                mt: 2,
-                mb: 1,
-              }}
-              color="textPrimary"
-              variant="h1"
-              gutterBottom
-            >
-              {stockName} ({stockSymbol})
-            </Typography>
-            <Card>
-              <Box
-                component="div"
-                id="chart"
-                width="100%"
-                height={500}
-                sx={{ mt: 2 }}
-              ></Box>
-            </Card>
-          </>
+            }}
+            label="輸入公司代號/簡稱"
+            variant="outlined"
+          />
         )}
-      </ThemeProvider>
+      />
+      {isLoadingChartData ? (
+        <Box
+          display="flex"
+          justifyContent="center"
+          alignItems="center"
+          height={500}
+        >
+          <CircularProgress />
+        </Box>
+      ) : (
+        <>
+          <Typography
+            sx={{
+              fontSize: "18px",
+              fontWeight: "bold",
+              color: theme.palette.primary.main,
+              mt: 2,
+              mb: 1,
+            }}
+            variant="h1"
+            gutterBottom
+          >
+            {stockName} ({stockSymbol})
+          </Typography>
+          <Card>
+            <Box
+              component="div"
+              id="chart"
+              width="100%"
+              height={500}
+              sx={{ mt: 2 }}
+            ></Box>
+          </Card>
+        </>
+      )}
     </>
   );
 }

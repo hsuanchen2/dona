@@ -2,14 +2,22 @@
 import { useState, createContext } from "react";
 import { createTheme, PaletteMode, ThemeProvider } from "@mui/material/styles";
 import { CssBaseline } from "@mui/material";
+import { useEffect } from "react";
+import useMediaQuery from "@mui/material/useMediaQuery";
 export const ColorModeContext = createContext<any>(null);
 
 export const CustomThemeProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
+  // https://mui.com/material-ui/customization/dark-mode/?srsltid=AfmBOoq1w1cUbVQb24KE7xQmzsFvaC9gTYInois8p23SGPGSEPfJVTtq
   const [mode, setMode] = useState<PaletteMode>("light");
+  const prefersDarkMode = useMediaQuery<boolean>(
+    "(prefers-color-scheme: dark)"
+  );
+  useEffect(() => {
+    setMode(prefersDarkMode ? "dark" : "light");
+  }, [prefersDarkMode]);
   const toggleColorMode = (): void => {
-    console.log("toggled");
     setMode((prevMode: string) => (prevMode === "light" ? "dark" : "light"));
   };
   const theme = createTheme({
@@ -23,7 +31,7 @@ export const CustomThemeProvider: React.FC<{ children: React.ReactNode }> = ({
       },
     },
     colorSchemes: {
-      dark: false,
+      dark: true,
     },
     palette: {
       mode: mode,
@@ -37,7 +45,7 @@ export const CustomThemeProvider: React.FC<{ children: React.ReactNode }> = ({
             },
             background: {
               default: "#ffffff",
-              paper: "#f5f5f5",
+              paper: "#ffffff",
             },
             text: {
               primary: "#000000",
@@ -45,22 +53,19 @@ export const CustomThemeProvider: React.FC<{ children: React.ReactNode }> = ({
             },
           }
         : {
-            palette: {
-              mode: "dark",
-              primary: {
-                main: "#ffffff",
-              },
-              secondary: {
-                main: "#ff4081",
-              },
-              background: {
-                default: "#121212",
-                paper: "#1d1d1d",
-              },
-              text: {
-                primary: "#ffffff",
-                secondary: "#bbbbbb",
-              },
+            primary: {
+              main: "#ffffff",
+            },
+            secondary: {
+              main: "#ff4081",
+            },
+            background: {
+              default: "#121212",
+              paper: "#1d1d1d",
+            },
+            text: {
+              primary: "#ffffff",
+              secondary: "#bbbbbb",
             },
           }),
     },
