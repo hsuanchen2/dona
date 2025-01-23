@@ -11,6 +11,7 @@ export const CustomThemeProvider: React.FC<{ children: React.ReactNode }> = ({
 }) => {
   // https://mui.com/material-ui/customization/dark-mode/?srsltid=AfmBOoq1w1cUbVQb24KE7xQmzsFvaC9gTYInois8p23SGPGSEPfJVTtq
   const [mode, setMode] = useState<PaletteMode>("light");
+  // 抓系統設定的顏色模式
   const prefersDarkMode = useMediaQuery<boolean>(
     "(prefers-color-scheme: dark)"
   );
@@ -31,7 +32,7 @@ export const CustomThemeProvider: React.FC<{ children: React.ReactNode }> = ({
       },
     },
     colorSchemes: {
-      dark: true,
+      dark: false,
     },
     palette: {
       mode: mode,
