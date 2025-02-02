@@ -1,55 +1,96 @@
 "use client";
-import Autocomplete, { autocompleteClasses } from "@mui/material/Autocomplete";
-import CircularProgress from "@mui/material/CircularProgress";
-import Card from "@mui/material/Card";
-import { numberWithCommas } from "@/utils/utils";
-import TextField from "@mui/material/TextField";
-import Typography from "@mui/material/Typography";
-import { useState, useEffect, useMemo } from "react";
+import { autocompleteClasses } from "@mui/material/Autocomplete";
+import { numberWithCommas, getDefaultSelectedHolders } from "@/utils/utils";
+import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
+import {
+  Grid2 as Grid,
+  TextField,
+  Typography,
+  CircularProgress,
+  Card,
+  Autocomplete,
+  List,
+  ListItem,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  Checkbox,
+  MenuList,
+  Paper,
+  MenuItem,
+  Divider,
+  Button,
+  Menu,
+} from "@mui/material";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { debounce } from "@mui/material/utils";
 import { searchStockHolders, getInsidersOwnership } from "@/services/holders";
 import SearchIcon from "@mui/icons-material/Search";
+import Check from "@mui/icons-material/Check";
 import Box from "@mui/material/Box";
 import * as echarts from "echarts";
-import { createTheme, ThemeProvider, useTheme } from "@mui/material/styles";
+import { useTheme } from "@mui/material/styles";
 import { convertInsiderOwnership } from "@/utils/utils";
 import { useParams, useRouter } from "next/navigation";
 import Head from "next/head";
-import type { StockDetail, StockOption } from "@/types/SearchMenu";
-
+import type { SearchMenuApiResponse, Stocks } from "@/types/SearchMenu";
+// hydration issues with the way mui components imported
+// https://github.com/mui/material-ui/issues/43517
 export default function ShareHolders() {
   const params = useParams();
   const theme = useTheme();
+  const DEFAULT_SELECTED_HOLDERS_NUMBER = 10;
   const initialSlug = params.slug as string;
   const router = useRouter();
   const [inputValue, setInputValue] = useState<string>("");
   const [stockName, setStockName] = useState<string | null>(null);
   const [stockSymbol, setStockSymbol] = useState<string | null>(null);
   const [stockOwnershipData, setStockOwnershipData] = useState<any>(null);
-  const [options, setOptions] = useState<StockDetail[]>([]);
+  const [options, setOptions] = useState<Stocks[]>([]);
   const [isFetchingSearchResult, setIsFetchingSearchResult] =
     useState<boolean>(false);
   const [isLoadingChartData, setIsLoadingChartData] = useState<boolean>(false);
-  // const [slug, setSlug] = useState<string>(initialSlug);
   const [chartInstance, setChartInstance] = useState<echarts.ECharts | null>(
     null
   );
-
-  const getStockOwnership = async (symbol: string) => {
+  const [latestHolderData, setLatestHolderData] = useState<{
+    [key: string]: number;
+  }>({});
+  const [uniqueHolderNames, setUniqueHolderNames] = useState<any>([]);
+  const [checkedHolders, setCheckedHolders] = useState<string[]>([]);
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const open = Boolean(anchorEl);
+  const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
+  const handleClose = () => {
+    setAnchorEl(null);
+  };
+  const getStockOwnership = async (symbol: string): Promise<void> => {
     try {
       const data = await getInsidersOwnership(symbol);
-      const convertedData = convertInsiderOwnership(data.holderData);
+      console.time("convertInsiderOwnership");
+      const convertedData = convertInsiderOwnership(data.data.holderData);
+      // console.timeEnd("convertInsiderOwnership");
+      const latestData = convertedData[convertedData.length - 1];
+      // console.log("latestData", latestData);
       setStockOwnershipData(convertedData);
-      setStockName(data.stockName);
-      setStockSymbol(data.symbol);
+      setLatestHolderData(latestData);
+      const defaultSelectedHolders = getDefaultSelectedHolders(
+        latestData,
+        DEFAULT_SELECTED_HOLDERS_NUMBER
+      );
+      setCheckedHolders(defaultSelectedHolders);
+      setStockName(data.data.stockName);
+      setStockSymbol(data.data.symbol);
     } catch (error: any) {
       console.log(error);
-    } finally {
     }
   };
+
   const handleListClick = (
     event: React.SyntheticEvent,
-    value: StockDetail | null
+    value: Stocks | null
   ): void => {
     if (!value) return;
     event.preventDefault();
@@ -69,9 +110,14 @@ export default function ShareHolders() {
       const myChart = echarts.init(chartDom);
       setChartInstance(myChart);
     }
+
+    return () => {
+      chartInstance?.clear();
+    };
   }, []);
 
   useEffect(() => {
+    // 在掛載之前清除舊的圖表, 避免重複渲染
     if (chartInstance || stockOwnershipData) {
       chartInstance?.clear();
     }
@@ -79,22 +125,46 @@ export default function ShareHolders() {
     if (!stockOwnershipData?.length) return;
 
     const uniqueHolders = new Set<string>();
-    stockOwnershipData.forEach((data: any) => {
-      Object.keys(data)
+    // 這邊改成用 for loop 處理，因為要從後面開始loop (最新的資料)
+    // stockOwnershipData.forEach((data: any, index: number) => {
+    //   Object.keys(data)
+    //     .filter((key) => key !== "date")
+    //     .forEach((holder) => uniqueHolders.add(holder));
+    // });
+
+    // 讓最新的持股人名稱在最前面
+    for (let i = stockOwnershipData.length - 1; i >= 0; i--) {
+      Object.keys(stockOwnershipData[i])
         .filter((key) => key !== "date")
         .forEach((holder) => uniqueHolders.add(holder));
-    });
+    }
+    setUniqueHolderNames(uniqueHolders);
 
     const series = Array.from(uniqueHolders).map((holder) => ({
       name: holder,
       type: "line",
       smooth: true,
-      encode: {
-        x: "date",
-        y: holder,
-      },
+      // encode: {
+      //   x: "date",
+      //   y: holder,
+      // },
       showSymbol: false,
     }));
+
+    const defaultSelectedHolders: {
+      // 董監名稱: 是否被選取 (boolean)
+      [key: string]: boolean;
+    } = {};
+    console.log(latestHolderData);
+    uniqueHolders.forEach((holder: string) => {
+      defaultSelectedHolders[holder] = latestHolderData.hasOwnProperty(holder);
+      // if (latestHolderData.hasOwnProperty(holder)) {
+      //   defaultSelectedHolders[holder] = true;
+      // } else {
+      //   defaultSelectedHolders[holder] = false;
+      // }
+    });
+    console.log(defaultSelectedHolders);
 
     const option = {
       dataset: {
@@ -104,20 +174,29 @@ export default function ShareHolders() {
       emphasis: {
         focus: "series",
       },
+
       tooltip: {
         confine: true,
         show: true,
-        // appendTo: "body",
-        appendTo: () => document.getElementById("chart"),
+        appendTo: "body",
+        // appendTo: () => document.getElementById("chart"),
         trigger: "axis",
         position: "inside",
         // position: [10, 10],
         formatter: (params: any) => {
           const month = params[0].axisValueLabel;
-          const currentKeys = params[0].data;
-          const tooltipContent = params
+          const currentMonthDataset = params[0].data;
+          // 讓 tooltip 人名依照持股張數排序
+          const paramsSortedByValue = [...params].sort((a: any, b: any) => {
+            const aValue = currentMonthDataset[a.seriesName] || 0;
+            const bValue = currentMonthDataset[b.seriesName] || 0;
+            return bValue - aValue;
+          });
+          const tooltipContent = paramsSortedByValue
             .map((param: any) => {
-              const value = currentKeys[param.seriesName];
+              // value 是持股張數
+              // seriesName 是持股人名稱
+              const value = currentMonthDataset[param.seriesName];
               if (value === undefined) {
                 return null;
               }
@@ -131,6 +210,7 @@ export default function ShareHolders() {
             })
             .filter((item: any) => item !== null)
             .join("");
+          // console.log(tooltipContent);
           return `
           <div>
             ${month}
@@ -144,15 +224,18 @@ export default function ShareHolders() {
       },
       legend: {
         show: true,
-        orient: "vertical",
-        right: "1%",
-        top: "center",
         type: "scroll",
+        padding: [0, 20, 0, 20],
+        // selected: {
+        //   "吳清源": false,
+        // },
+        selected: defaultSelectedHolders,
       },
       grid: {
-        left: "3%",
-        right: "15%",
-        bottom: "3%",
+        left: "2%",
+        right: "2%",
+        bottom: "2%",
+        top: "12%",
         containLabel: true,
       },
       toolbox: {},
@@ -183,7 +266,7 @@ export default function ShareHolders() {
     setIsFetchingSearchResult(true);
     try {
       const data = await searchStockHolders(keyword);
-      setOptions(data.stocks);
+      setOptions(data.data.stocks);
     } catch (error) {
       console.error(error);
     } finally {
@@ -278,7 +361,7 @@ export default function ShareHolders() {
           display="flex"
           justifyContent="center"
           alignItems="center"
-          height={500}
+          height={350}
         >
           <CircularProgress />
         </Box>
@@ -297,14 +380,98 @@ export default function ShareHolders() {
           >
             {stockName} ({stockSymbol})
           </Typography>
-          <Card>
-            <Box
-              component="div"
-              id="chart"
-              width="100%"
-              height={500}
-              sx={{ mt: 2 }}
-            ></Box>
+          <Card
+            sx={{
+              display: "flex",
+              width: "100%",
+              position: "relative",
+              height: 350,
+            }}
+          >
+            <Grid container spacing={1} width="100%" height="100%">
+              <Grid size={10} sx={{ position: "relative" }}>
+                <Box
+                  component="div"
+                  id="chart"
+                  width="100%"
+                  height={350}
+                  sx={{ position: "absolute", top: 0, left: 0, paddingY: 2 }}
+                ></Box>
+              </Grid>
+              <Grid size={2} sx={{ borderLeft: "1px solid #e5e5e5" }}>
+                <Box width="100%" height="100%">
+                  <div style={{ padding: "10px" }}>
+                    <Button
+                      fullWidth
+                      variant="outlined"
+                      id="basic-button"
+                      aria-controls={open ? "basic-menu" : undefined}
+                      aria-haspopup="true"
+                      aria-expanded={open ? "true" : undefined}
+                      onClick={handleClick}
+                      endIcon={<ArrowDropDownIcon />}
+                      sx={{ paddingY: 0 }}
+                    >
+                      選擇顯示
+                    </Button>
+                    <Menu
+                      id="basic-menu"
+                      anchorEl={anchorEl}
+                      open={open}
+                      onClose={handleClose}
+                      MenuListProps={{
+                        "aria-labelledby": "basic-button",
+                      }}
+                      sx={{ width: "100%" }}
+                    >
+                      <MenuItem onClick={handleClose}>Profile</MenuItem>
+                      <MenuItem onClick={handleClose}>My account</MenuItem>
+                      <MenuItem onClick={handleClose}>Logout</MenuItem>
+                    </Menu>
+                  </div>
+                  <Divider />
+                  <List
+                    sx={{
+                      width: "100%",
+                      bgcolor: "background.paper",
+                      height: 350,
+                      overflowY: "scroll",
+                    }}
+                  >
+                    {Array.from(uniqueHolderNames).map((value) => {
+                      const labelId = `checkbox-list-label-${value}`;
+
+                      return (
+                        <ListItem key={value as string} disablePadding>
+                          <ListItemButton
+                            role={undefined}
+                            onClick={() => {
+                              console.log("hello world");
+                            }}
+                            dense
+                          >
+                            <ListItemIcon color="primary">
+                              <Checkbox
+                                edge="start"
+                                color="primary"
+                                tabIndex={-1}
+                                disableRipple
+                                checked={
+                                  checkedHolders.indexOf(value as string) !== -1
+                                }
+                                sx={{ paddingY: 0, transform: "scale(0.8)" }}
+                                inputProps={{ "aria-labelledby": labelId }}
+                              />
+                            </ListItemIcon>
+                            <ListItemText id={labelId} primary={`${value}`} />
+                          </ListItemButton>
+                        </ListItem>
+                      );
+                    })}
+                  </List>
+                </Box>
+              </Grid>
+            </Grid>
           </Card>
         </>
       )}

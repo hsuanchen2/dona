@@ -1,24 +1,7 @@
 "use client";
-import AppBar from "@mui/material/AppBar";
 import localFont from "next/font/local";
-import Box from "@mui/material/Box";
-import Toolbar from "@mui/material/Toolbar";
-import IconButton from "@mui/material/IconButton";
-import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
-import WbSunnyOutlinedIcon from "@mui/icons-material/WbSunnyOutlined";
-import AppDrawer from "@/components/global/Drawer";
-import BreadCrumb from "@/components/global/BreadCrumb";
-import MenuOpenOutlinedIcon from "@mui/icons-material/MenuOpenOutlined";
-import LastPageOutlinedIcon from "@mui/icons-material/LastPageOutlined";
-import Divider from "@mui/material/Divider";
-import useMediaQuery from "@mui/material/useMediaQuery";
 import { LayoutContent } from "@/layouts/LayoutContent";
-import { useTheme } from "@mui/material/styles";
-import {
-  CustomThemeProvider,
-  ColorModeContext,
-} from "@/theme/CustomThemeProvider";
-import { useState, useEffect, useContext } from "react";
+import { CustomThemeProvider } from "@/theme/CustomThemeProvider";
 import "./globals.css";
 
 const geistSans = localFont({
