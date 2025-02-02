@@ -60,27 +60,94 @@ export default function ShareHolders() {
   const [checkedHolders, setCheckedHolders] = useState<string[]>([]);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
-  const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+
+  const handleLegendSelectChanged = (params: any) => {
+    const toggledLegend: string = params.name;
+    const status: boolean = params.selected[toggledLegend];
+    if (status) {
+      setCheckedHolders((prev) => [...prev, toggledLegend]);
+    } else {
+      setCheckedHolders((prev) =>
+        prev.filter((holder) => holder !== toggledLegend)
+      );
+    }
+  };
+
+  // 要用dispatchAction 來觸發echarts legend select的事件
+  const handleListItemClick = (value: any) => {
+    const currentOption: any = chartInstance?.getOption();
+    const statuses = currentOption?.legend[0].selected;
+    statuses[value] = !statuses[value];
+    // dispatchAction 會觸發 echarts 的 legendToggleSelect 事件
+    chartInstance?.dispatchAction({
+      type: "legendToggleSelect",
+      name: value,
+    });
+  };
+
+  const handleSelectAll = (status: boolean) => {
+    const currentOption: any = chartInstance?.getOption();
+    const statuses = currentOption?.legend[0].selected;
+    // update built in legend status on the chart
+    Object.keys(statuses).forEach((holder: string) => {
+      statuses[holder] = status;
+    });
+    chartInstance?.setOption(currentOption);
+
+    // update custom checkedHolders list state
+    if (status) {
+      // every holder is selected
+      setCheckedHolders(Array.from(uniqueHolderNames));
+    } else {
+      setCheckedHolders([]);
+    }
+  };
+
+  const handleClick = (event: React.MouseEvent<HTMLButtonElement>): void => {
     setAnchorEl(event.currentTarget);
   };
-  const handleClose = () => {
+  const handleClose = (): void => {
     setAnchorEl(null);
   };
+
+  // 讓legend選取狀態回到預設(只選最新一個月的董監)
+  const setDefaultSelectedHolders = (data: { [key: string]: any }): void => {
+    // maybe can cache this
+    const defaultSelectedHolders = getDefaultSelectedHolders(
+      data,
+      DEFAULT_SELECTED_HOLDERS_NUMBER
+    );
+    setCheckedHolders(defaultSelectedHolders);
+  };
+
+  // 拿預設的legend選取狀態(只選最新一個月的董監)
+  const getDefaultSelectedHoldersStatus = (
+    uniqueHolders: Set<string>
+  ): {
+    [key: string]: boolean;
+  } => {
+    const defaultSelectedHolders: {
+      // 董監名稱: 是否被選取 (boolean)
+      [key: string]: boolean;
+    } = {};
+    uniqueHolders.forEach((holder: string) => {
+      defaultSelectedHolders[holder] = latestHolderData.hasOwnProperty(holder);
+    });
+    return defaultSelectedHolders;
+  };
+
+  // 拿圖表資料
   const getStockOwnership = async (symbol: string): Promise<void> => {
     try {
       const data = await getInsidersOwnership(symbol);
-      console.time("convertInsiderOwnership");
+      // console.time("convertInsiderOwnership");
       const convertedData = convertInsiderOwnership(data.data.holderData);
       // console.timeEnd("convertInsiderOwnership");
       const latestData = convertedData[convertedData.length - 1];
       // console.log("latestData", latestData);
       setStockOwnershipData(convertedData);
       setLatestHolderData(latestData);
-      const defaultSelectedHolders = getDefaultSelectedHolders(
-        latestData,
-        DEFAULT_SELECTED_HOLDERS_NUMBER
-      );
-      setCheckedHolders(defaultSelectedHolders);
+      setDefaultSelectedHolders(latestData);
       setStockName(data.data.stockName);
       setStockSymbol(data.data.symbol);
     } catch (error: any) {
@@ -151,20 +218,8 @@ export default function ShareHolders() {
       showSymbol: false,
     }));
 
-    const defaultSelectedHolders: {
-      // 董監名稱: 是否被選取 (boolean)
-      [key: string]: boolean;
-    } = {};
-    console.log(latestHolderData);
-    uniqueHolders.forEach((holder: string) => {
-      defaultSelectedHolders[holder] = latestHolderData.hasOwnProperty(holder);
-      // if (latestHolderData.hasOwnProperty(holder)) {
-      //   defaultSelectedHolders[holder] = true;
-      // } else {
-      //   defaultSelectedHolders[holder] = false;
-      // }
-    });
-    console.log(defaultSelectedHolders);
+    const defaultSelectedHolders =
+      getDefaultSelectedHoldersStatus(uniqueHolders);
 
     const option = {
       dataset: {
@@ -251,6 +306,7 @@ export default function ShareHolders() {
     };
 
     chartInstance?.setOption(option);
+    chartInstance?.on("legendselectchanged", handleLegendSelectChanged);
     return () => {
       chartInstance?.clear();
     };
@@ -421,54 +477,72 @@ export default function ShareHolders() {
                       onClose={handleClose}
                       MenuListProps={{
                         "aria-labelledby": "basic-button",
+                        sx: { width: anchorEl && anchorEl.offsetWidth },
+                        dense: true,
                       }}
-                      sx={{ width: "100%" }}
                     >
-                      <MenuItem onClick={handleClose}>Profile</MenuItem>
-                      <MenuItem onClick={handleClose}>My account</MenuItem>
-                      <MenuItem onClick={handleClose}>Logout</MenuItem>
+                      <MenuItem
+                        onClick={() => {
+                          handleSelectAll(true);
+                        }}
+                      >
+                        全選
+                      </MenuItem>
+                      <MenuItem
+                        onClick={() => {
+                          handleSelectAll(false);
+                        }}
+                      >
+                        全不選
+                      </MenuItem>
+                      <MenuItem onClick={handleClose}>只選最新一個月</MenuItem>
                     </Menu>
                   </div>
                   <Divider />
-                  <List
+                  <Box
                     sx={{
-                      width: "100%",
-                      bgcolor: "background.paper",
-                      height: 350,
-                      overflowY: "scroll",
+                      position: "relative",
                     }}
                   >
-                    {Array.from(uniqueHolderNames).map((value) => {
-                      const labelId = `checkbox-list-label-${value}`;
+                    <List
+                      sx={{
+                        width: "100%",
+                        bgcolor: "background.paper",
+                        height: 300,
+                        overflowY: "scroll",
+                      }}
+                    >
+                      {Array.from(uniqueHolderNames).map((value) => {
+                        const labelId = `checkbox-list-label-${value}`;
 
-                      return (
-                        <ListItem key={value as string} disablePadding>
-                          <ListItemButton
-                            role={undefined}
-                            onClick={() => {
-                              console.log("hello world");
-                            }}
-                            dense
-                          >
-                            <ListItemIcon color="primary">
-                              <Checkbox
-                                edge="start"
-                                color="primary"
-                                tabIndex={-1}
-                                disableRipple
-                                checked={
-                                  checkedHolders.indexOf(value as string) !== -1
-                                }
-                                sx={{ paddingY: 0, transform: "scale(0.8)" }}
-                                inputProps={{ "aria-labelledby": labelId }}
-                              />
-                            </ListItemIcon>
-                            <ListItemText id={labelId} primary={`${value}`} />
-                          </ListItemButton>
-                        </ListItem>
-                      );
-                    })}
-                  </List>
+                        return (
+                          <ListItem key={value as string} disablePadding>
+                            <ListItemButton
+                              role={undefined}
+                              onClick={() => handleListItemClick(value)}
+                              dense
+                            >
+                              <ListItemIcon color="primary">
+                                <Checkbox
+                                  edge="start"
+                                  color="primary"
+                                  tabIndex={-1}
+                                  disableRipple
+                                  checked={
+                                    checkedHolders.indexOf(value as string) !==
+                                    -1
+                                  }
+                                  sx={{ paddingY: 0, transform: "scale(0.8)" }}
+                                  inputProps={{ "aria-labelledby": labelId }}
+                                />
+                              </ListItemIcon>
+                              <ListItemText id={labelId} primary={`${value}`} />
+                            </ListItemButton>
+                          </ListItem>
+                        );
+                      })}
+                    </List>
+                  </Box>
                 </Box>
               </Grid>
             </Grid>
