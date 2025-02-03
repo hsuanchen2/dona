@@ -32,6 +32,9 @@ import * as echarts from "echarts";
 import { useTheme } from "@mui/material/styles";
 import { convertInsiderOwnership } from "@/utils/utils";
 import { useParams, useRouter } from "next/navigation";
+import CircleChecked from "@mui/icons-material/CheckCircleOutline";
+import CircleCheckedFilled from "@mui/icons-material/CheckCircle";
+import CircleUnchecked from "@mui/icons-material/RadioButtonUnchecked";
 import Head from "next/head";
 import type { SearchMenuApiResponse, Stocks } from "@/types/SearchMenu";
 // hydration issues with the way mui components imported
@@ -44,6 +47,7 @@ export default function ShareHolders() {
   const router = useRouter();
   const [inputValue, setInputValue] = useState<string>("");
   const [stockName, setStockName] = useState<string | null>(null);
+  const [legendColors, setLegendColors] = useState<string[]>([]);
   const [stockSymbol, setStockSymbol] = useState<string | null>(null);
   const [stockOwnershipData, setStockOwnershipData] = useState<any>(null);
   const [options, setOptions] = useState<Stocks[]>([]);
@@ -110,7 +114,7 @@ export default function ShareHolders() {
     setAnchorEl(null);
   };
 
-  // 讓legend選取狀態回到預設(只選最新一個月的董監)
+  // 讓 list 選取狀態回到預設(只選最新一個月的董監)
   const setDefaultSelectedHolders = (data: { [key: string]: any }): void => {
     // maybe can cache this
     const defaultSelectedHolders = getDefaultSelectedHolders(
@@ -134,6 +138,33 @@ export default function ShareHolders() {
       defaultSelectedHolders[holder] = latestHolderData.hasOwnProperty(holder);
     });
     return defaultSelectedHolders;
+  };
+
+  // 重設董監選取狀態到預設
+  const resetSelectedHolders = (): void => {
+    const currentOption = chartInstance?.getOption();
+    // 更新右側選單選取狀態
+    setDefaultSelectedHolders(latestHolderData);
+    // 更新圖表上的 legend 選取狀態
+    const defaultLegendStatus =
+      getDefaultSelectedHoldersStatus(uniqueHolderNames);
+    const updatedOption = {
+      ...currentOption,
+      legend: [
+        {
+          selected: defaultLegendStatus,
+        },
+      ],
+    };
+    chartInstance?.setOption(updatedOption);
+  };
+
+  const listCheckboxColor = (index: number) => {
+    const colorPaletteLength = legendColors.length;
+    if (index <= colorPaletteLength) {
+      return legendColors[index];
+    }
+    return legendColors[index % colorPaletteLength];
   };
 
   // 拿圖表資料
@@ -192,12 +223,6 @@ export default function ShareHolders() {
     if (!stockOwnershipData?.length) return;
 
     const uniqueHolders = new Set<string>();
-    // 這邊改成用 for loop 處理，因為要從後面開始loop (最新的資料)
-    // stockOwnershipData.forEach((data: any, index: number) => {
-    //   Object.keys(data)
-    //     .filter((key) => key !== "date")
-    //     .forEach((holder) => uniqueHolders.add(holder));
-    // });
 
     // 讓最新的持股人名稱在最前面
     for (let i = stockOwnershipData.length - 1; i >= 0; i--) {
@@ -211,10 +236,6 @@ export default function ShareHolders() {
       name: holder,
       type: "line",
       smooth: true,
-      // encode: {
-      //   x: "date",
-      //   y: holder,
-      // },
       showSymbol: false,
     }));
 
@@ -307,6 +328,8 @@ export default function ShareHolders() {
 
     chartInstance?.setOption(option);
     chartInstance?.on("legendselectchanged", handleLegendSelectChanged);
+    const colors = chartInstance?.getOption().color as string[];
+    setLegendColors(colors);
     return () => {
       chartInstance?.clear();
     };
@@ -495,7 +518,13 @@ export default function ShareHolders() {
                       >
                         全不選
                       </MenuItem>
-                      <MenuItem onClick={handleClose}>只選最新一個月</MenuItem>
+                      <MenuItem
+                        onClick={() => {
+                          resetSelectedHolders();
+                        }}
+                      >
+                        只選最新一個月
+                      </MenuItem>
                     </Menu>
                   </div>
                   <Divider />
@@ -512,35 +541,48 @@ export default function ShareHolders() {
                         overflowY: "scroll",
                       }}
                     >
-                      {Array.from(uniqueHolderNames).map((value) => {
-                        const labelId = `checkbox-list-label-${value}`;
+                      {Array.from(uniqueHolderNames).map(
+                        (value, index: number) => {
+                          const labelId = `checkbox-list-label-${value}`;
 
-                        return (
-                          <ListItem key={value as string} disablePadding>
-                            <ListItemButton
-                              role={undefined}
-                              onClick={() => handleListItemClick(value)}
-                              dense
-                            >
-                              <ListItemIcon color="primary">
-                                <Checkbox
-                                  edge="start"
-                                  color="primary"
-                                  tabIndex={-1}
-                                  disableRipple
-                                  checked={
-                                    checkedHolders.indexOf(value as string) !==
-                                    -1
-                                  }
-                                  sx={{ paddingY: 0, transform: "scale(0.8)" }}
-                                  inputProps={{ "aria-labelledby": labelId }}
+                          return (
+                            <ListItem key={value as string} disablePadding>
+                              <ListItemButton
+                                role={undefined}
+                                onClick={() => handleListItemClick(value)}
+                                dense
+                              >
+                                <ListItemIcon color="primary">
+                                  <Checkbox
+                                    icon={<CircleUnchecked />}
+                                    checkedIcon={<CircleCheckedFilled />}
+                                    edge="start"
+                                    tabIndex={-1}
+                                    disableRipple
+                                    checked={
+                                      checkedHolders.indexOf(
+                                        value as string
+                                      ) !== -1
+                                    }
+                                    sx={{
+                                      paddingY: 0,
+                                      transform: "scale(0.8)",
+                                    }}
+                                    style={{
+                                      color: listCheckboxColor(index),
+                                    }}
+                                    inputProps={{ "aria-labelledby": labelId }}
+                                  />
+                                </ListItemIcon>
+                                <ListItemText
+                                  id={labelId}
+                                  primary={`${value}`}
                                 />
-                              </ListItemIcon>
-                              <ListItemText id={labelId} primary={`${value}`} />
-                            </ListItemButton>
-                          </ListItem>
-                        );
-                      })}
+                              </ListItemButton>
+                            </ListItem>
+                          );
+                        }
+                      )}
                     </List>
                   </Box>
                 </Box>

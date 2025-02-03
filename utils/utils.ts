@@ -54,7 +54,7 @@ export const getDefaultSelectedHolders = (
     })
     .sort((a: string, b: string) => {
       return data[b] - data[a];
-    })
-    // .slice(0, holdersCount < 10 ? holdersCount : numbersToSelect);
+    });
+  // .slice(0, holdersCount < 10 ? holdersCount : numbersToSelect);
   return defaultHolders;
 };
