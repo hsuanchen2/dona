@@ -3,11 +3,11 @@ export interface ApiResponse<T> {
 }
 
 export interface SearchMenuApiResponse {
-  directors: Directors[];
+  directors: StockOption[];
   stocks: Stocks[];
 }
 
-export interface Directors {
+export interface StockOption {
   name: string;
   symbol: string;
   stockName: string;

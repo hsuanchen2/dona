@@ -35,15 +35,12 @@ export const numberWithCommas = (num: number): string => {
 };
 
 /**
- * 取得單月持股資料，並抓持股最多的前10人, 若持股人數不足10人，則抓全部
+ * 取得最新一月持股資料
  */
 
-export const getDefaultSelectedHolders = (
-  data: {
-    [key: string]: number;
-  },
-  numbersToSelect: number
-): string[] => {
+export const getDefaultSelectedHolders = (data: {
+  [key: string]: number;
+}): string[] => {
   const holders = Object.keys(data).filter(
     (holder: string) => holder !== "date"
   );
@@ -55,6 +52,5 @@ export const getDefaultSelectedHolders = (
     .sort((a: string, b: string) => {
       return data[b] - data[a];
     });
-  // .slice(0, holdersCount < 10 ? holdersCount : numbersToSelect);
   return defaultHolders;
 };

@@ -21,11 +21,13 @@ import {
   Divider,
   Button,
   Menu,
+  Radio,
 } from "@mui/material";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { debounce } from "@mui/material/utils";
 import { searchStockHolders, getInsidersOwnership } from "@/services/holders";
 import SearchIcon from "@mui/icons-material/Search";
+import FiberManualRecordIcon from "@mui/icons-material/FiberManualRecord";
 import Check from "@mui/icons-material/Check";
 import Box from "@mui/material/Box";
 import * as echarts from "echarts";
@@ -36,7 +38,11 @@ import CircleChecked from "@mui/icons-material/CheckCircleOutline";
 import CircleCheckedFilled from "@mui/icons-material/CheckCircle";
 import CircleUnchecked from "@mui/icons-material/RadioButtonUnchecked";
 import Head from "next/head";
-import type { SearchMenuApiResponse, Stocks } from "@/types/SearchMenu";
+import type {
+  SearchMenuApiResponse,
+  Stocks,
+  StockOption,
+} from "@/types/searchMenu";
 // hydration issues with the way mui components imported
 // https://github.com/mui/material-ui/issues/43517
 export default function ShareHolders() {
@@ -117,10 +123,7 @@ export default function ShareHolders() {
   // 讓 list 選取狀態回到預設(只選最新一個月的董監)
   const setDefaultSelectedHolders = (data: { [key: string]: any }): void => {
     // maybe can cache this
-    const defaultSelectedHolders = getDefaultSelectedHolders(
-      data,
-      DEFAULT_SELECTED_HOLDERS_NUMBER
-    );
+    const defaultSelectedHolders = getDefaultSelectedHolders(data);
     setCheckedHolders(defaultSelectedHolders);
   };
 
@@ -161,7 +164,7 @@ export default function ShareHolders() {
 
   const listCheckboxColor = (index: number) => {
     const colorPaletteLength = legendColors.length;
-    if (index <= colorPaletteLength) {
+    if (index <= colorPaletteLength - 1) {
       return legendColors[index];
     }
     return legendColors[index % colorPaletteLength];
@@ -301,6 +304,7 @@ export default function ShareHolders() {
       legend: {
         show: true,
         type: "scroll",
+        icon: "circle",
         padding: [0, 20, 0, 20],
         // selected: {
         //   "吳清源": false,
@@ -337,7 +341,7 @@ export default function ShareHolders() {
 
   const defaultProps = {
     options,
-    getOptionLabel: (option: StockDetail) =>
+    getOptionLabel: (option: StockOption) =>
       `${option.symbol} ${option.stockName}`,
   };
 
@@ -446,19 +450,27 @@ export default function ShareHolders() {
         </Box>
       ) : (
         <>
-          <Typography
+          <Box
             sx={{
-              fontSize: "18px",
-              fontWeight: "bold",
-              color: theme.palette.primary.main,
-              mt: 2,
-              mb: 1,
+              width: "100%",
+              display: "flex",
+              justifyContent: "space-between",
             }}
-            variant="h1"
-            gutterBottom
           >
-            {stockName} ({stockSymbol})
-          </Typography>
+            <Typography
+              sx={{
+                fontSize: "18px",
+                fontWeight: "bold",
+                color: theme.palette.primary.main,
+                mt: 2,
+                mb: 1,
+              }}
+              variant="h1"
+              gutterBottom
+            >
+              {stockName} ({stockSymbol})
+            </Typography>
+          </Box>
           <Card
             sx={{
               display: "flex",
@@ -546,7 +558,19 @@ export default function ShareHolders() {
                           const labelId = `checkbox-list-label-${value}`;
 
                           return (
-                            <ListItem key={value as string} disablePadding>
+                            <ListItem
+                              key={value as string}
+                              disablePadding
+                              sx={{
+                                color: (): string => {
+                                  return checkedHolders.indexOf(
+                                    value as string
+                                  ) !== -1
+                                    ? theme.palette.primary.main
+                                    : "lightgrey";
+                                },
+                              }}
+                            >
                               <ListItemButton
                                 role={undefined}
                                 onClick={() => handleListItemClick(value)}
@@ -555,7 +579,7 @@ export default function ShareHolders() {
                                 <ListItemIcon color="primary">
                                   <Checkbox
                                     icon={<CircleUnchecked />}
-                                    checkedIcon={<CircleCheckedFilled />}
+                                    checkedIcon={<FiberManualRecordIcon />}
                                     edge="start"
                                     tabIndex={-1}
                                     disableRipple
@@ -567,9 +591,17 @@ export default function ShareHolders() {
                                     sx={{
                                       paddingY: 0,
                                       transform: "scale(0.8)",
-                                    }}
-                                    style={{
-                                      color: listCheckboxColor(index),
+                                      "&.MuiCheckbox-root": {
+                                        color:
+                                          checkedHolders.indexOf(
+                                            value as string
+                                          ) === -1
+                                            ? "lightgrey"
+                                            : listCheckboxColor(index),
+                                      },
+                                      "&.Mui-checked": {
+                                        color: listCheckboxColor(index),
+                                      },
                                     }}
                                     inputProps={{ "aria-labelledby": labelId }}
                                   />
