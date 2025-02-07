@@ -302,7 +302,7 @@ export default function ShareHolders() {
         },
       },
       legend: {
-        show: true,
+        show: false,
         type: "scroll",
         icon: "circle",
         padding: [0, 20, 0, 20],
@@ -315,7 +315,7 @@ export default function ShareHolders() {
         left: "2%",
         right: "2%",
         bottom: "2%",
-        top: "12%",
+        top: "2%",
         containLabel: true,
       },
       toolbox: {},

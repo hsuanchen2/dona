@@ -22,3 +22,8 @@ export interface HolderData {
   stockName: string;
   symbol: string;
 }
+
+export enum  DisplayedDataType {
+  Lots = 'lots', 
+  Rate = 'rate',
+}
