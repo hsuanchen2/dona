@@ -1,31 +1,20 @@
-export interface StockDetail {
-  symbol: string;
-  stockName: string;
-  name: string;
-}
-
-interface Director {
-  name: string;
-  lots: number;
-}
-
-export interface StockOption {
-  data: StockDetail[];
-  diretor?: Director[];
-}
-
 export interface ApiResponse<T> {
   data: T;
 }
 
-export interface StockApiResponse {
-  stocks: StockDetail[];
-  directors: Director[];
+export interface SearchMenuApiResponse {
+  directors: StockOption[];
+  stocks: Stocks[];
 }
 
-export interface DirectorHolders {
-  symbol: string;
+export interface StockOption {
   name: string;
+  symbol: string;
   stockName: string;
-  holders: any[];
+}
+
+export interface Stocks {
+  name: string;
+  symbol: string;
+  stockName: string;
 }
