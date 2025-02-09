@@ -3,9 +3,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   // reactStrictMode: false,
-  eslint: {
-    ignoreDuringBuilds: true, // 忽略 ESLint 錯誤
-  },
+  // eslint: {
+  //   ignoreDuringBuilds: true,
+  // },
 };
 
 export default nextConfig;
