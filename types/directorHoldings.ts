@@ -23,7 +23,7 @@ export interface HolderData {
   symbol: string;
 }
 
-export enum  DisplayedDataType {
-  Lots = 'lots', 
-  Rate = 'rate',
+export enum DisplayedDataType {
+  Lots = "lots",
+  Rate = "rate",
 }

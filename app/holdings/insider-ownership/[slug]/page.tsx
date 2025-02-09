@@ -22,8 +22,13 @@ import {
   Button,
   Menu,
   Radio,
+  FormControl,
+  FormLabel,
+  RadioGroup,
+  FormControlLabel,
 } from "@mui/material";
 import { useState, useEffect, useMemo, useRef } from "react";
+import { DisplayedDataType } from "@/types/directorHoldings";
 import { debounce } from "@mui/material/utils";
 import { searchStockHolders, getInsidersOwnership } from "@/services/holders";
 import SearchIcon from "@mui/icons-material/Search";
@@ -38,17 +43,12 @@ import CircleChecked from "@mui/icons-material/CheckCircleOutline";
 import CircleCheckedFilled from "@mui/icons-material/CheckCircle";
 import CircleUnchecked from "@mui/icons-material/RadioButtonUnchecked";
 import Head from "next/head";
-import type {
-  SearchMenuApiResponse,
-  Stocks,
-  StockOption,
-} from "@/types/searchMenu";
+import type { Stocks, StockOption } from "@/types/searchMenu";
 // hydration issues with the way mui components imported
 // https://github.com/mui/material-ui/issues/43517
 export default function ShareHolders() {
   const params = useParams();
   const theme = useTheme();
-  const DEFAULT_SELECTED_HOLDERS_NUMBER = 10;
   const initialSlug = params.slug as string;
   const router = useRouter();
   const [inputValue, setInputValue] = useState<string>("");
@@ -63,6 +63,9 @@ export default function ShareHolders() {
   const [chartInstance, setChartInstance] = useState<echarts.ECharts | null>(
     null
   );
+  const [displayedDataType, setDisplayedDataType] = useState<DisplayedDataType>(
+    DisplayedDataType.Lots
+  );
   const [latestHolderData, setLatestHolderData] = useState<{
     [key: string]: number;
   }>({});
@@ -70,6 +73,70 @@ export default function ShareHolders() {
   const [checkedHolders, setCheckedHolders] = useState<string[]>([]);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
+
+  const formatValue = (
+    value: number,
+    displayType: DisplayedDataType
+  ): string => {
+    if (displayType === DisplayedDataType.Rate) {
+      return `${numberWithCommas(value)}%`;
+    }
+    return numberWithCommas(value);
+  };
+
+  const generateTooltipContent = (
+    params: any,
+    displayType: DisplayedDataType
+  ): string => {
+    const month = params[0].axisValueLabel;
+    const currentMonthDataset = params[0].data;
+
+    const paramsSortedByValue = [...params].sort((a: any, b: any) => {
+      const aValue = currentMonthDataset[a.seriesName] || 0;
+      const bValue = currentMonthDataset[b.seriesName] || 0;
+      return bValue - aValue;
+    });
+
+    const tooltipContent = paramsSortedByValue
+      .map((param: any) => {
+        const value = currentMonthDataset[param.seriesName];
+        if (value === undefined) return null;
+        return `
+        <tr>
+          <td style="padding-right: 10px; word-wrap: break-word">
+          ${param.marker} ${param.seriesName}
+          </td>
+          <td style="text-align: right">${formatValue(value, displayType)}</td>
+        </tr>`;
+      })
+      .filter(Boolean)
+      .join("");
+
+    return `
+    <div>
+      ${month}
+      <hr style="border: 0; height: 1px; background: #e5e5e5; margin: 5px 0"/>
+      <table style="max-width: 250px; border-spacing: 0;">
+        ${tooltipContent}
+      </table>
+    </div>`;
+  };
+
+  const handleDisplayedDataTypeChange = (
+    event: React.ChangeEvent<HTMLInputElement>
+  ): void => {
+    const newDisplayType = event.target.value as DisplayedDataType;
+    setDisplayedDataType(event.target.value as DisplayedDataType);
+    const currentOption = chartInstance?.getOption();
+    if (event.target.value === DisplayedDataType.Lots) {
+      currentOption.dataset[0].source = stockOwnershipData.lots;
+    } else {
+      currentOption.dataset[0].source = stockOwnershipData.rate;
+    }
+    currentOption.tooltip[0].formatter = (params: any) =>
+      generateTooltipContent(params, newDisplayType);
+    chartInstance?.setOption(currentOption);
+  };
 
   const handleLegendSelectChanged = (params: any) => {
     const toggledLegend: string = params.name;
@@ -162,7 +229,7 @@ export default function ShareHolders() {
     chartInstance?.setOption(updatedOption);
   };
 
-  const listCheckboxColor = (index: number) => {
+  const getListCheckboxColor = (index: number) => {
     const colorPaletteLength = legendColors.length;
     if (index <= colorPaletteLength - 1) {
       return legendColors[index];
@@ -177,8 +244,7 @@ export default function ShareHolders() {
       // console.time("convertInsiderOwnership");
       const convertedData = convertInsiderOwnership(data.data.holderData);
       // console.timeEnd("convertInsiderOwnership");
-      const latestData = convertedData[convertedData.length - 1];
-      // console.log("latestData", latestData);
+      const latestData = convertedData.lots[convertedData.lots.length - 1];
       setStockOwnershipData(convertedData);
       setLatestHolderData(latestData);
       setDefaultSelectedHolders(latestData);
@@ -223,13 +289,12 @@ export default function ShareHolders() {
       chartInstance?.clear();
     }
 
-    if (!stockOwnershipData?.length) return;
+    if (!stockOwnershipData?.lots?.length) return;
 
     const uniqueHolders = new Set<string>();
-
     // 讓最新的持股人名稱在最前面
-    for (let i = stockOwnershipData.length - 1; i >= 0; i--) {
-      Object.keys(stockOwnershipData[i])
+    for (let i = stockOwnershipData.lots.length - 1; i >= 0; i--) {
+      Object.keys(stockOwnershipData.lots[i])
         .filter((key) => key !== "date")
         .forEach((holder) => uniqueHolders.add(holder));
     }
@@ -248,7 +313,7 @@ export default function ShareHolders() {
     const option = {
       dataset: {
         dimensions: ["date", ...Array.from(uniqueHolders)],
-        source: stockOwnershipData,
+        source: stockOwnershipData.lots,
       },
       emphasis: {
         focus: "series",
@@ -262,53 +327,14 @@ export default function ShareHolders() {
         trigger: "axis",
         position: "inside",
         // position: [10, 10],
-        formatter: (params: any) => {
-          const month = params[0].axisValueLabel;
-          const currentMonthDataset = params[0].data;
-          // 讓 tooltip 人名依照持股張數排序
-          const paramsSortedByValue = [...params].sort((a: any, b: any) => {
-            const aValue = currentMonthDataset[a.seriesName] || 0;
-            const bValue = currentMonthDataset[b.seriesName] || 0;
-            return bValue - aValue;
-          });
-          const tooltipContent = paramsSortedByValue
-            .map((param: any) => {
-              // value 是持股張數
-              // seriesName 是持股人名稱
-              const value = currentMonthDataset[param.seriesName];
-              if (value === undefined) {
-                return null;
-              }
-              return `
-              <tr>
-                <td style="padding-right: 10px; word-wrap: break-word">
-                ${param.marker} ${param.seriesName}
-                </td>
-                <td style="text-align: right">${numberWithCommas(value)}</td>
-              </tr>`;
-            })
-            .filter((item: any) => item !== null)
-            .join("");
-          // console.log(tooltipContent);
-          return `
-          <div>
-            ${month}
-            <hr style="border: 0; height: 1px; background: #e5e5e5; margin: 5px 0"/>
-            <table style="max-width: 250px; border-spacing: 0;">
-              ${tooltipContent}
-            </table>
-            </div>
-          `;
-        },
+        formatter: (params: any, displayedDataType: DisplayedDataType) =>
+          generateTooltipContent(params, displayedDataType),
       },
       legend: {
         show: false,
         type: "scroll",
         icon: "circle",
         padding: [0, 20, 0, 20],
-        // selected: {
-        //   "吳清源": false,
-        // },
         selected: defaultSelectedHolders,
       },
       grid: {
@@ -325,7 +351,6 @@ export default function ShareHolders() {
       },
       yAxis: {
         type: "value",
-        // name: "持股張數",
       },
       series: series,
     };
@@ -470,6 +495,26 @@ export default function ShareHolders() {
             >
               {stockName} ({stockSymbol})
             </Typography>
+            <FormControl>
+              <RadioGroup
+                row
+                aria-labelledby="demo-radio-buttons-group-label"
+                name="radio-buttons-group"
+                value={displayedDataType}
+                onChange={handleDisplayedDataTypeChange}
+              >
+                <FormControlLabel
+                  value={DisplayedDataType.Lots}
+                  control={<Radio />}
+                  label="張數"
+                />
+                <FormControlLabel
+                  value={DisplayedDataType.Rate}
+                  control={<Radio />}
+                  label="比例"
+                />
+              </RadioGroup>
+            </FormControl>
           </Box>
           <Card
             sx={{
@@ -597,10 +642,10 @@ export default function ShareHolders() {
                                             value as string
                                           ) === -1
                                             ? "lightgrey"
-                                            : listCheckboxColor(index),
+                                            : getListCheckboxColor(index),
                                       },
                                       "&.Mui-checked": {
-                                        color: listCheckboxColor(index),
+                                        color: getListCheckboxColor(index),
                                       },
                                     }}
                                     inputProps={{ "aria-labelledby": labelId }}
