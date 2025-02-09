@@ -1,15 +1,11 @@
 "use client";
-import AppBar from "@mui/material/AppBar";
-import Box from "@mui/material/Box";
-import Toolbar from "@mui/material/Toolbar";
-import IconButton from "@mui/material/IconButton";
+import { AppBar, Box, Toolbar, IconButton, Divider } from "@mui/material";
 import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
 import WbSunnyOutlinedIcon from "@mui/icons-material/WbSunnyOutlined";
 import AppDrawer from "@/components/global/Drawer";
 import BreadCrumb from "@/components/global/BreadCrumb";
 import MenuOpenOutlinedIcon from "@mui/icons-material/MenuOpenOutlined";
 import LastPageOutlinedIcon from "@mui/icons-material/LastPageOutlined";
-import Divider from "@mui/material/Divider";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTheme } from "@mui/material/styles";
 import { ColorModeContext } from "@/theme/CustomThemeProvider";
