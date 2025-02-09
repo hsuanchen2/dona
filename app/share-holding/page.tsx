@@ -3,7 +3,7 @@ import Autocomplete from "@mui/material/Autocomplete";
 import TextField from "@mui/material/TextField";
 import { useState, useEffect, useMemo } from "react";
 import { debounce } from "@mui/material/utils";
-import type { StockDetail, StockOption } from "@/types/SearchMenu";
+import type { StockDetail, StockOption } from "@/types/searchMenu";
 
 export default function ShareHolders() {
   const [inputValue, setInputValue] = useState<string | null>(null);
