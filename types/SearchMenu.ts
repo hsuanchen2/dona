@@ -18,3 +18,6 @@ export interface Stocks {
   symbol: string;
   stockName: string;
 }
+
+
+
