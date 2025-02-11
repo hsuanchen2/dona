@@ -36,7 +36,7 @@ import { useTheme } from "@mui/material/styles";
 import { convertInsiderOwnership } from "@/utils/utils";
 import { useParams, useRouter } from "next/navigation";
 import CircleUnchecked from "@mui/icons-material/RadioButtonUnchecked";
-import type { Stocks, StockOption } from "@/types/searchMenu";
+import type { StockOption } from "@/types/searchMenu";
 // hydration issues with the way mui components imported
 // https://github.com/mui/material-ui/issues/43517
 export default function ShareHolders() {
@@ -49,7 +49,7 @@ export default function ShareHolders() {
   const [legendColors, setLegendColors] = useState<string[]>([]);
   const [stockSymbol, setStockSymbol] = useState<string | null>(null);
   const [stockOwnershipData, setStockOwnershipData] = useState<any>(null);
-  const [options, setOptions] = useState<Stocks[]>([]);
+  const [options, setOptions] = useState<StockOption[]>([]);
   const [isFetchingSearchResult, setIsFetchingSearchResult] =
     useState<boolean>(false);
   const [isLoadingChartData, setIsLoadingChartData] = useState<boolean>(false);
@@ -250,7 +250,7 @@ export default function ShareHolders() {
 
   const handleListClick = (
     event: React.SyntheticEvent,
-    value: Stocks | null
+    value: StockOption | null
   ): void => {
     if (!value) return;
     event.preventDefault();
