@@ -122,9 +122,9 @@ export default function ShareHolders() {
     setDisplayedDataType(event.target.value as DisplayedDataType);
     const currentOption: any = chartInstance?.getOption();
     if (event.target.value === DisplayedDataType.Lots) {
-      currentOption.dataset[0].source = stockOwnershipData.lots;
+      currentOption!.dataset[0].source = stockOwnershipData.lots;
     } else {
-      currentOption.dataset[0].source = stockOwnershipData.rate;
+      currentOption!.dataset[0].source = stockOwnershipData.rate;
     }
     currentOption.tooltip[0].formatter = (params: any) =>
       generateTooltipContent(params, newDisplayType);
