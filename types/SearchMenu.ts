@@ -19,5 +19,6 @@ export interface Stocks {
   stockName: string;
 }
 
-
-
+interface Test {
+  name: string;
+}
