@@ -1,33 +1,28 @@
 "use client";
 import Autocomplete from "@mui/material/Autocomplete";
 import TextField from "@mui/material/TextField";
+import { searchStockHolders } from "@/services/holders";
 import { useState, useEffect, useMemo } from "react";
 import { debounce } from "@mui/material/utils";
-import type { StockDetail, StockOption } from "@/types/searchMenu";
+import type { StockOption } from "@/types/searchMenu";
 
 export default function ShareHolders() {
   const [inputValue, setInputValue] = useState<string | null>(null);
-  const [options, setOptions] = useState<StockDetail[]>([]);
+  const [options, setOptions] = useState<StockOption[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
 
   const defaultProps = {
     options,
-    getOptionLabel: (option: StockDetail) =>
+    getOptionLabel: (option: StockOption) =>
       `${option.symbol} ${option.stockName}`,
   };
 
   const fetchData = async (keyword: string): Promise<void> => {
     setLoading(true);
     try {
-      const response = await fetch(
-        `http://localhost:3001/autocomplete?keyword=${keyword}`,
-        {
-          method: "GET",
-        }
-      );
-
-      const data = await response.json();
-      setOptions(data.data);
+      const response = await searchStockHolders(keyword);
+      console.log(response);
+      setOptions(response.data);
     } catch (error) {
       console.error(error);
     } finally {
