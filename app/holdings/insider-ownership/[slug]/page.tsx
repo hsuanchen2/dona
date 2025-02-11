@@ -120,7 +120,7 @@ export default function ShareHolders() {
   ): void => {
     const newDisplayType = event.target.value as DisplayedDataType;
     setDisplayedDataType(event.target.value as DisplayedDataType);
-    const currentOption = chartInstance?.getOption();
+    const currentOption: any = chartInstance?.getOption();
     if (event.target.value === DisplayedDataType.Lots) {
       currentOption.dataset[0].source = stockOwnershipData.lots;
     } else {
