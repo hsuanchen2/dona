@@ -6,7 +6,6 @@ import {
   Grid2 as Grid,
   TextField,
   Typography,
-  CircularProgress,
   Card,
   Autocomplete,
   List,
@@ -24,6 +23,9 @@ import {
   RadioGroup,
   FormControlLabel,
   Box,
+  Skeleton,
+  LinearProgress,
+  CircularProgress,
 } from "@mui/material";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { DisplayedDataType } from "@/types/directorHoldings";
@@ -52,7 +54,7 @@ export default function ShareHolders() {
   const [options, setOptions] = useState<StockOption[]>([]);
   const [isFetchingSearchResult, setIsFetchingSearchResult] =
     useState<boolean>(false);
-  const [isLoadingChartData, setIsLoadingChartData] = useState<boolean>(false);
+  const [isLoadingChartData, setIsLoadingChartData] = useState<boolean>(true);
   const [chartInstance, setChartInstance] = useState<echarts.ECharts | null>(
     null
   );
@@ -222,7 +224,7 @@ export default function ShareHolders() {
     chartInstance?.setOption(updatedOption);
   };
 
-  const getListCheckboxColor = (index: number) => {
+  const getListCheckboxColor = (index: number): string => {
     const colorPaletteLength = legendColors.length;
     if (index <= colorPaletteLength - 1) {
       return legendColors[index];
@@ -233,11 +235,12 @@ export default function ShareHolders() {
   // 拿圖表資料
   const getStockOwnership = async (symbol: string): Promise<void> => {
     try {
+      setIsLoadingChartData(true);
       const data = await getInsidersOwnership(symbol);
-      // console.time("convertInsiderOwnership");
       const convertedData = convertInsiderOwnership(data.data.holderData);
-      // console.timeEnd("convertInsiderOwnership");
       const latestData = convertedData.lots[convertedData.lots.length - 1];
+
+      // 批次更新所有狀態
       setStockOwnershipData(convertedData);
       setLatestHolderData(latestData);
       setDefaultSelectedHolders(latestData);
@@ -245,6 +248,8 @@ export default function ShareHolders() {
       setStockSymbol(data.data.symbol);
     } catch (error: any) {
       console.log(error);
+    } finally {
+      setIsLoadingChartData(false); // 只在最後設置一次
     }
   };
 
@@ -265,25 +270,22 @@ export default function ShareHolders() {
   }, []);
 
   useEffect(() => {
-    const chartDom = document.getElementById("chart");
-    if (chartDom) {
-      const myChart = echarts.init(chartDom);
-      setChartInstance(myChart);
+    if (!isLoadingChartData && stockOwnershipData) {
+      const chartDom = document.getElementById("chart");
+      if (chartDom && !chartInstance) {
+        const myChart = echarts.init(chartDom);
+        setChartInstance(myChart);
+      }
     }
-
-    return () => {
-      chartInstance?.clear();
-    };
-  }, []);
+  }, [isLoadingChartData, stockOwnershipData]);
 
   useEffect(() => {
     // 在掛載之前清除舊的圖表, 避免重複渲染
-    if (chartInstance || stockOwnershipData) {
-      chartInstance?.clear();
-    }
+    // if (chartInstance || stockOwnershipData) {
+    //   chartInstance?.clear();
+    // }
 
-    if (!stockOwnershipData?.lots?.length) return;
-
+    if (!chartInstance || !stockOwnershipData || isLoadingChartData) return;
     const uniqueHolders = new Set<string>();
     // 讓最新的持股人名稱在最前面
     for (let i = stockOwnershipData.lots.length - 1; i >= 0; i--) {
@@ -347,15 +349,19 @@ export default function ShareHolders() {
       },
       series: series,
     };
+    // 這裡才是渲染圖表內容
 
-    chartInstance?.setOption(option);
+    if (!isLoadingChartData) {
+      chartInstance?.setOption(option);
+      console.log("set option");
+    }
     chartInstance?.on("legendselectchanged", handleLegendSelectChanged);
     const colors = chartInstance?.getOption().color as string[];
     setLegendColors(colors);
     return () => {
       chartInstance?.clear();
     };
-  }, [stockOwnershipData]);
+  }, [chartInstance, stockOwnershipData, isLoadingChartData]);
 
   const defaultProps = {
     options,
@@ -364,13 +370,15 @@ export default function ShareHolders() {
   };
 
   const fetchData = async (keyword: string): Promise<void> => {
-    setIsFetchingSearchResult(true);
     try {
+      setIsFetchingSearchResult(true);
+      chartInstance?.showLoading();
       const data = await searchStockHolders(keyword);
       setOptions(data.data.stocks);
     } catch (error) {
       console.error(error);
     } finally {
+      chartInstance?.showLoading();
       setIsFetchingSearchResult(false);
     }
   };
@@ -434,7 +442,8 @@ export default function ShareHolders() {
         popupIcon={
           <SearchIcon
             sx={{
-              width: 22,
+              width: 24,
+              pointerEvents: "none",
             }}
           />
         }
@@ -513,143 +522,168 @@ export default function ShareHolders() {
             height: 350,
           }}
         >
-          <Grid container spacing={1} width="100%" height="100%">
-            <Grid size={10} sx={{ position: "relative" }}>
-              <Box
-                component="div"
-                id="chart"
-                width="100%"
-                height={350}
-                sx={{ position: "absolute", top: 0, left: 0, paddingY: 2 }}
-              ></Box>
-            </Grid>
-            <Grid size={2} sx={{ borderLeft: "1px solid #e5e5e5" }}>
-              <Box width="100%" height="100%">
-                <div style={{ padding: "10px" }}>
-                  <Button
-                    fullWidth
-                    variant="outlined"
-                    id="basic-button"
-                    aria-controls={open ? "basic-menu" : undefined}
-                    aria-haspopup="true"
-                    aria-expanded={open ? "true" : undefined}
-                    onClick={handleClick}
-                    endIcon={<ArrowDropDownIcon />}
-                    sx={{ paddingY: 0 }}
-                  >
-                    選擇顯示
-                  </Button>
-                  <Menu
-                    id="basic-menu"
-                    anchorEl={anchorEl}
-                    open={open}
-                    onClose={handleClose}
-                    MenuListProps={{
-                      "aria-labelledby": "basic-button",
-                      sx: { width: anchorEl && anchorEl.offsetWidth },
-                      dense: true,
-                    }}
-                  >
-                    <MenuItem
-                      onClick={() => {
-                        handleSelectAll(true);
-                      }}
-                    >
-                      全選
-                    </MenuItem>
-                    <MenuItem
-                      onClick={() => {
-                        handleSelectAll(false);
-                      }}
-                    >
-                      全不選
-                    </MenuItem>
-                    <MenuItem
-                      onClick={() => {
-                        resetSelectedHolders();
-                      }}
-                    >
-                      只選最新一個月
-                    </MenuItem>
-                  </Menu>
-                </div>
-                <Divider />
+          {isLoadingChartData ? (
+            <Box
+              sx={{
+                width: "100%",
+                height: "100%",
+                display: "flex",
+                alignItems: "center",
+              }}
+            >
+              <CircularProgress
+                color="primary"
+                sx={{
+                  width: "100%",
+                  position: "absolute",
+                  top: "50%",
+                  left: "50%",
+                }}
+              />
+            </Box>
+          ) : (
+            <Grid container spacing={1} width="100%" height="100%">
+              <Grid size={10} sx={{ position: "relative" }}>
                 <Box
-                  sx={{
-                    position: "relative",
-                  }}
-                >
-                  <List
+                  component="div"
+                  id="chart"
+                  width="100%"
+                  height={350}
+                  sx={{ position: "absolute", top: 0, left: 0, paddingY: 2 }}
+                ></Box>
+              </Grid>
+              <Grid size={2} sx={{ borderLeft: "1px solid #e5e5e5" }}>
+                <Box width="100%" height="100%">
+                  <div style={{ padding: "10px" }}>
+                    <Button
+                      fullWidth
+                      variant="outlined"
+                      id="basic-button"
+                      aria-controls={open ? "basic-menu" : undefined}
+                      aria-haspopup="true"
+                      aria-expanded={open ? "true" : undefined}
+                      onClick={handleClick}
+                      endIcon={<ArrowDropDownIcon />}
+                      sx={{ paddingY: 0 }}
+                    >
+                      選擇顯示
+                    </Button>
+                    <Menu
+                      id="basic-menu"
+                      anchorEl={anchorEl}
+                      open={open}
+                      onClose={handleClose}
+                      MenuListProps={{
+                        "aria-labelledby": "basic-button",
+                        sx: { width: anchorEl && anchorEl.offsetWidth },
+                        dense: true,
+                      }}
+                    >
+                      <MenuItem
+                        onClick={() => {
+                          handleSelectAll(true);
+                        }}
+                      >
+                        全選
+                      </MenuItem>
+                      <MenuItem
+                        onClick={() => {
+                          handleSelectAll(false);
+                        }}
+                      >
+                        全不選
+                      </MenuItem>
+                      <MenuItem
+                        onClick={() => {
+                          resetSelectedHolders();
+                        }}
+                      >
+                        只選最新一個月
+                      </MenuItem>
+                    </Menu>
+                  </div>
+                  <Divider />
+                  <Box
                     sx={{
-                      width: "100%",
-                      bgcolor: "background.paper",
-                      height: 300,
-                      overflowY: "scroll",
+                      position: "relative",
                     }}
                   >
-                    {Array.from(uniqueHolderNames).map(
-                      (value, index: number) => {
-                        const labelId = `checkbox-list-label-${value}`;
+                    <List
+                      sx={{
+                        width: "100%",
+                        bgcolor: "background.paper",
+                        height: 300,
+                        overflowY: "scroll",
+                      }}
+                    >
+                      {Array.from(uniqueHolderNames).map(
+                        (value, index: number) => {
+                          const labelId = `checkbox-list-label-${value}`;
 
-                        return (
-                          <ListItem
-                            key={value as string}
-                            disablePadding
-                            sx={{
-                              color: (): string => {
-                                return checkedHolders.indexOf(
-                                  value as string
-                                ) !== -1
-                                  ? theme.palette.primary.main
-                                  : "lightgrey";
-                              },
-                            }}
-                          >
-                            <ListItemButton
-                              role={undefined}
-                              onClick={() => handleListItemClick(value)}
-                              dense
+                          return (
+                            <ListItem
+                              key={value as string}
+                              disablePadding
+                              sx={{
+                                color: (): string => {
+                                  return checkedHolders.indexOf(
+                                    value as string
+                                  ) !== -1
+                                    ? theme.palette.primary.main
+                                    : "lightgrey";
+                                },
+                              }}
                             >
-                              <ListItemIcon color="primary">
-                                <Checkbox
-                                  icon={<CircleUnchecked />}
-                                  checkedIcon={<FiberManualRecordIcon />}
-                                  edge="start"
-                                  tabIndex={-1}
-                                  disableRipple
-                                  checked={
-                                    checkedHolders.indexOf(value as string) !==
-                                    -1
-                                  }
-                                  sx={{
-                                    paddingY: 0,
-                                    transform: "scale(0.8)",
-                                    "&.MuiCheckbox-root": {
-                                      color:
-                                        checkedHolders.indexOf(
-                                          value as string
-                                        ) === -1
-                                          ? "lightgrey"
-                                          : getListCheckboxColor(index),
-                                    },
-                                    "&.Mui-checked": {
-                                      color: getListCheckboxColor(index),
-                                    },
-                                  }}
-                                  inputProps={{ "aria-labelledby": labelId }}
+                              <ListItemButton
+                                role={undefined}
+                                onClick={() => handleListItemClick(value)}
+                                dense
+                              >
+                                <ListItemIcon color="primary">
+                                  <Checkbox
+                                    icon={<CircleUnchecked />}
+                                    checkedIcon={<FiberManualRecordIcon />}
+                                    edge="start"
+                                    tabIndex={-1}
+                                    disableRipple
+                                    checked={
+                                      checkedHolders.indexOf(
+                                        value as string
+                                      ) !== -1
+                                    }
+                                    sx={{
+                                      paddingY: 0,
+                                      transform: "scale(0.8)",
+                                      "&.MuiCheckbox-root": {
+                                        color:
+                                          checkedHolders.indexOf(
+                                            value as string
+                                          ) === -1
+                                            ? "lightgrey"
+                                            : getListCheckboxColor(index),
+                                      },
+                                      "&.Mui-checked": {
+                                        color: getListCheckboxColor(index),
+                                      },
+                                    }}
+                                    inputProps={{ "aria-labelledby": labelId }}
+                                  />
+                                </ListItemIcon>
+                                <ListItemText
+                                  id={labelId}
+                                  primary={`${value}`}
                                 />
-                              </ListItemIcon>
-                              <ListItemText id={labelId} primary={`${value}`} />
-                            </ListItemButton>
-                          </ListItem>
-                        );
-                      }
-                    )}
-                  </List>
+                              </ListItemButton>
+                            </ListItem>
+                          );
+                        }
+                      )}
+                    </List>
+                  </Box>
                 </Box>
-              </Box>
+              </Grid>
             </Grid>
-          </Grid>
+          )}
         </Card>
       </>
     </>
