@@ -2,6 +2,9 @@
 import { autocompleteClasses } from "@mui/material/Autocomplete";
 import { numberWithCommas, getDefaultSelectedHolders } from "@/utils/utils";
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
+import CheckBoxOutlineBlankIcon from "@mui/icons-material/CheckBoxOutlineBlank";
+import CheckBoxIcon from "@mui/icons-material/CheckBox";
+import Check from "@mui/icons-material/Check";
 import {
   Grid2 as Grid,
   TextField,
@@ -23,11 +26,9 @@ import {
   RadioGroup,
   FormControlLabel,
   Box,
-  Skeleton,
-  LinearProgress,
   CircularProgress,
 } from "@mui/material";
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { DisplayedDataType } from "@/types/directorHoldings";
 import { debounce } from "@mui/material/utils";
 import { searchStockHolders, getInsidersOwnership } from "@/services/holders";
@@ -68,6 +69,23 @@ export default function ShareHolders() {
   const [checkedHolders, setCheckedHolders] = useState<string[]>([]);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
+  const listStatus = useMemo<string>(() => {
+    const latestHolderKeys = Object.keys(latestHolderData).filter(
+      (item) => item !== "date"
+    );
+    const isLatestHolders =
+      checkedHolders.length === latestHolderKeys.length &&
+      checkedHolders.every((holder) => latestHolderKeys.includes(holder));
+    if (checkedHolders.length === uniqueHolderNames.size) {
+      return "全選";
+    } else if (!checkedHolders.length) {
+      return "全不選";
+    } else if (isLatestHolders) {
+      return "只選最新一個月";
+    } else {
+      return "自訂";
+    }
+  }, [checkedHolders]);
 
   const formatValue = (
     value: number,
@@ -353,7 +371,6 @@ export default function ShareHolders() {
 
     if (!isLoadingChartData) {
       chartInstance?.setOption(option);
-      console.log("set option");
     }
     chartInstance?.on("legendselectchanged", handleLegendSelectChanged);
     const colors = chartInstance?.getOption().color as string[];
@@ -490,14 +507,24 @@ export default function ShareHolders() {
           <FormControl>
             <RadioGroup
               row
-              aria-labelledby="demo-radio-buttons-group-label"
+              aria-labelledby="radio-buttons-group-label"
               name="radio-buttons-group"
               value={displayedDataType}
               onChange={handleDisplayedDataTypeChange}
             >
               <FormControlLabel
                 value={DisplayedDataType.Lots}
-                control={<Radio />}
+                control={
+                  <Radio
+                    disabled={isLoadingChartData}
+                    color="primary"
+                    sx={{
+                      "&.Mui-checked": {
+                        color: "#505050",
+                      },
+                    }}
+                  />
+                }
                 label="張數"
                 sx={{
                   color: theme.palette.primary.main,
@@ -505,7 +532,17 @@ export default function ShareHolders() {
               />
               <FormControlLabel
                 value={DisplayedDataType.Rate}
-                control={<Radio />}
+                control={
+                  <Radio
+                    disabled={isLoadingChartData}
+                    color="primary"
+                    sx={{
+                      "&.Mui-checked": {
+                        color: "#505050",
+                      },
+                    }}
+                  />
+                }
                 label="比例"
                 sx={{
                   color: theme.palette.primary.main,
@@ -566,7 +603,7 @@ export default function ShareHolders() {
                       endIcon={<ArrowDropDownIcon />}
                       sx={{ paddingY: 0 }}
                     >
-                      選擇顯示
+                      {listStatus}
                     </Button>
                     <Menu
                       id="basic-menu"
@@ -584,6 +621,13 @@ export default function ShareHolders() {
                           handleSelectAll(true);
                         }}
                       >
+                        <ListItemIcon>
+                          {listStatus === "全選" ? (
+                            <CheckBoxIcon />
+                          ) : (
+                            <CheckBoxOutlineBlankIcon />
+                          )}
+                        </ListItemIcon>
                         全選
                       </MenuItem>
                       <MenuItem
@@ -591,6 +635,15 @@ export default function ShareHolders() {
                           handleSelectAll(false);
                         }}
                       >
+                        <ListItemIcon>
+                          <ListItemIcon>
+                            {listStatus === "全不選" ? (
+                              <CheckBoxIcon />
+                            ) : (
+                              <CheckBoxOutlineBlankIcon />
+                            )}
+                          </ListItemIcon>
+                        </ListItemIcon>
                         全不選
                       </MenuItem>
                       <MenuItem
@@ -598,6 +651,15 @@ export default function ShareHolders() {
                           resetSelectedHolders();
                         }}
                       >
+                        <ListItemIcon>
+                          <ListItemIcon>
+                            {listStatus === "只選最新一個月" ? (
+                              <CheckBoxIcon />
+                            ) : (
+                              <CheckBoxOutlineBlankIcon />
+                            )}
+                          </ListItemIcon>
+                        </ListItemIcon>
                         只選最新一個月
                       </MenuItem>
                     </Menu>
@@ -622,7 +684,7 @@ export default function ShareHolders() {
 
                           return (
                             <ListItem
-                              key={value as string}
+                              key={`${value}-${index}`}
                               disablePadding
                               sx={{
                                 color: (): string => {
