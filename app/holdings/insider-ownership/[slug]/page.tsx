@@ -191,6 +191,7 @@ export default function ShareHolders() {
     } else {
       setCheckedHolders([]);
     }
+    setAnchorEl(null);
   };
 
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>): void => {
@@ -240,6 +241,7 @@ export default function ShareHolders() {
       ],
     };
     chartInstance?.setOption(updatedOption);
+    setAnchorEl(null);
   };
 
   const getListCheckboxColor = (index: number): string => {
@@ -288,12 +290,28 @@ export default function ShareHolders() {
   }, []);
 
   useEffect(() => {
+    let myChart: echarts.ECharts | null = null;
+
+    const handleResize = () => {
+      myChart?.resize();
+    };
+
+    // suspend 狀態結束，且有資料
     if (!isLoadingChartData && stockOwnershipData) {
       const chartDom = document.getElementById("chart");
       if (chartDom && !chartInstance) {
-        const myChart = echarts.init(chartDom);
+        myChart = echarts.init(chartDom);
         setChartInstance(myChart);
+      } else {
+        myChart = chartInstance;
       }
+
+      window.addEventListener("resize", handleResize);
+
+      return () => {
+        window.removeEventListener("resize", handleResize);
+        myChart?.dispose();
+      };
     }
   }, [isLoadingChartData, stockOwnershipData]);
 
@@ -304,6 +322,17 @@ export default function ShareHolders() {
     // }
 
     if (!chartInstance || !stockOwnershipData || isLoadingChartData) return;
+    if (!isLoadingChartData && stockOwnershipData) {
+      const chartDom = document.getElementById("chart");
+      if (chartDom && !chartInstance) {
+        const myChart = echarts.init(chartDom);
+
+        window.addEventListener("resize", () => {
+          myChart.resize();
+        });
+        setChartInstance(myChart);
+      }
+    }
     const uniqueHolders = new Set<string>();
     // 讓最新的持股人名稱在最前面
     for (let i = stockOwnershipData.lots.length - 1; i >= 0; i--) {
@@ -367,8 +396,7 @@ export default function ShareHolders() {
       },
       series: series,
     };
-    // 這裡才是渲染圖表內容
-
+    // 渲染圖表
     if (!isLoadingChartData) {
       chartInstance?.setOption(option);
     }
@@ -579,8 +607,8 @@ export default function ShareHolders() {
               />
             </Box>
           ) : (
-            <Grid container spacing={1} width="100%" height="100%">
-              <Grid size={10} sx={{ position: "relative" }}>
+            <Box sx={{ display: "flex", width: "100%", height: "100%" }}>
+              <Box sx={{ flexGrow: 1, position: "relative" }}>
                 <Box
                   component="div"
                   id="chart"
@@ -588,8 +616,13 @@ export default function ShareHolders() {
                   height={350}
                   sx={{ position: "absolute", top: 0, left: 0, paddingY: 2 }}
                 ></Box>
-              </Grid>
-              <Grid size={2} sx={{ borderLeft: "1px solid #e5e5e5" }}>
+              </Box>
+              <Box
+                sx={{
+                  width: "300px",
+                  borderLeft: "1px solid #e5e5e5",
+                }}
+              >
                 <Box width="100%" height="100%">
                   <div style={{ padding: "10px" }}>
                     <Button
@@ -681,7 +714,6 @@ export default function ShareHolders() {
                       {Array.from(uniqueHolderNames).map(
                         (value, index: number) => {
                           const labelId = `checkbox-list-label-${value}`;
-
                           return (
                             <ListItem
                               key={`${value}-${index}`}
@@ -743,8 +775,8 @@ export default function ShareHolders() {
                     </List>
                   </Box>
                 </Box>
-              </Grid>
-            </Grid>
+              </Box>
+            </Box>
           )}
         </Card>
       </>
