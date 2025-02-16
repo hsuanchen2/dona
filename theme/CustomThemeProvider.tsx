@@ -61,7 +61,7 @@ export const CustomThemeProvider: React.FC<{ children: React.ReactNode }> = ({
               main: "#ff4081",
             },
             background: {
-              default: "#121212",
+              default: "#1a1a1a",
               paper: "#1d1d1d",
             },
             text: {
