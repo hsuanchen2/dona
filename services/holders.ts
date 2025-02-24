@@ -35,3 +35,5 @@ export const getInsidersOwnership = async (
   const data: APIResponse<HolderData> = await response.json();
   return data;
 };
+
+

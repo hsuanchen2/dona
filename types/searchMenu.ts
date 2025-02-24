@@ -16,3 +16,12 @@ export interface StockOption {
 interface Director {
   name: string;
 }
+
+export interface StockData {
+  ownershipData: any;
+  latestHolderData: { [key: string]: number };
+  stockInfo: {
+    name: string;
+    symbol: string;
+  };
+}
