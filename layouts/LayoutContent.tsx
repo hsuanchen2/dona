@@ -1,18 +1,23 @@
 "use client";
+
+import {
+  DarkModeOutlined,
+  WbSunnyOutlined,
+  MenuOpenOutlined,
+  LastPageOutlined,
+} from "@mui/icons-material";
 import { AppBar, Box, Toolbar, IconButton, Divider } from "@mui/material";
-import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
-import WbSunnyOutlinedIcon from "@mui/icons-material/WbSunnyOutlined";
 import AppDrawer from "@/components/global/Drawer";
 import BreadCrumb from "@/components/global/BreadCrumb";
-import MenuOpenOutlinedIcon from "@mui/icons-material/MenuOpenOutlined";
-import LastPageOutlinedIcon from "@mui/icons-material/LastPageOutlined";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTheme } from "@mui/material/styles";
 import { ColorModeContext } from "@/theme/CustomThemeProvider";
 import { useState, useEffect, useContext } from "react";
 
 const DRAWER_WIDTH = 240;
-export const LayoutContent = ({ children }: any) => {
+import { ReactNode } from "react";
+
+export const LayoutContent = ({ children }: { children: ReactNode }) => {
   const toggleColorMode = useContext(ColorModeContext);
   const theme = useTheme();
   const [mobileOpen, setMobileOpen] = useState<boolean>(false);
@@ -72,18 +77,18 @@ export const LayoutContent = ({ children }: any) => {
             aria-label="toggleDrawer"
           >
             {!desktopOpen || !isLargerThanSmallScreen ? (
-              <LastPageOutlinedIcon />
+              <LastPageOutlined />
             ) : (
-              <MenuOpenOutlinedIcon />
+              <MenuOpenOutlined />
             )}
           </IconButton>
           <Divider orientation="vertical" variant="middle" flexItem></Divider>
           <BreadCrumb />
           <IconButton onClick={toggleColorMode} sx={{ ml: "auto" }}>
             {theme.palette.mode === "dark" ? (
-              <WbSunnyOutlinedIcon />
+              <WbSunnyOutlined />
             ) : (
-              <DarkModeOutlinedIcon />
+              <DarkModeOutlined />
             )}
           </IconButton>
         </Toolbar>

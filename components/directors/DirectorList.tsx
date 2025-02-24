@@ -85,6 +85,20 @@ const DirectorList: React.FC<DirectorListProps> = (props) => {
           >
             <MenuItem
               onClick={() => {
+                resetSelectedHolders();
+              }}
+            >
+              <ListItemIcon>
+                {listStatus === "只選最新一個月" ? (
+                  <Check />
+                ) : (
+                  <div style={{ width: "36px" }}></div>
+                )}
+              </ListItemIcon>
+              只選最新一個月
+            </MenuItem>
+            <MenuItem
+              onClick={() => {
                 toggleSelectAll(true);
               }}
             >
@@ -111,20 +125,6 @@ const DirectorList: React.FC<DirectorListProps> = (props) => {
                 )}
               </ListItemIcon>
               全不選
-            </MenuItem>
-            <MenuItem
-              onClick={() => {
-                resetSelectedHolders();
-              }}
-            >
-              <ListItemIcon>
-                {listStatus === "只選最新一個月" ? (
-                  <Check />
-                ) : (
-                  <div style={{ width: "36px" }}></div>
-                )}
-              </ListItemIcon>
-              只選最新一個月
             </MenuItem>
           </Menu>
         </div>

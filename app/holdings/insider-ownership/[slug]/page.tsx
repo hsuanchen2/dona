@@ -2,6 +2,7 @@
 import DirectorList from "@/components/directors/DirectorList";
 import DisplayTypeRadio from "@/components/directors/DisplayTypeRadio";
 import SearchInput from "@/components/directors/SearchInput";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import { numberWithCommas, getDefaultSelectedHolders } from "@/utils/utils";
 import {
   Grid2 as Grid,
@@ -9,8 +10,10 @@ import {
   Card,
   Box,
   CircularProgress,
+  Menu,
+  Button,
 } from "@mui/material";
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { DisplayedDataType } from "@/types/directorHoldings";
 import { debounce } from "@mui/material/utils";
 import { searchStockHolders, getInsidersOwnership } from "@/services/holders";
@@ -24,8 +27,9 @@ import type { StockOption, StockData } from "@/types/searchMenu";
 export default function ShareHolders() {
   const params = useParams();
   const theme = useTheme();
-  const initialSlug = params.slug as string;
   const router = useRouter();
+  const initialSlug = params.slug as string;
+  const isAboveMd = useMediaQuery(theme.breakpoints.up("md"));
   const [inputValue, setInputValue] = useState<string>("");
   const [legendColors, setLegendColors] = useState<string[]>([]);
   const [options, setOptions] = useState<StockOption[]>([]);
@@ -41,11 +45,13 @@ export default function ShareHolders() {
   const [uniqueHolderNames, setUniqueHolderNames] = useState<any>([]);
   const [checkedHolders, setCheckedHolders] = useState<string[]>([]);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [showListOnSmall, setShowListOnSmall] = useState<boolean>(false);
   const [stockData, setStockData] = useState<StockData>({
     ownershipData: null,
     latestHolderData: {},
     stockInfo: { name: "", symbol: "" },
   });
+  const chartRef = useRef<HTMLDivElement | null>(null);
   const listStatus = useMemo<string>(() => {
     const latestHolderKeys = Object.keys(stockData.latestHolderData).filter(
       (item) => item !== "date"
@@ -110,13 +116,15 @@ export default function ShareHolders() {
       .join("");
 
     return `
-    <div>
-      ${month}
-      <hr style="border: 0; height: 1px; background: #e5e5e5; margin: 5px 0"/>
-      <table style="max-width: 250px; border-spacing: 0;">
-        ${tooltipContent}
-      </table>
-    </div>`;
+      <div style="max-height: 300px; overflow-y: auto; ">
+        <div style="margin-bottom: 5px;">${month}</div>
+        <hr style="border: 0; height: 1px; background: #e5e5e5; margin: 5px 0"/>
+        <div style="max-height: 250px; overflow-y: auto; padding-left: 4px; padding-right:4px">
+          <table style="width: 100%; border-spacing: 0;">
+            ${tooltipContent}
+          </table>
+        </div>
+      </div>`;
   };
 
   const handleDisplayedDataTypeChange = (
@@ -135,7 +143,7 @@ export default function ShareHolders() {
     chartInstance?.setOption(currentOption);
   };
 
-  const handleLegendSelectChanged = (params: any) => {
+  const handleLegendSelectChanged = (params: any): void => {
     const toggledLegend: string = params.name;
     const status: boolean = params.selected[toggledLegend];
     if (status) {
@@ -237,7 +245,7 @@ export default function ShareHolders() {
 
   const handleListClick = (
     event: React.SyntheticEvent<Element, Event>,
-    value: StockOption
+    value: StockOption | null
   ): void => {
     if (!value) return;
     event.preventDefault();
@@ -246,49 +254,36 @@ export default function ShareHolders() {
   };
 
   useEffect(() => {
-    if (initialSlug) {
-      getStockOwnership(initialSlug);
-    }
+    if (!initialSlug) return;
+    getStockOwnership(initialSlug);
   }, []);
+  // 初次掛載時，初始化圖表
 
   useEffect(() => {
-    let myChart: echarts.ECharts | null = null;
-
+    if (!chartRef.current || !initialSlug) return;
+    const chart = echarts.init(chartRef.current);
+    setChartInstance(chart);
     const handleResize = () => {
-      myChart?.resize();
+      chart.resize();
     };
-    // suspend 狀態結束，且有資料
-    if (!isLoadingChartData && stockData.ownershipData) {
-      const chartDom = document.getElementById("chart");
-      if (chartDom && !chartInstance) {
-        myChart = echarts.init(chartDom);
-        setChartInstance(myChart);
-      } else {
-        myChart = chartInstance;
-      }
-
-      window.addEventListener("resize", handleResize);
-
-      return () => {
-        window.removeEventListener("resize", handleResize);
-        myChart?.dispose();
-      };
+    window.addEventListener("resize", handleResize);
+    if (!!stockData.ownershipData || !chartInstance || isLoadingChartData) {
+      return;
     }
-  }, [isLoadingChartData, stockData.ownershipData]);
+    return () => {
+      chartInstance.off("legendselectchanged", handleLegendSelectChanged);
+      chartInstance.clear();
+      window.removeEventListener("resize", handleResize);
+      chart.dispose(); // Clean up chart instance
+    };
+  }, [stockData.ownershipData]); // 只在組件掛載時執行一次
 
   useEffect(() => {
-    // 在掛載之前清除舊的圖表, 避免重複渲染
-    // if (chartInstance || stockOwnershipData) {
-    //   chartInstance?.clear();
-    // }
-
     if (!chartInstance || !stockData.ownershipData || isLoadingChartData)
       return;
     if (!isLoadingChartData && stockData.ownershipData) {
-      const chartDom = document.getElementById("chart");
-      if (chartDom && !chartInstance) {
-        const myChart = echarts.init(chartDom);
-
+      if (chartRef.current && !chartInstance) {
+        const myChart = echarts.init(chartRef.current);
         window.addEventListener("resize", () => {
           myChart.resize();
         });
@@ -296,7 +291,6 @@ export default function ShareHolders() {
       }
     }
     const uniqueHolders = new Set<string>();
-    // 讓最新的持股人名稱在最前面
     for (let i = stockData.ownershipData.lots.length - 1; i >= 0; i--) {
       Object.keys(stockData.ownershipData.lots[i])
         .filter((key) => key !== "date")
@@ -326,11 +320,10 @@ export default function ShareHolders() {
       tooltip: {
         confine: true,
         show: true,
-        appendTo: "body",
-        // appendTo: () => document.getElementById("chart"),
+        enterable: true,
+        appendTo: document.querySelector("chartContainer"),
         trigger: "axis",
         position: "inside",
-        // position: [10, 10],
         formatter: (params: any, displayedDataType: DisplayedDataType) =>
           generateTooltipContent(params, displayedDataType),
       },
@@ -358,7 +351,6 @@ export default function ShareHolders() {
       },
       series: series,
     };
-    // 渲染圖表
     if (!isLoadingChartData) {
       chartInstance?.setOption(option);
     }
@@ -394,6 +386,7 @@ export default function ShareHolders() {
     if (inputValue) {
       debouncedFetchSearchResultList(inputValue);
     } else {
+      // empty string
       setOptions([]);
       debouncedFetchSearchResultList.clear();
     }
@@ -401,18 +394,20 @@ export default function ShareHolders() {
 
   return (
     <>
-      <SearchInput
-        options={options}
-        isFetchingSearchResult={isFetchingSearchResult}
-        handleListClick={handleListClick}
-        handleSearchResultClick={handleSearchResultClick}
-      />
-      <>
+      <Box>
+        <SearchInput
+          options={options}
+          isFetchingSearchResult={isFetchingSearchResult}
+          handleListClick={handleListClick}
+          handleSearchResultClick={handleSearchResultClick}
+        />
         <Box
           sx={{
             width: "100%",
             display: "flex",
             justifyContent: "space-between",
+            alignItems: "center",
+            marginTop: 1,
           }}
         >
           <Typography
@@ -420,8 +415,7 @@ export default function ShareHolders() {
               fontSize: "18px",
               fontWeight: "bold",
               color: theme.palette.primary.main,
-              mt: 2,
-              mb: 1,
+              marginBottom: 0,
             }}
             variant="h1"
             gutterBottom
@@ -463,19 +457,35 @@ export default function ShareHolders() {
             </Box>
           ) : (
             <Box sx={{ display: "flex", width: "100%", height: "100%" }}>
-              <Box sx={{ flexGrow: 1, position: "relative" }}>
+              <Box
+                id="chartContainer"
+                sx={{ flexGrow: 1, position: "relative" }}
+              >
                 <Box
                   component="div"
                   id="chart"
                   width="100%"
                   height={350}
-                  sx={{ position: "absolute", top: 0, left: 0, paddingY: 2 }}
+                  ref={chartRef}
+                  sx={{
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                    paddingY: 2,
+                    flexGrow: 1,
+                  }}
                 ></Box>
               </Box>
               <Box
                 sx={{
                   width: "300px",
                   borderLeft: "1px solid #e5e5e5",
+                  display: isAboveMd || showListOnSmall ? "block" : "none",
+                  transition: "transform 0.3s ease",
+                  transform:
+                    isAboveMd || showListOnSmall
+                      ? "translateX(0)"
+                      : "translateX(100%)",
                 }}
               >
                 <DirectorList
@@ -491,7 +501,7 @@ export default function ShareHolders() {
             </Box>
           )}
         </Card>
-      </>
+      </Box>
     </>
   );
 }

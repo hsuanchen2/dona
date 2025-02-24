@@ -7,7 +7,7 @@ interface Props {
   isFetchingSearchResult: boolean;
   handleListClick: (
     event: React.SyntheticEvent<Element, Event>,
-    value: StockOption
+    value: StockOption | null
   ) => void;
   handleSearchResultClick: (
     event: React.SyntheticEvent<Element, Event>,
