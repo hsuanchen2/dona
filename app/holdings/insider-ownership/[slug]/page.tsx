@@ -2,16 +2,18 @@
 import DirectorList from "@/components/directors/DirectorList";
 import DisplayTypeRadio from "@/components/directors/DisplayTypeRadio";
 import SearchInput from "@/components/directors/SearchInput";
-import useMediaQuery from "@mui/material/useMediaQuery";
 import { numberWithCommas, getDefaultSelectedHolders } from "@/utils/utils";
+import { Menu } from "@mui/icons-material";
 import {
   Grid2 as Grid,
   Typography,
   Card,
   Box,
   CircularProgress,
-  Menu,
+  Collapse,
   Button,
+  IconButton,
+  Slide,
 } from "@mui/material";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { DisplayedDataType } from "@/types/directorHoldings";
@@ -22,6 +24,7 @@ import { useTheme } from "@mui/material/styles";
 import { convertInsiderOwnership } from "@/utils/utils";
 import { useParams, useRouter } from "next/navigation";
 import type { StockOption, StockData } from "@/types/searchMenu";
+import useMediaQuery from "@mui/material/useMediaQuery";
 // hydration issues with the way mui components imported
 // https://github.com/mui/material-ui/issues/43517
 export default function ShareHolders() {
@@ -29,7 +32,6 @@ export default function ShareHolders() {
   const theme = useTheme();
   const router = useRouter();
   const initialSlug = params.slug as string;
-  const isAboveMd = useMediaQuery(theme.breakpoints.up("md"));
   const [inputValue, setInputValue] = useState<string>("");
   const [legendColors, setLegendColors] = useState<string[]>([]);
   const [options, setOptions] = useState<StockOption[]>([]);
@@ -46,12 +48,16 @@ export default function ShareHolders() {
   const [checkedHolders, setCheckedHolders] = useState<string[]>([]);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [showListOnSmall, setShowListOnSmall] = useState<boolean>(false);
+  const isAboveMd = useMediaQuery(theme.breakpoints.up("md"));
   const [stockData, setStockData] = useState<StockData>({
     ownershipData: null,
     latestHolderData: {},
     stockInfo: { name: "", symbol: "" },
   });
   const chartRef = useRef<HTMLDivElement | null>(null);
+  const toggleDirectorListDisplay = (): void => {
+    setShowListOnSmall((prev: boolean) => !prev);
+  };
   const listStatus = useMemo<string>(() => {
     const latestHolderKeys = Object.keys(stockData.latestHolderData).filter(
       (item) => item !== "date"
@@ -164,6 +170,9 @@ export default function ShareHolders() {
       name: value,
     });
   };
+  const handleClose = (): void => {
+    setAnchorEl(null);
+  };
 
   const toggleSelectAll = (status: boolean) => {
     const currentOption: any = chartInstance?.getOption();
@@ -257,7 +266,11 @@ export default function ShareHolders() {
     if (!initialSlug) return;
     getStockOwnership(initialSlug);
   }, []);
-  // 初次掛載時，初始化圖表
+
+  useEffect(() => {
+    setShowListOnSmall(false);
+    chartInstance?.resize();
+  }, [isAboveMd]);
 
   useEffect(() => {
     if (!chartRef.current || !initialSlug) return;
@@ -422,12 +435,25 @@ export default function ShareHolders() {
           >
             {stockData.stockInfo.name} ({stockData.stockInfo.symbol})
           </Typography>
-          <DisplayTypeRadio
-            displayedDataType={displayedDataType}
-            handleDisplayedDataTypeChange={handleDisplayedDataTypeChange}
-            isLoadingChartData={isLoadingChartData}
-          />
+          <Box
+            sx={{
+              display: "flex",
+              gap: 0.5,
+            }}
+          >
+            <DisplayTypeRadio
+              displayedDataType={displayedDataType}
+              handleDisplayedDataTypeChange={handleDisplayedDataTypeChange}
+              isLoadingChartData={isLoadingChartData}
+            />
+            {!isAboveMd && (
+              <IconButton onClick={toggleDirectorListDisplay} size="small">
+                <Menu fontSize="inherit" />
+              </IconButton>
+            )}
+          </Box>
         </Box>
+
         <Card
           sx={{
             display: "flex",
@@ -459,7 +485,14 @@ export default function ShareHolders() {
             <Box sx={{ display: "flex", width: "100%", height: "100%" }}>
               <Box
                 id="chartContainer"
-                sx={{ flexGrow: 1, position: "relative" }}
+                sx={{
+                  flexGrow: 1,
+                  flexBasis: "100%", // 小尺寸時全寬
+                  [theme.breakpoints.up("md")]: {
+                    flexBasis: "auto", // 大尺寸時與 DirectorList 共享
+                  },
+                  position: "relative",
+                }}
               >
                 <Box
                   component="div"
@@ -476,18 +509,7 @@ export default function ShareHolders() {
                   }}
                 ></Box>
               </Box>
-              <Box
-                sx={{
-                  width: "300px",
-                  borderLeft: "1px solid #e5e5e5",
-                  display: isAboveMd || showListOnSmall ? "block" : "none",
-                  transition: "transform 0.3s ease",
-                  transform:
-                    isAboveMd || showListOnSmall
-                      ? "translateX(0)"
-                      : "translateX(100%)",
-                }}
-              >
+              {isAboveMd ? (
                 <DirectorList
                   listStatus={listStatus}
                   toggleSelectAll={toggleSelectAll}
@@ -497,7 +519,29 @@ export default function ShareHolders() {
                   checkedHolders={checkedHolders}
                   legendColors={legendColors}
                 />
-              </Box>
+              ) : (
+                <Collapse
+                  in={showListOnSmall}
+                  unmountOnExit
+                  mountOnEnter
+                  sx={{
+                    position: "absolute",
+                    right: 0,
+                    top: 0,
+                    zIndex: 1,
+                  }}
+                >
+                  <DirectorList
+                    listStatus={listStatus}
+                    toggleSelectAll={toggleSelectAll}
+                    handleListItemClick={handleListItemClick}
+                    resetSelectedHolders={resetSelectedHolders}
+                    uniqueHolderNames={uniqueHolderNames}
+                    checkedHolders={checkedHolders}
+                    legendColors={legendColors}
+                  />
+                </Collapse>
+              )}
             </Box>
           )}
         </Card>

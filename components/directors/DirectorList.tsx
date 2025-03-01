@@ -20,16 +20,19 @@ import {
 } from "@mui/icons-material";
 import { useState } from "react";
 import { useTheme } from "@mui/material/styles";
+
 interface DirectorListProps {
   listStatus: string;
-  toggleSelectAll: (status: boolean) => void;
-  handleListItemClick: (value: string) => void;
-  resetSelectedHolders: () => void;
   uniqueHolderNames: Set<string>;
   checkedHolders: string[];
   legendColors: string[];
+  toggleSelectAll: (status: boolean) => void;
+  handleListItemClick: (value: string) => void;
+  resetSelectedHolders: () => void;
 }
+
 const DirectorList: React.FC<DirectorListProps> = (props) => {
+  const theme = useTheme();
   const {
     listStatus,
     toggleSelectAll,
@@ -54,10 +57,18 @@ const DirectorList: React.FC<DirectorListProps> = (props) => {
     return legendColors[index % colorPaletteLength];
   };
   const open = Boolean(anchorEl);
-  const theme = useTheme();
   return (
     <>
-      <Box width="100%" height="100%">
+      <Box
+        width="100%"
+        height="100%"
+        sx={{
+          width: "300px",
+          borderLeft: "1px solid #e5e5e5",
+          transition: "transform 0.3s ease",
+          backgroundColor: theme.palette.background.paper,
+        }}
+      >
         <div style={{ padding: "10px" }}>
           <Button
             fullWidth
@@ -140,6 +151,7 @@ const DirectorList: React.FC<DirectorListProps> = (props) => {
               bgcolor: "background.paper",
               height: 300,
               overflowY: "scroll",
+              backgroundColor: theme.palette.background.paper,
             }}
           >
             {Array.from(uniqueHolderNames).map((value, index: number) => {
