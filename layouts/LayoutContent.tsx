@@ -7,18 +7,18 @@ import {
   LastPageOutlined,
 } from "@mui/icons-material";
 import { AppBar, Box, Toolbar, IconButton, Divider } from "@mui/material";
+import { useTheme as useNextTheme } from "next-themes";
 import AppDrawer from "@/components/global/Drawer";
 import BreadCrumb from "@/components/global/BreadCrumb";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTheme } from "@mui/material/styles";
-import { ColorModeContext } from "@/theme/CustomThemeProvider";
-import { useState, useEffect, useContext } from "react";
+import { useState, useEffect } from "react";
 
 const DRAWER_WIDTH = 240;
 import { ReactNode } from "react";
 
 export const LayoutContent = ({ children }: { children: ReactNode }) => {
-  const toggleColorMode = useContext(ColorModeContext);
+  const { setTheme } = useNextTheme();
   const theme = useTheme();
   const [mobileOpen, setMobileOpen] = useState<boolean>(false);
   const [desktopOpen, setDesktopOpen] = useState<boolean>(true);
@@ -38,6 +38,10 @@ export const LayoutContent = ({ children }: { children: ReactNode }) => {
 
   const handleDrawerClose = (): void => {
     setMobileOpen(false);
+  };
+
+  const toggleColorMode = (): void => {
+    setTheme(theme.palette.mode === "dark" ? "light" : "dark");
   };
 
   return (

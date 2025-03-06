@@ -2,6 +2,7 @@
 import localFont from "next/font/local";
 import { LayoutContent } from "@/layouts/LayoutContent";
 import { CustomThemeProvider } from "@/theme/CustomThemeProvider";
+import { ThemeProvider } from "next-themes";
 import "./globals.css";
 
 const geistSans = localFont({
@@ -21,14 +22,22 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <CustomThemeProvider>
-        <body
-          className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+    <html lang="en" suppressHydrationWarning>
+      <body
+        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        suppressHydrationWarning
+      >
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem={true}
+          storageKey="theme-mode"
         >
-          <LayoutContent>{children}</LayoutContent>
-        </body>
-      </CustomThemeProvider>
+          <CustomThemeProvider>
+            <LayoutContent>{children}</LayoutContent>
+          </CustomThemeProvider>
+        </ThemeProvider>
+      </body>
     </html>
   );
 }
