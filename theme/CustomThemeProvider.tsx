@@ -2,7 +2,7 @@
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
 import { useTheme } from "next-themes";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 
 export const CustomThemeProvider = ({
   children,
@@ -17,53 +17,57 @@ export const CustomThemeProvider = ({
     setMounted(true);
   }, []);
 
-  const theme = createTheme({
-    breakpoints: {
-      values: {
-        xs: 0,
-        sm: 600,
-        md: 900,
-        lg: 1200,
-        xl: 1536,
-      },
-    },
-    palette: {
-      mode: resolvedTheme === "dark" ? "dark" : "light",
-      ...(resolvedTheme === "dark"
-        ? {
-            primary: {
-              main: "#ffffff",
-            },
-            secondary: {
-              main: "#ff4081",
-            },
-            background: {
-              default: "#1a1a1a",
-              paper: "#343434",
-            },
-            text: {
-              primary: "#ffffff",
-              secondary: "#bbbbbb",
-            },
-          }
-        : {
-            primary: {
-              main: "#0a2540",
-            },
-            secondary: {
-              main: "#ff4081",
-            },
-            background: {
-              default: "#ffffff",
-              paper: "#ffffff",
-            },
-            text: {
-              primary: "#000000",
-              secondary: "#333333",
-            },
-          }),
-    },
-  });
+  const theme = useMemo(
+    () =>
+      createTheme({
+        breakpoints: {
+          values: {
+            xs: 0,
+            sm: 600,
+            md: 900,
+            lg: 1200,
+            xl: 1536,
+          },
+        },
+        palette: {
+          mode: resolvedTheme === "dark" ? "dark" : "light",
+          ...(resolvedTheme === "dark"
+            ? {
+                primary: {
+                  main: "#ffffff",
+                },
+                secondary: {
+                  main: "#ff4081",
+                },
+                background: {
+                  default: "#1a1a1a",
+                  paper: "#343434",
+                },
+                text: {
+                  primary: "#ffffff",
+                  secondary: "#bbbbbb",
+                },
+              }
+            : {
+                primary: {
+                  main: "#0a2540",
+                },
+                secondary: {
+                  main: "#ff4081",
+                },
+                background: {
+                  default: "#ffffff",
+                  paper: "#ffffff",
+                },
+                text: {
+                  primary: "#000000",
+                  secondary: "#333333",
+                },
+              }),
+        },
+      }),
+    [resolvedTheme]
+  );
 
   // 在客戶端渲染之前返回 null 或基礎佈局
   if (!mounted) {
