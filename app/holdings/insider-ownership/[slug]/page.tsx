@@ -446,7 +446,7 @@ export default function ShareHolders() {
               handleDisplayedDataTypeChange={handleDisplayedDataTypeChange}
               isLoadingChartData={isLoadingChartData}
             />
-            {!isAboveMd && (
+            {!isAboveMd && !isLoadingChartData && (
               <IconButton onClick={toggleDirectorListDisplay} size="small">
                 <Menu fontSize="inherit" />
               </IconButton>
