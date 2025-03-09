@@ -6,6 +6,7 @@ import {
   Radio,
 } from "@mui/material";
 import { useTheme } from "@mui/material";
+import { JSX } from "react";
 interface Props {
   displayedDataType: DisplayedDataType;
   isLoadingChartData: boolean;
