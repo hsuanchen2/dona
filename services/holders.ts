@@ -1,7 +1,7 @@
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
-import type { SearchMenuApiResponse, ApiResponse } from "@/types/searchMenu";
+import type { SearchMenuApiResponse, ApiResponse } from "@/types/SearchMenu";
 
-import type { APIResponse, Holder, HolderData } from "@/types/directorHoldings";
+import type { APIResponse, Holder, HolderData } from "@/types/DirectorHoldings";
 
 /**
  * 根據輸入框關鍵字搜尋股票

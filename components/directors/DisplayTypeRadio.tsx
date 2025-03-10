@@ -1,4 +1,4 @@
-import { DisplayedDataType } from "@/types/directorHoldings";
+import { DisplayedDataType } from "@/types/DirectorHoldings";
 import {
   FormControl,
   RadioGroup,

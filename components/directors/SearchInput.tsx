@@ -1,6 +1,6 @@
 import { TextField, Autocomplete } from "@mui/material";
 import { autocompleteClasses } from "@mui/material/Autocomplete";
-import type { StockOption } from "@/types/searchMenu";
+import type { StockOption } from "@/types/SearchMenu";
 import { Search } from "@mui/icons-material";
 interface Props {
   options: StockOption[];

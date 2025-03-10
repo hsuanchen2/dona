@@ -11,19 +11,20 @@ import {
   Box,
   CircularProgress,
   Collapse,
-  Button,
   IconButton,
-  Slide,
+  Switch,
+  FormControlLabel,
+  FormGroup,
 } from "@mui/material";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
-import { DisplayedDataType } from "@/types/directorHoldings";
+import { DisplayedDataType } from "@/types/DirectorHoldings";
 import { debounce } from "@mui/material/utils";
 import { searchStockHolders, getInsidersOwnership } from "@/services/holders";
 import * as echarts from "echarts";
 import { useTheme } from "@mui/material/styles";
 import { convertInsiderOwnership } from "@/utils/utils";
 import { useParams, useRouter } from "next/navigation";
-import type { StockOption, StockData } from "@/types/searchMenu";
+import type { StockOption, StockData } from "@/types/SearchMenu";
 import useMediaQuery from "@mui/material/useMediaQuery";
 // hydration issues with the way mui components imported
 // https://github.com/mui/material-ui/issues/43517
@@ -47,6 +48,7 @@ export default function ShareHolders() {
   const [uniqueHolderNames, setUniqueHolderNames] = useState<any>([]);
   const [checkedHolders, setCheckedHolders] = useState<string[]>([]);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [displayRelated, setDisplayRelated] = useState<boolean>(false);
   const [showListOnSmall, setShowListOnSmall] = useState<boolean>(false);
   const isAboveMd = useMediaQuery(theme.breakpoints.up("md"));
   const [stockData, setStockData] = useState<StockData>({
@@ -54,6 +56,7 @@ export default function ShareHolders() {
     latestHolderData: {},
     stockInfo: { name: "", symbol: "" },
   });
+
   const chartRef = useRef<HTMLDivElement | null>(null);
   const toggleDirectorListDisplay = (): void => {
     setShowListOnSmall((prev: boolean) => !prev);
@@ -111,26 +114,29 @@ export default function ShareHolders() {
         const value = currentMonthDataset[param.seriesName];
         if (value === undefined) return null;
         return `
-        <tr>
-          <td style="padding-right: 10px; word-wrap: break-word">
-          ${param.marker} ${param.seriesName}
-          </td>
-          <td style="text-align: right">${formatValue(value, displayType)}</td>
-        </tr>`;
+      <tr>
+        <td style="padding-right: 10px; text-wrap: wrap">
+          ${param.marker} 
+          <span style="max-width: 250px; word-wrap: break-word; display: inline-block; vertical-align: middle;">
+            ${param.seriesName}
+          </span>
+        </td>
+        <td style="text-align: right">${formatValue(value, displayType)}</td>
+      </tr>`;
       })
       .filter(Boolean)
       .join("");
 
     return `
-      <div style="max-height: 300px; overflow-y: auto; ">
-        <div style="margin-bottom: 5px;">${month}</div>
-        <hr style="border: 0; height: 1px; background: #e5e5e5; margin: 5px 0"/>
-        <div style="max-height: 250px; overflow-y: auto; padding-left: 4px; padding-right:4px">
-          <table style="width: 100%; border-spacing: 0;">
-            ${tooltipContent}
-          </table>
-        </div>
-      </div>`;
+    <div style="min-width: 200px; max-height: 300px; overflow-y: auto;">
+      <div style="margin-bottom: 5px;">${month}</div>
+      <hr style="border: 0; height: 1px; background: #e5e5e5; margin: 5px 0"/>
+      <div style="max-height: 250px; overflow-y: auto; padding-left: 4px; padding-right:4px">
+        <table style="width: 100%; border-spacing: 0;">
+          ${tooltipContent}
+        </table>
+      </div>
+    </div>`;
   };
 
   const handleDisplayedDataTypeChange = (
@@ -170,8 +176,33 @@ export default function ShareHolders() {
       name: value,
     });
   };
-  const handleClose = (): void => {
-    setAnchorEl(null);
+  // const handleClose = (): void => {
+  //   setAnchorEl(null);
+  // };
+
+  const handleDisplayRelatedPartyChange = (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    // 先寫出來 等假日精神好重構
+    setDisplayRelated(event.target.checked);
+    const displayRelatedParty = event.target.checked;
+    const currentOption: any = chartInstance?.getOption();
+    if (displayedDataType === DisplayedDataType.Lots) {
+      if (displayRelatedParty) {
+        currentOption.dataset[0].source =
+          stockData.ownershipData.withRelatedPartyLots;
+      } else {
+        currentOption.dataset[0].source = stockData.ownershipData.lots;
+      }
+    } else {
+      if (displayRelatedParty) {
+        currentOption.dataset[0].source =
+          stockData.ownershipData.withRelatedPartyRate;
+      } else {
+        currentOption.dataset[0].source = stockData.ownershipData.rate;
+      }
+    }
+    chartInstance?.setOption(currentOption);
   };
 
   const toggleSelectAll = (status: boolean) => {
@@ -329,7 +360,6 @@ export default function ShareHolders() {
       emphasis: {
         focus: "series",
       },
-
       tooltip: {
         confine: true,
         show: true,
@@ -357,10 +387,13 @@ export default function ShareHolders() {
       toolbox: {},
       xAxis: {
         type: "category",
-        boundaryGap: true,
+        boundaryGap: false,
       },
       yAxis: {
         type: "value",
+        axisLabel: {
+          margin: 16,
+        },
       },
       series: series,
     };
@@ -439,6 +472,7 @@ export default function ShareHolders() {
             sx={{
               display: "flex",
               gap: 0.5,
+              alignItems: "center",
             }}
           >
             <DisplayTypeRadio
@@ -451,6 +485,12 @@ export default function ShareHolders() {
                 <Menu fontSize="inherit" />
               </IconButton>
             )}
+            <FormGroup>
+              <FormControlLabel
+                control={<Switch onChange={handleDisplayRelatedPartyChange} />}
+                label="包含關係人"
+              />
+            </FormGroup>
           </Box>
         </Box>
 
