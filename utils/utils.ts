@@ -2,45 +2,50 @@ import type {
   APIResponse,
   HolderData,
   HolderDataWithDate,
-} from "@/types/directorHoldings";
+  HolderMonthData,
+  DirectorHoldingsData,
+  Holder,
+  ChartData,
+} from "@/types/DirectorHoldings";
+import { ChartDataType } from "@/types/DirectorHoldings";
 
+//// 先寫出來 等假日精神再把型別寫好
+const _createBaseStructure = (
+  data: HolderDataWithDate[]
+): HolderMonthData[] => {
+  return data.map((item) => ({ date: `${item.year}-${item.month}` }));
+};
+
+const _createObjectWithEnum = (enumType: any): any => {
+  const result: Object = {};
+  for (const key in enumType) {
+    Object.assign(result, { [enumType[key]]: null });
+  }
+  return result;
+};
 /**
- * 把數據轉換成推疊線圖的格式
+ * 轉換至圖表格式
  * @param data
  */
-export const convertInsiderOwnership = (data: HolderDataWithDate[]): any => {
-  const result: any = {
-    lots: null,
-    rate: null,
-  };
-
-  const lots: { date: string; [key: string]: any }[] = data.map(
-    (item: HolderDataWithDate) => {
-      return {
-        date: `${item.year}-${item.month}`,
-      };
-    }
-  );
-
-  const rate: { date: string; [key: string]: any }[] = data.map(
-    (item: HolderDataWithDate) => {
-      return {
-        date: `${item.year}-${item.month}`,
-      };
-    }
-  );
-
+export const convertInsiderOwnership = (
+  data: HolderDataWithDate[]
+): DirectorHoldingsData => {
+  const result = _createObjectWithEnum(ChartDataType);
+  for (const key in result) {
+    result[key] = _createBaseStructure(data);
+  }
   data.forEach((item: any, index: number) => {
     item.holders.forEach((holder: any) => {
-      lots[index][holder.name] = holder.lots;
-      rate[index][holder.name] = holder.rate;
+      result.lots[index][holder.name] = holder.lots;
+      result.rate[index][holder.name] = holder.rate;
+      result.withRelatedPartyLots[index][holder.name] =
+        holder.withRelatedPartyLots;
+      result.withRelatedPartyRate[index][holder.name] =
+        holder.withRelatedPartyRate;
     });
   });
 
-  result.lots = lots;
-  result.rate = rate;
-
-  return result;
+  return result as DirectorHoldingsData;
 };
 
 /**

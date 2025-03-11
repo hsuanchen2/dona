@@ -11,7 +11,7 @@ export interface Holder {
 }
 
 export interface HolderDataWithDate {
-  Holders: Holder[];
+  holders: Holder[];
   year: number;
   month: number;
 }
@@ -26,4 +26,27 @@ export interface HolderData {
 export enum DisplayedDataType {
   Lots = "lots",
   Rate = "rate",
+}
+
+export interface HolderMonthData {
+  date: string;
+  [holderName: string]: string | number;
+}
+
+export interface DirectorHoldingsData {
+  lots: HolderMonthData[];
+  rate: HolderMonthData[];
+  withRelatedPartyLots: HolderMonthData[];
+  withRelatedPartyRate: HolderMonthData[];
+}
+
+export interface ChartData {
+  [key: string]: HolderMonthData[] | null;
+}
+
+export enum ChartDataType {
+  Lots = "lots",
+  Rate = "rate",
+  WithRelatedPartyLots = "withRelatedPartyLots",
+  WithRelatedPartyRate = "withRelatedPartyRate",
 }
