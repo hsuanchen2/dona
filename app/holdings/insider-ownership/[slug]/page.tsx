@@ -79,6 +79,19 @@ export default function ShareHolders() {
     }
   }, [checkedHolders]);
 
+  useEffect(() => {
+    if (!chartRef.current || !chartInstance) return;
+    const resizeObserver = new ResizeObserver(() => {
+      chartInstance.resize();
+    });
+    const chartContainer = document.querySelector("#chartContainer");
+    resizeObserver.observe(chartContainer as Element);
+
+    return () => {
+      resizeObserver.disconnect();
+    };
+  }, [chartInstance]);
+
   const handleSearchResultClick = (
     event: React.SyntheticEvent<Element, Event>,
     newInputValue: string
@@ -308,6 +321,7 @@ export default function ShareHolders() {
     const chart = echarts.init(chartRef.current);
     setChartInstance(chart);
     const handleResize = () => {
+      console.log("resize");
       chart.resize();
     };
     window.addEventListener("resize", handleResize);
@@ -329,6 +343,7 @@ export default function ShareHolders() {
       if (chartRef.current && !chartInstance) {
         const myChart = echarts.init(chartRef.current);
         window.addEventListener("resize", () => {
+          console.log("resize");
           myChart.resize();
         });
         setChartInstance(myChart);
@@ -526,6 +541,7 @@ export default function ShareHolders() {
               <Box
                 id="chartContainer"
                 sx={{
+                  display: "flex",
                   flexGrow: 1,
                   flexBasis: "100%", // 小尺寸時全寬
                   [theme.breakpoints.up("md")]: {
@@ -537,17 +553,19 @@ export default function ShareHolders() {
                 <Box
                   component="div"
                   id="chart"
-                  width="100%"
-                  height={350}
+                  width="100% !important"
+                  height="100%"
                   ref={chartRef}
                   sx={{
                     position: "absolute",
                     top: 0,
                     left: 0,
+                    bottom: 0,
+                    right: 0,
                     paddingY: 2,
                     flexGrow: 1,
                   }}
-                ></Box>
+                />
               </Box>
               {isAboveMd ? (
                 <DirectorList
