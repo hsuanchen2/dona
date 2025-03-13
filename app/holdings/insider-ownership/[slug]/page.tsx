@@ -78,17 +78,20 @@ export default function ShareHolders() {
       return "自訂";
     }
   }, [checkedHolders]);
+  const resizeObserver = useRef<ResizeObserver | null>(null);
 
   useEffect(() => {
-    if (!chartRef.current || !chartInstance) return;
-    const resizeObserver = new ResizeObserver(() => {
-      chartInstance.resize();
-    });
+    if (!chartRef?.current || !chartInstance) return;
+    if (!resizeObserver.current) {
+      resizeObserver.current = new ResizeObserver(() => {
+        chartInstance.resize();
+      });
+    }
     const chartContainer = document.querySelector("#chartContainer");
-    resizeObserver.observe(chartContainer as Element);
+    resizeObserver.current.observe(chartContainer as Element);
 
     return () => {
-      resizeObserver.disconnect();
+      resizeObserver.current?.disconnect();
     };
   }, [chartInstance]);
 
@@ -321,7 +324,6 @@ export default function ShareHolders() {
     const chart = echarts.init(chartRef.current);
     setChartInstance(chart);
     const handleResize = () => {
-      console.log("resize");
       chart.resize();
     };
     window.addEventListener("resize", handleResize);
@@ -343,7 +345,6 @@ export default function ShareHolders() {
       if (chartRef.current && !chartInstance) {
         const myChart = echarts.init(chartRef.current);
         window.addEventListener("resize", () => {
-          console.log("resize");
           myChart.resize();
         });
         setChartInstance(myChart);
