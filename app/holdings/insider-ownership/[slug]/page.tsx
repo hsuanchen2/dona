@@ -496,17 +496,17 @@ export default function ShareHolders() {
               handleDisplayedDataTypeChange={handleDisplayedDataTypeChange}
               isLoadingChartData={isLoadingChartData}
             />
-            {!isAboveMd && !isLoadingChartData && (
-              <IconButton onClick={toggleDirectorListDisplay} size="small">
-                <Menu fontSize="inherit" />
-              </IconButton>
-            )}
             <FormGroup>
               <FormControlLabel
                 control={<Switch onChange={handleDisplayRelatedPartyChange} />}
                 label="包含關係人"
               />
             </FormGroup>
+            {!isAboveMd && !isLoadingChartData && (
+              <IconButton onClick={toggleDirectorListDisplay} size="small">
+                <Menu fontSize="inherit" />
+              </IconButton>
+            )}
           </Box>
         </Box>
 
