@@ -12,11 +12,10 @@ import AppDrawer from "@/components/global/Drawer";
 import BreadCrumb from "@/components/global/BreadCrumb";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTheme } from "@mui/material/styles";
-import { useState, useEffect } from "react";
+import { useState, useEffect, createContext, ReactNode } from "react";
+
 
 const DRAWER_WIDTH = 240;
-import { ReactNode } from "react";
-
 export const LayoutContent = ({ children }: { children: ReactNode }) => {
   const { setTheme } = useNextTheme();
   const theme = useTheme();
