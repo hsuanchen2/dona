@@ -197,7 +197,7 @@ export default function ShareHolders() {
   //   setAnchorEl(null);
   // };
 
-  const handleDisplayRelatedPartyChange = (
+  const toggleDisplayRelatedParty = (
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
     setDisplayRelated(event.target.checked);
@@ -501,7 +501,7 @@ export default function ShareHolders() {
               <FormControlLabel
                 control={
                   <Switch
-                    onChange={handleDisplayRelatedPartyChange}
+                    onChange={toggleDisplayRelatedParty}
                     // size={isAboveMd ? "medium" : "small"}
                   />
                 }
