@@ -3,6 +3,7 @@ import DirectorList from "@/components/directors/DirectorList";
 import DisplayTypeRadio from "@/components/directors/DisplayTypeRadio";
 import SearchInput from "@/components/directors/SearchInput";
 import { numberWithCommas, getDefaultSelectedHolders } from "@/utils/utils";
+import type { EChartsOption } from "echarts";
 import { Menu } from "@mui/icons-material";
 import {
   Grid2 as Grid,
@@ -95,6 +96,19 @@ export default function ShareHolders() {
       resizeObserver.current?.disconnect();
     };
   }, [chartInstance]);
+
+  useEffect(() => {
+    // 在theme變動時更新圖表樣式
+    if (!chartInstance) return;
+    const currentChartOption: any = chartInstance.getOption();
+    const primaryTextColor = theme.palette.text.primary;
+    const paperBackgroundColor = theme.palette.background.paper;
+    currentChartOption.xAxis[0].axisLabel.color = primaryTextColor;
+    currentChartOption.yAxis[0].axisLabel.color = primaryTextColor;
+    currentChartOption.tooltip[0].backgroundColor = paperBackgroundColor;
+    currentChartOption.tooltip[0].textStyle.color = primaryTextColor;
+    chartInstance?.setOption(currentChartOption);
+  }, [theme]);
 
   const handleSearchResultClick = (
     event: React.SyntheticEvent<Element, Event>,
@@ -378,6 +392,11 @@ export default function ShareHolders() {
         appendTo: document.querySelector("chartContainer"),
         trigger: "axis",
         position: "inside",
+        backgroundColor: theme.palette.background.paper,
+        textStyle: {
+          color: theme.palette.text.primary,
+          fontWeight: 300,
+        },
         formatter: (params: any, displayedDataType: DisplayedDataType) =>
           generateTooltipContent(params, displayedDataType),
       },
@@ -399,11 +418,15 @@ export default function ShareHolders() {
       xAxis: {
         type: "category",
         boundaryGap: false,
+        axisLabel: {
+          color: theme.palette.text.primary,
+        },
       },
       yAxis: {
         type: "value",
         axisLabel: {
           margin: 16,
+          color: theme.palette.text.primary,
         },
       },
       series: series,
