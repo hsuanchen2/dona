@@ -12,8 +12,7 @@ import AppDrawer from "@/components/global/Drawer";
 import BreadCrumb from "@/components/global/BreadCrumb";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTheme } from "@mui/material/styles";
-import { useState, useEffect, createContext, ReactNode } from "react";
-
+import { useState, useEffect, ReactNode } from "react";
 
 const DRAWER_WIDTH = 240;
 export const LayoutContent = ({ children }: { children: ReactNode }) => {
@@ -21,7 +20,7 @@ export const LayoutContent = ({ children }: { children: ReactNode }) => {
   const theme = useTheme();
   const [mobileOpen, setMobileOpen] = useState<boolean>(false);
   const [desktopOpen, setDesktopOpen] = useState<boolean>(true);
-  const isLargerThanSmallScreen = useMediaQuery(theme.breakpoints.up("sm"));
+  const isLargerThanSmallScreen = useMediaQuery(theme.breakpoints.up("md"));
 
   useEffect(() => {
     setDesktopOpen(isLargerThanSmallScreen);

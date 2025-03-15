@@ -34,7 +34,7 @@ const DisplayTypeRadio: React.FC<Props> = (props) => {
   const theme = useTheme();
   const radioButtons: RadioButton[] = [
     {
-      value: DisplayedDataType.Lots,
+      value: DisplayedDataType.LOTS,
       label: "張數",
       color: theme.palette.primary.main,
       style: {
@@ -56,7 +56,7 @@ const DisplayTypeRadio: React.FC<Props> = (props) => {
       ),
     },
     {
-      value: DisplayedDataType.Rate,
+      value: DisplayedDataType.RATE,
       label: "比例",
       color: theme.palette.primary.main,
       style: {
@@ -95,6 +95,8 @@ const DisplayTypeRadio: React.FC<Props> = (props) => {
             label={radioButton.label}
             sx={{
               color: radioButton.color,
+              margin: { xs: "0 auto", sm: "0 8px" },
+              lineHeight: 1,
             }}
           />
         ))}

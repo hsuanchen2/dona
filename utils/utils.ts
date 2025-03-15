@@ -1,28 +1,26 @@
 import type {
-  APIResponse,
-  HolderData,
   HolderDataWithDate,
   HolderMonthData,
   DirectorHoldingsData,
-  Holder,
-  ChartData,
 } from "@/types/DirectorHoldings";
 import { ChartDataType } from "@/types/DirectorHoldings";
 
-//// 先寫出來 等假日精神再把型別寫好
 const _createBaseStructure = (
   data: HolderDataWithDate[]
 ): HolderMonthData[] => {
   return data.map((item) => ({ date: `${item.year}-${item.month}` }));
 };
 
-const _createObjectWithEnum = (enumType: any): any => {
-  const result: Object = {};
+const _createObjectWithEnum = <T extends Record<string, string>>(
+  enumType: T
+): Record<string | number, any[]> => {
+  const result: Record<string | number, any[]> = {};
   for (const key in enumType) {
-    Object.assign(result, { [enumType[key]]: null });
+    Object.assign(result, { [enumType[key]]: [] });
   }
   return result;
 };
+
 /**
  * 轉換至圖表格式
  * @param data
@@ -45,7 +43,12 @@ export const convertInsiderOwnership = (
     });
   });
 
-  return result as DirectorHoldingsData;
+  return {
+    lots: result.lots,
+    rate: result.rate,
+    withRelatedPartyLots: result.withRelatedPartyLots,
+    withRelatedPartyRate: result.withRelatedPartyRate,
+  } as DirectorHoldingsData;
 };
 
 /**

@@ -30,7 +30,10 @@ const SearchInput: React.FC<Props> = (props) => {
     <Autocomplete
       sx={{
         fontSize: "14px",
-        width: 300,
+        width: {
+          xs: "100%", // 0px and up (mobile first)
+          md: "300px", // 900px and up
+        },
         [`& .${autocompleteClasses.popupIndicator}`]: {
           transform: "none",
           marginRight: 0.5,

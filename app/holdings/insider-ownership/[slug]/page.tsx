@@ -3,6 +3,7 @@ import DirectorList from "@/components/directors/DirectorList";
 import DisplayTypeRadio from "@/components/directors/DisplayTypeRadio";
 import SearchInput from "@/components/directors/SearchInput";
 import { numberWithCommas, getDefaultSelectedHolders } from "@/utils/utils";
+import type { EChartsOption } from "echarts";
 import { Menu } from "@mui/icons-material";
 import {
   Grid2 as Grid,
@@ -43,7 +44,7 @@ export default function ShareHolders() {
     null
   );
   const [displayedDataType, setDisplayedDataType] = useState<DisplayedDataType>(
-    DisplayedDataType.Lots
+    DisplayedDataType.LOTS
   );
   const [uniqueHolderNames, setUniqueHolderNames] = useState<any>([]);
   const [checkedHolders, setCheckedHolders] = useState<string[]>([]);
@@ -51,6 +52,7 @@ export default function ShareHolders() {
   const [displayRelated, setDisplayRelated] = useState<boolean>(false);
   const [showListOnSmall, setShowListOnSmall] = useState<boolean>(false);
   const isAboveMd = useMediaQuery(theme.breakpoints.up("md"));
+  const isSmallScreen = useMediaQuery(theme.breakpoints.down("sm"));
   const [stockData, setStockData] = useState<StockData>({
     ownershipData: null,
     latestHolderData: {},
@@ -95,6 +97,19 @@ export default function ShareHolders() {
     };
   }, [chartInstance]);
 
+  useEffect(() => {
+    // 在theme變動時更新圖表樣式
+    if (!chartInstance) return;
+    const currentChartOption: any = chartInstance.getOption();
+    const primaryTextColor = theme.palette.text.primary;
+    const paperBackgroundColor = theme.palette.background.paper;
+    currentChartOption.xAxis[0].axisLabel.color = primaryTextColor;
+    currentChartOption.yAxis[0].axisLabel.color = primaryTextColor;
+    currentChartOption.tooltip[0].backgroundColor = paperBackgroundColor;
+    currentChartOption.tooltip[0].textStyle.color = primaryTextColor;
+    chartInstance?.setOption(currentChartOption);
+  }, [theme]);
+
   const handleSearchResultClick = (
     event: React.SyntheticEvent<Element, Event>,
     newInputValue: string
@@ -106,7 +121,7 @@ export default function ShareHolders() {
     value: number,
     displayType: DisplayedDataType
   ): string => {
-    if (displayType === DisplayedDataType.Rate) {
+    if (displayType === DisplayedDataType.RATE) {
       return `${numberWithCommas(value)}%`;
     }
     return numberWithCommas(value);
@@ -161,7 +176,7 @@ export default function ShareHolders() {
     const newDisplayType = event.target.value as DisplayedDataType;
     setDisplayedDataType(event.target.value as DisplayedDataType);
     const currentOption: any = chartInstance?.getOption();
-    if (event.target.value === DisplayedDataType.Lots) {
+    if (event.target.value === DisplayedDataType.LOTS) {
       currentOption!.dataset[0].source = stockData.ownershipData.lots;
     } else {
       currentOption!.dataset[0].source = stockData.ownershipData.rate;
@@ -196,28 +211,32 @@ export default function ShareHolders() {
   //   setAnchorEl(null);
   // };
 
-  const handleDisplayRelatedPartyChange = (
+  const toggleDisplayRelatedParty = (
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
-    // 先寫出來 等假日精神好重構
     setDisplayRelated(event.target.checked);
     const displayRelatedParty = event.target.checked;
     const currentOption: any = chartInstance?.getOption();
-    if (displayedDataType === DisplayedDataType.Lots) {
-      if (displayRelatedParty) {
-        currentOption.dataset[0].source =
-          stockData.ownershipData.withRelatedPartyLots;
-      } else {
-        currentOption.dataset[0].source = stockData.ownershipData.lots;
-      }
-    } else {
-      if (displayRelatedParty) {
-        currentOption.dataset[0].source =
-          stockData.ownershipData.withRelatedPartyRate;
-      } else {
-        currentOption.dataset[0].source = stockData.ownershipData.rate;
-      }
+
+    switch (displayedDataType) {
+      case DisplayedDataType.LOTS:
+        if (displayRelatedParty) {
+          currentOption.dataset[0].source =
+            stockData.ownershipData.withRelatedPartyLots;
+        } else {
+          currentOption.dataset[0].source = stockData.ownershipData.lots;
+        }
+        break;
+      case DisplayedDataType.RATE:
+        if (displayRelatedParty) {
+          currentOption.dataset[0].source =
+            stockData.ownershipData.withRelatedPartyRate;
+        } else {
+          currentOption.dataset[0].source = stockData.ownershipData.rate;
+        }
+        break;
     }
+
     chartInstance?.setOption(currentOption);
   };
 
@@ -383,6 +402,11 @@ export default function ShareHolders() {
         appendTo: document.querySelector("chartContainer"),
         trigger: "axis",
         position: "inside",
+        backgroundColor: theme.palette.background.paper,
+        textStyle: {
+          color: theme.palette.text.primary,
+          fontWeight: 300,
+        },
         formatter: (params: any, displayedDataType: DisplayedDataType) =>
           generateTooltipContent(params, displayedDataType),
       },
@@ -404,11 +428,15 @@ export default function ShareHolders() {
       xAxis: {
         type: "category",
         boundaryGap: false,
+        axisLabel: {
+          color: theme.palette.text.primary,
+        },
       },
       yAxis: {
         type: "value",
         axisLabel: {
           margin: 16,
+          color: theme.palette.text.primary,
         },
       },
       series: series,
@@ -456,7 +484,13 @@ export default function ShareHolders() {
 
   return (
     <>
-      <Box>
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+        }}
+      >
         <SearchInput
           options={options}
           isFetchingSearchResult={isFetchingSearchResult}
@@ -487,26 +521,27 @@ export default function ShareHolders() {
           <Box
             sx={{
               display: "flex",
-              gap: 0.5,
+              gap: 2,
               alignItems: "center",
             }}
           >
             <DisplayTypeRadio
               displayedDataType={displayedDataType}
-              handleDisplayedDataTypeChange={handleDisplayedDataTypeChange}
               isLoadingChartData={isLoadingChartData}
+              handleDisplayedDataTypeChange={handleDisplayedDataTypeChange}
             />
+            <FormGroup>
+              <FormControlLabel
+                control={<Switch onChange={toggleDisplayRelatedParty} />}
+                label="包含關係人"
+                labelPlacement={isSmallScreen ? "top" : "end"}
+              />
+            </FormGroup>
             {!isAboveMd && !isLoadingChartData && (
               <IconButton onClick={toggleDirectorListDisplay} size="small">
                 <Menu fontSize="inherit" />
               </IconButton>
             )}
-            <FormGroup>
-              <FormControlLabel
-                control={<Switch onChange={handleDisplayRelatedPartyChange} />}
-                label="包含關係人"
-              />
-            </FormGroup>
           </Box>
         </Box>
 
