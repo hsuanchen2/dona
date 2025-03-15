@@ -43,7 +43,7 @@ export default function ShareHolders() {
     null
   );
   const [displayedDataType, setDisplayedDataType] = useState<DisplayedDataType>(
-    DisplayedDataType.Lots
+    DisplayedDataType.LOTS
   );
   const [uniqueHolderNames, setUniqueHolderNames] = useState<any>([]);
   const [checkedHolders, setCheckedHolders] = useState<string[]>([]);
@@ -51,6 +51,7 @@ export default function ShareHolders() {
   const [displayRelated, setDisplayRelated] = useState<boolean>(false);
   const [showListOnSmall, setShowListOnSmall] = useState<boolean>(false);
   const isAboveMd = useMediaQuery(theme.breakpoints.up("md"));
+  const isSmallScreen = useMediaQuery(theme.breakpoints.down("sm"));
   const [stockData, setStockData] = useState<StockData>({
     ownershipData: null,
     latestHolderData: {},
@@ -106,7 +107,7 @@ export default function ShareHolders() {
     value: number,
     displayType: DisplayedDataType
   ): string => {
-    if (displayType === DisplayedDataType.Rate) {
+    if (displayType === DisplayedDataType.RATE) {
       return `${numberWithCommas(value)}%`;
     }
     return numberWithCommas(value);
@@ -161,7 +162,7 @@ export default function ShareHolders() {
     const newDisplayType = event.target.value as DisplayedDataType;
     setDisplayedDataType(event.target.value as DisplayedDataType);
     const currentOption: any = chartInstance?.getOption();
-    if (event.target.value === DisplayedDataType.Lots) {
+    if (event.target.value === DisplayedDataType.LOTS) {
       currentOption!.dataset[0].source = stockData.ownershipData.lots;
     } else {
       currentOption!.dataset[0].source = stockData.ownershipData.rate;
@@ -199,25 +200,19 @@ export default function ShareHolders() {
   const handleDisplayRelatedPartyChange = (
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
-    // 先寫出來 等假日精神好重構
     setDisplayRelated(event.target.checked);
     const displayRelatedParty = event.target.checked;
     const currentOption: any = chartInstance?.getOption();
-    if (displayedDataType === DisplayedDataType.Lots) {
-      if (displayRelatedParty) {
-        currentOption.dataset[0].source =
-          stockData.ownershipData.withRelatedPartyLots;
-      } else {
-        currentOption.dataset[0].source = stockData.ownershipData.lots;
-      }
-    } else {
-      if (displayRelatedParty) {
-        currentOption.dataset[0].source =
-          stockData.ownershipData.withRelatedPartyRate;
-      } else {
-        currentOption.dataset[0].source = stockData.ownershipData.rate;
-      }
-    }
+
+    currentOption.dataset[0].source =
+      displayedDataType === DisplayedDataType.LOTS
+        ? displayRelatedParty
+          ? stockData.ownershipData.withRelatedPartyLots
+          : stockData.ownershipData.lots
+        : displayRelatedParty
+        ? stockData.ownershipData.withRelatedPartyRate
+        : stockData.ownershipData.rate;
+
     chartInstance?.setOption(currentOption);
   };
 
@@ -456,7 +451,13 @@ export default function ShareHolders() {
 
   return (
     <>
-      <Box>
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+        }}
+      >
         <SearchInput
           options={options}
           isFetchingSearchResult={isFetchingSearchResult}
@@ -487,19 +488,25 @@ export default function ShareHolders() {
           <Box
             sx={{
               display: "flex",
-              gap: 0.5,
+              gap: 2,
               alignItems: "center",
             }}
           >
             <DisplayTypeRadio
               displayedDataType={displayedDataType}
-              handleDisplayedDataTypeChange={handleDisplayedDataTypeChange}
               isLoadingChartData={isLoadingChartData}
+              handleDisplayedDataTypeChange={handleDisplayedDataTypeChange}
             />
             <FormGroup>
               <FormControlLabel
-                control={<Switch onChange={handleDisplayRelatedPartyChange} />}
+                control={
+                  <Switch
+                    onChange={handleDisplayRelatedPartyChange}
+                    // size={isAboveMd ? "medium" : "small"}
+                  />
+                }
                 label="包含關係人"
+                labelPlacement={isSmallScreen ? "top" : "end"}
               />
             </FormGroup>
             {!isAboveMd && !isLoadingChartData && (
