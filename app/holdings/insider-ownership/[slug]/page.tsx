@@ -218,14 +218,24 @@ export default function ShareHolders() {
     const displayRelatedParty = event.target.checked;
     const currentOption: any = chartInstance?.getOption();
 
-    currentOption.dataset[0].source =
-      displayedDataType === DisplayedDataType.LOTS
-        ? displayRelatedParty
-          ? stockData.ownershipData.withRelatedPartyLots
-          : stockData.ownershipData.lots
-        : displayRelatedParty
-        ? stockData.ownershipData.withRelatedPartyRate
-        : stockData.ownershipData.rate;
+    switch (displayedDataType) {
+      case DisplayedDataType.LOTS:
+        if (displayRelatedParty) {
+          currentOption.dataset[0].source =
+            stockData.ownershipData.withRelatedPartyLots;
+        } else {
+          currentOption.dataset[0].source = stockData.ownershipData.lots;
+        }
+        break;
+      case DisplayedDataType.RATE:
+        if (displayRelatedParty) {
+          currentOption.dataset[0].source =
+            stockData.ownershipData.withRelatedPartyRate;
+        } else {
+          currentOption.dataset[0].source = stockData.ownershipData.rate;
+        }
+        break;
+    }
 
     chartInstance?.setOption(currentOption);
   };
@@ -522,12 +532,7 @@ export default function ShareHolders() {
             />
             <FormGroup>
               <FormControlLabel
-                control={
-                  <Switch
-                    onChange={toggleDisplayRelatedParty}
-                    // size={isAboveMd ? "medium" : "small"}
-                  />
-                }
+                control={<Switch onChange={toggleDisplayRelatedParty} />}
                 label="包含關係人"
                 labelPlacement={isSmallScreen ? "top" : "end"}
               />

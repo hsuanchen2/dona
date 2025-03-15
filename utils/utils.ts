@@ -16,9 +16,7 @@ const _createObjectWithEnum = <T extends Record<string, string>>(
 ): Record<string | number, any[]> => {
   const result: Record<string | number, any[]> = {};
   for (const key in enumType) {
-    if (isNaN(Number(key))) {
-      Object.assign(result, { [enumType[key]]: [] });
-    }
+    Object.assign(result, { [enumType[key]]: [] });
   }
   return result;
 };
