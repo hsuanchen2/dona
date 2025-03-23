@@ -2,8 +2,13 @@
 import DirectorList from "@/components/directors/DirectorList";
 import DisplayTypeRadio from "@/components/directors/DisplayTypeRadio";
 import SearchInput from "@/components/directors/SearchInput";
-import { numberWithCommas, getDefaultSelectedHolders } from "@/utils/utils";
-import type { EChartsOption } from "echarts";
+import DirectorTable from "@/components/directors/DirectorTable";
+import { numberWithCommas } from "@/utils/utils";
+import {
+  getDefaultSelectedHolders,
+  convertInsiderOwnership,
+  convertToTableData,
+} from "@/services/holders";
 import { Menu } from "@mui/icons-material";
 import {
   Grid2 as Grid,
@@ -18,12 +23,14 @@ import {
   FormGroup,
 } from "@mui/material";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
-import { DisplayedDataType } from "@/types/DirectorHoldings";
+import {
+  DisplayedDataType,
+  MonthlyDirectorData,
+} from "@/types/DirectorHoldings";
 import { debounce } from "@mui/material/utils";
 import { searchStockHolders, getInsidersOwnership } from "@/services/holders";
 import * as echarts from "echarts";
 import { useTheme } from "@mui/material/styles";
-import { convertInsiderOwnership } from "@/utils/utils";
 import { useParams, useRouter } from "next/navigation";
 import type { StockOption, StockData } from "@/types/SearchMenu";
 import useMediaQuery from "@mui/material/useMediaQuery";
@@ -46,13 +53,21 @@ export default function ShareHolders() {
   const [displayedDataType, setDisplayedDataType] = useState<DisplayedDataType>(
     DisplayedDataType.LOTS
   );
+  const test = "2025-1";
   const [uniqueHolderNames, setUniqueHolderNames] = useState<any>([]);
   const [checkedHolders, setCheckedHolders] = useState<string[]>([]);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [displayRelated, setDisplayRelated] = useState<boolean>(false);
+  const [tableData, setTableData] = useState<{
+    [key: string]: MonthlyDirectorData[];
+  }>({});
+  const [currentTableData, setCurrentTableData] = useState<
+    MonthlyDirectorData[] | null
+  >(null);
   const [showListOnSmall, setShowListOnSmall] = useState<boolean>(false);
   const isAboveMd = useMediaQuery(theme.breakpoints.up("md"));
   const isSmallScreen = useMediaQuery(theme.breakpoints.down("sm"));
+  const resizeObserver = useRef<ResizeObserver | null>(null);
   const [stockData, setStockData] = useState<StockData>({
     ownershipData: null,
     latestHolderData: {},
@@ -80,7 +95,6 @@ export default function ShareHolders() {
       return "自訂";
     }
   }, [checkedHolders]);
-  const resizeObserver = useRef<ResizeObserver | null>(null);
 
   useEffect(() => {
     if (!chartRef?.current || !chartInstance) return;
@@ -95,6 +109,18 @@ export default function ShareHolders() {
     return () => {
       resizeObserver.current?.disconnect();
     };
+  }, [chartInstance]);
+
+  useEffect(() => {
+    if (!chartRef?.current || !chartInstance) return;
+    // console.log(tableData);
+    chartInstance.on("mousemove", (params: any) => {
+      const key = params.value.date;
+      setCurrentTableData(tableData[key]);
+    });
+    const latestDate = stockData.latestHolderData.date;
+    setCurrentTableData(tableData[latestDate]);
+    // setCurrentTableData(latestTableData);
   }, [chartInstance]);
 
   useEffect(() => {
@@ -301,7 +327,10 @@ export default function ShareHolders() {
       const convertedData = convertInsiderOwnership(
         data.data.holderData
       ) as any;
+      // 儲存表格資料
+      setTableData(convertToTableData(data.data.holderData));
       const latestData = convertedData.lots[convertedData.lots.length - 1];
+      // 圖表資料
       setStockData({
         ownershipData: convertedData,
         latestHolderData: latestData,
@@ -310,6 +339,7 @@ export default function ShareHolders() {
           symbol: data.data.symbol,
         },
       });
+      // 預設選取最新一個月的董監持股
       setDefaultSelectedHolders(latestData);
     } catch (error: any) {
       console.log(error);
@@ -431,6 +461,10 @@ export default function ShareHolders() {
         axisLabel: {
           color: theme.palette.text.primary,
         },
+        handle: {
+          show: true,
+          color: "#7581BD",
+        },
       },
       yAxis: {
         type: "value",
@@ -489,6 +523,7 @@ export default function ShareHolders() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
+          height: "89vh",
         }}
       >
         <SearchInput
@@ -497,6 +532,7 @@ export default function ShareHolders() {
           handleListClick={handleListClick}
           handleSearchResultClick={handleSearchResultClick}
         />
+        {/* <Box></Box> */}
         <Box
           sx={{
             width: "100%",
@@ -504,6 +540,7 @@ export default function ShareHolders() {
             justifyContent: "space-between",
             alignItems: "center",
             marginTop: 1,
+            flexGrow: 1,
           }}
         >
           <Typography
@@ -544,13 +581,13 @@ export default function ShareHolders() {
             )}
           </Box>
         </Box>
-
         <Card
           sx={{
             display: "flex",
             width: "100%",
             position: "relative",
-            height: 350,
+            minHeight: 350,
+            marginBottom: 2,
           }}
         >
           {isLoadingChartData ? (
@@ -639,6 +676,7 @@ export default function ShareHolders() {
             </Box>
           )}
         </Card>
+        <DirectorTable holderData={currentTableData as MonthlyDirectorData[]} />
       </Box>
     </>
   );
