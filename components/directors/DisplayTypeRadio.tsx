@@ -5,6 +5,7 @@ import {
   FormControlLabel,
   Radio,
 } from "@mui/material";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTheme } from "@mui/material";
 import { JSX } from "react";
 interface Props {
@@ -32,6 +33,7 @@ const DisplayTypeRadio: React.FC<Props> = (props) => {
     handleDisplayedDataTypeChange,
   } = props;
   const theme = useTheme();
+  const isXs = useMediaQuery(theme.breakpoints.down("xs"));
   const radioButtons: RadioButton[] = [
     {
       value: DisplayedDataType.LOTS,
@@ -47,9 +49,13 @@ const DisplayTypeRadio: React.FC<Props> = (props) => {
           size="small"
           disabled={isLoadingChartData}
           color="primary"
+          disableRipple
           sx={{
             "&.Mui-checked": {
               color: "#505050",
+            },
+            "MuiRadio-root": {
+              padding: 0,
             },
           }}
         />
@@ -69,9 +75,13 @@ const DisplayTypeRadio: React.FC<Props> = (props) => {
           size="small"
           disabled={isLoadingChartData}
           color="primary"
+          disableRipple
           sx={{
             "&.Mui-checked": {
               color: "#505050",
+            },
+            "MuiRadio-root": {
+              padding: 0,
             },
           }}
         />
@@ -79,13 +89,25 @@ const DisplayTypeRadio: React.FC<Props> = (props) => {
     },
   ];
   return (
-    <FormControl>
+    <FormControl
+      sx={{
+        flexGrow: 0,
+        display: "flex",
+      }}
+    >
       <RadioGroup
-        row
+        row={!isXs}
         aria-labelledby="radio-buttons-group-label"
         name="radio-buttons-group"
         value={displayedDataType}
         onChange={handleDisplayedDataTypeChange}
+        sx={{
+          flexGrow: 0,
+          flexDirection: {
+            sm: "row",
+            xs: "column",
+          },
+        }}
       >
         {radioButtons.map((radioButton) => (
           <FormControlLabel
@@ -95,7 +117,6 @@ const DisplayTypeRadio: React.FC<Props> = (props) => {
             label={radioButton.label}
             sx={{
               color: radioButton.color,
-              margin: { xs: "0 auto", sm: "0 8px" },
               lineHeight: 1,
             }}
           />

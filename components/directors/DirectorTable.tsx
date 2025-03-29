@@ -4,7 +4,7 @@ import TableCell from "@mui/material/TableCell";
 import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
-import { Typography } from "@mui/material";
+import { Typography, Box } from "@mui/material";
 import { type MonthlyDirectorData } from "@/types/DirectorHoldings";
 import { numberWithCommas } from "@/utils/utils";
 
@@ -16,17 +16,27 @@ const headers: string[] = [
   "持股比例",
   "設質股數",
   "設質股數佔持股比例",
-  "關係人持股數",
+  "包含關係人持股數",
 ];
 
 const BasicTable = ({ holderData }: { holderData: MonthlyDirectorData[] }) => {
   if (!holderData) {
-    return null; // 或是顯示 loading 狀態
+    // todo: 顯示 loading 狀態
+    // should have a loading animation for the table
+    return null;
   }
   return (
     <>
-      <TableContainer sx={{ overflowX: "auto", height: "auto" }}>
-        <Table stickyHeader sx={{ minWidth: 650 }}>
+      <TableContainer
+        sx={{
+          display: "table",
+          tableLayout: "fixed",
+          maxHeight: 400,
+          border: 1,
+          overflowX: "auto",
+        }}
+      >
+        <Table stickyHeader sx={{ minWidth: 700 }}>
           {/* headers */}
           <TableHead>
             <TableRow>

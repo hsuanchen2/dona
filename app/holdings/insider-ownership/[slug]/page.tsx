@@ -53,7 +53,6 @@ export default function ShareHolders() {
   const [displayedDataType, setDisplayedDataType] = useState<DisplayedDataType>(
     DisplayedDataType.LOTS
   );
-  const test = "2025-1";
   const [uniqueHolderNames, setUniqueHolderNames] = useState<any>([]);
   const [checkedHolders, setCheckedHolders] = useState<string[]>([]);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -64,6 +63,7 @@ export default function ShareHolders() {
   const [currentTableData, setCurrentTableData] = useState<
     MonthlyDirectorData[] | null
   >(null);
+  const [selectedMonth, setSelectedMonth] = useState<string>("");
   const [showListOnSmall, setShowListOnSmall] = useState<boolean>(false);
   const isAboveMd = useMediaQuery(theme.breakpoints.up("md"));
   const isSmallScreen = useMediaQuery(theme.breakpoints.down("sm"));
@@ -114,11 +114,8 @@ export default function ShareHolders() {
   useEffect(() => {
     if (!chartRef?.current || !chartInstance) return;
     // console.log(tableData);
-    chartInstance.on("mousemove", (params: any) => {
-      const key = params.value.date;
-      setCurrentTableData(tableData[key]);
-    });
     const latestDate = stockData.latestHolderData.date;
+    setSelectedMonth(latestDate.toString());
     setCurrentTableData(tableData[latestDate]);
     // setCurrentTableData(latestTableData);
   }, [chartInstance]);
@@ -157,6 +154,11 @@ export default function ShareHolders() {
     params: any,
     displayType: DisplayedDataType
   ): string => {
+    const date = params[0].value.date;
+    if (date && tableData[date] && currentTableData !== tableData[date]) {
+      setCurrentTableData(tableData[date]);
+      setSelectedMonth(date);
+    }
     const month = params[0].axisValueLabel;
     const currentMonthDataset = params[0].data;
 
@@ -185,10 +187,10 @@ export default function ShareHolders() {
       .join("");
 
     return `
-    <div style="min-width: 200px; max-height: 300px; overflow-y: auto;">
+    <div style="min-width: 200px; max-height: 280px; overflow-y: auto;">
       <div style="margin-bottom: 5px;">${month}</div>
       <hr style="border: 0; height: 1px; background: #e5e5e5; margin: 5px 0"/>
-      <div style="max-height: 250px; overflow-y: auto; padding-left: 4px; padding-right:4px">
+      <div style="max-height: 240px; overflow-y: auto; padding-left: 4px; padding-right:4px">
         <table style="width: 100%; border-spacing: 0;">
           ${tooltipContent}
         </table>
@@ -454,16 +456,22 @@ export default function ShareHolders() {
         top: "2%",
         containLabel: true,
       },
-      toolbox: {},
       xAxis: {
         type: "category",
         boundaryGap: false,
         axisLabel: {
           color: theme.palette.text.primary,
         },
-        handle: {
-          show: true,
-          color: "#7581BD",
+        axisPointer: {
+          snap: true,
+          lineStyle: {
+            color: "#7581BD",
+            width: 1,
+          },
+          handle: {
+            show: true,
+            color: "#7581BD",
+          },
         },
       },
       yAxis: {
@@ -523,7 +531,7 @@ export default function ShareHolders() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
-          height: "89vh",
+          height: "100%",
         }}
       >
         <SearchInput
@@ -532,20 +540,32 @@ export default function ShareHolders() {
           handleListClick={handleListClick}
           handleSearchResultClick={handleSearchResultClick}
         />
-        {/* <Box></Box> */}
         <Box
           sx={{
             width: "100%",
             display: "flex",
             justifyContent: "space-between",
-            alignItems: "center",
-            marginTop: 1,
             flexGrow: 1,
+            flexDirection: {
+              md: "row",
+              xs: "column",
+            },
+            alignItems: {
+              xs: "flex-start",
+              md: "center",
+            },
+            marginTop: {
+              xs: 2,
+              md: 1,
+            },
+            gap: {
+              xs: 1,
+            },
           }}
         >
           <Typography
             sx={{
-              fontSize: "18px",
+              fontSize: "20px",
               fontWeight: "bold",
               color: theme.palette.primary.main,
               marginBottom: 0,
@@ -560,6 +580,11 @@ export default function ShareHolders() {
               display: "flex",
               gap: 2,
               alignItems: "center",
+              justifyContent: "space-between",
+              width: {
+                xs: "100%",
+                md: "auto",
+              },
             }}
           >
             <DisplayTypeRadio
@@ -567,7 +592,11 @@ export default function ShareHolders() {
               isLoadingChartData={isLoadingChartData}
               handleDisplayedDataTypeChange={handleDisplayedDataTypeChange}
             />
-            <FormGroup>
+            <FormGroup
+              sx={{
+                flexGrow: 1,
+              }}
+            >
               <FormControlLabel
                 control={<Switch onChange={toggleDisplayRelatedParty} />}
                 label="包含關係人"
@@ -586,7 +615,7 @@ export default function ShareHolders() {
             display: "flex",
             width: "100%",
             position: "relative",
-            minHeight: 350,
+            minHeight: 320,
             marginBottom: 2,
           }}
         >
@@ -676,6 +705,12 @@ export default function ShareHolders() {
             </Box>
           )}
         </Card>
+
+        <Typography
+          sx={{ fontWeight: "bold", color: theme.palette.primary.main }}
+        >
+          {selectedMonth}
+        </Typography>
         <DirectorTable holderData={currentTableData as MonthlyDirectorData[]} />
       </Box>
     </>

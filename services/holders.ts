@@ -45,8 +45,8 @@ export const getInsidersOwnership = async (
 };
 
 /**
- * 取得單月持股資料，並抓持股最多的前10人, 若持股人數不足10人，則抓全部
- * @param {object} data
+ * 取得最新一個月份的董監持股
+ * @param {{[key:string] : string}} data
  * @returns {string[]}
  */
 export const getDefaultSelectedHolders = (data: {
@@ -57,18 +57,21 @@ export const getDefaultSelectedHolders = (data: {
   );
   // const holdersCount: number = holders.length;
   const defaultHolders = holders
-    .map((holder: string) => {
-      return holder;
-    })
-    .sort((a: string, b: string) => {
-      return data[b] - data[a];
-    });
+    .map((holder: string) => holder)
+    .toSorted((a: string, b: string) => data[b] - data[a]);
   return defaultHolders;
 };
 
 /**
  * 轉換至圖表格式
- * @param {HolderDataWithDate[]} data
+ * @param {HolderDataWithDate[]} data - 包含董監持股資料的陣列
+ * @param {Object[]} data[].holders - 每筆資料的持股人列表
+ * @param {string} data[].holders[].name - 持股人姓名
+ * @param {number} data[].holders[].lots - 持股數量
+ * @param {number} data[].holders[].rate - 持股比例
+ * @param {number} data[].holders[].withRelatedPartyLots - 含關係人持股數量
+ * @param {number} data[].holders[].withRelatedPartyRate - 含關係人持股比例
+ * @returns {DirectorHoldingsData} - 轉換後的圖表資料
  */
 export const convertInsiderOwnership = (
   data: HolderDataWithDate[]
@@ -117,11 +120,10 @@ const _createObjectWithEnum = <T extends Record<string, string>>(
  */
 
 export const convertToTableData = (data: HolderDataWithDate[]) => {
-  const result: any = {};
-  for (const monthData of data) {
-    const holders = monthData.holders;
-    const month = `${monthData.year}-${monthData.month}`;
-    result[month] = holders.map((holder: Holder) => {
+  return data.reduce((acc: any, curr) => {
+    const monthKey = `${curr.year}-${curr.month}`;
+    const holders = curr.holders;
+    acc[monthKey] = holders.map((holder) => {
       return {
         name: holder.name,
         lots: holder.lots,
@@ -133,7 +135,6 @@ export const convertToTableData = (data: HolderDataWithDate[]) => {
         withRelatedPartyRate: holder.withRelatedPartyRate,
       };
     });
-  }
-
-  return result;
+    return acc;
+  }, {});
 };
