@@ -532,6 +532,7 @@ export default function ShareHolders() {
           flexDirection: "column",
           justifyContent: "center",
           height: "100%",
+          overflowY: "hidden",
         }}
       >
         <SearchInput

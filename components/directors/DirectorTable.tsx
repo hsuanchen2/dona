@@ -32,7 +32,6 @@ const BasicTable = ({ holderData }: { holderData: MonthlyDirectorData[] }) => {
           display: "table",
           tableLayout: "fixed",
           maxHeight: 400,
-          border: 1,
           overflowX: "auto",
         }}
       >
