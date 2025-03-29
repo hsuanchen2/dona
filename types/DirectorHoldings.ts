@@ -8,6 +8,11 @@ export interface Holder {
   titles: string[]; // 職稱
   lots: number; // 持股張數
   withRelatedPartyLots: number; // 關係人持股比例
+  onboardLots: number; // 選任時持股
+  pledgeLots: number; // 設質股數
+  pledgeRate: number; // 設質股數佔持股比例
+  withRelatedPartyPledgeRate: number; // 關係人設質股數佔持股比例
+  withRelatedPartyPledgeLots: number; // 關係人設質股數
 }
 
 export interface HolderDataWithDate {
@@ -49,4 +54,15 @@ export enum ChartDataType {
   RATE = "rate",
   WITH_RELATED_PARTY_LOTS = "withRelatedPartyLots",
   WITH_RELATED_PARTY_RATE = "withRelatedPartyRate",
+}
+
+export interface MonthlyDirectorData {
+  name: string;
+  titles: string[];
+  onboardLots: number;
+  lots: number;
+  rate: number;
+  pledgeLots: number;
+  withRelatedPartyRate: number;
+  withRelatedPartyLots: number;
 }
