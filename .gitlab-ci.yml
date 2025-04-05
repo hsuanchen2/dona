@@ -12,7 +12,7 @@ build-job:
   script:
     - docker build -t $CI_REGISTRY/later5742648/my-app:latest .
   only:
-    - main
+    - test
 
 # 推送 Docker image 到 Container Registry
 deploy-job:
