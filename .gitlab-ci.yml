@@ -11,8 +11,9 @@ build-job:
     - docker:20.10.16-dind
   script:
     - docker build -t $CI_REGISTRY/later5742648/my-app:latest .
-  only:
-    - test
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: manual
 
 # 推送 Docker image 到 Container Registry
 deploy-job:
@@ -23,7 +24,8 @@ deploy-job:
   script:
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
     - docker push $CI_REGISTRY/later5742648/my-app:latest
-  only:
-    - main # 只在 main 分支執行
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: manual
   dependencies:
-    - build-job # 確保 build-job 先完成
+    - build-job
