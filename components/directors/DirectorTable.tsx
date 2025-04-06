@@ -19,63 +19,78 @@ const headers: string[] = [
   "包含關係人持股數",
 ];
 
-const BasicTable = ({ holderData }: { holderData: MonthlyDirectorData[] }) => {
+interface TableProps {
+  holderData: MonthlyDirectorData[];
+  height?: number;
+}
+
+const BasicTable = (props: TableProps) => {
+  const { holderData, height } = props;
   if (!holderData) {
     // todo: 顯示 loading 狀態
-    // should have a loading animation for the table
     return null;
   }
   return (
     <>
       <TableContainer
         sx={{
-          display: "table",
-          tableLayout: "fixed",
-          maxHeight: 400,
           overflowX: "auto",
+          height: `${height ? height : 350}px`,
         }}
       >
-        <Table stickyHeader sx={{ minWidth: 700 }}>
-          {/* headers */}
-          <TableHead>
-            <TableRow>
-              {headers.map((header) => (
-                <TableCell key={header}>{header}</TableCell>
-              ))}
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {holderData.map((row: MonthlyDirectorData, index) => (
-              <TableRow
-                key={row.name}
-                sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
-              >
-                <TableCell align="left">{row.name}</TableCell>
-                <TableCell align="left">
-                  {row.titles.map((title: string) => {
-                    return (
-                      <Typography sx={{ fontSize: 14 }} key={title + index}>
-                        {title}
-                      </Typography>
-                    );
-                  })}
-                </TableCell>
-                <TableCell align="left">
-                  {numberWithCommas(row.onboardLots)}
-                </TableCell>
-                <TableCell align="left">{numberWithCommas(row.lots)}</TableCell>
-                <TableCell align="left">{row.rate}%</TableCell>
-                <TableCell align="left">
-                  {numberWithCommas(row.pledgeLots)}
-                </TableCell>
-                <TableCell align="left">{row.withRelatedPartyRate}%</TableCell>
-                <TableCell align="left">
-                  {numberWithCommas(row.withRelatedPartyLots)}
-                </TableCell>
+        <Box
+          sx={{
+            width: "100%",
+            display: "table",
+            tableLayout: "fixed",
+          }}
+        >
+          <Table stickyHeader sx={{ minWidth: 700, maxHeight: 400 }}>
+            {/* headers */}
+            <TableHead>
+              <TableRow>
+                {headers.map((header) => (
+                  <TableCell key={header}>{header}</TableCell>
+                ))}
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHead>
+            <TableBody>
+              {holderData.map((row: MonthlyDirectorData, index) => (
+                <TableRow
+                  key={row.name}
+                  sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+                >
+                  <TableCell align="left">{row.name}</TableCell>
+                  <TableCell align="left">
+                    {row.titles.map((title: string) => {
+                      return (
+                        <Typography sx={{ fontSize: 14 }} key={title + index}>
+                          {title}
+                        </Typography>
+                      );
+                    })}
+                  </TableCell>
+                  <TableCell align="left">
+                    {numberWithCommas(row.onboardLots)}
+                  </TableCell>
+                  <TableCell align="left">
+                    {numberWithCommas(row.lots)}
+                  </TableCell>
+                  <TableCell align="left">{row.rate}%</TableCell>
+                  <TableCell align="left">
+                    {numberWithCommas(row.pledgeLots)}
+                  </TableCell>
+                  <TableCell align="left">
+                    {row.withRelatedPartyRate}%
+                  </TableCell>
+                  <TableCell align="left">
+                    {numberWithCommas(row.withRelatedPartyLots)}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Box>
       </TableContainer>
     </>
   );

@@ -66,3 +66,8 @@ export interface MonthlyDirectorData {
   withRelatedPartyRate: number;
   withRelatedPartyLots: number;
 }
+
+export interface Month {
+  month: string;
+  value: string;
+}

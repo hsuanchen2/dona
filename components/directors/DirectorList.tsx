@@ -150,7 +150,7 @@ const DirectorList: React.FC<DirectorListProps> = (props) => {
             sx={{
               width: "100%",
               bgcolor: "background.paper",
-              height: 300,
+              height: 320,
               overflowY: "scroll",
               backgroundColor: theme.palette.background.paper,
             }}

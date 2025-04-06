@@ -3,11 +3,13 @@ import DirectorList from "@/components/directors/DirectorList";
 import DisplayTypeRadio from "@/components/directors/DisplayTypeRadio";
 import SearchInput from "@/components/directors/SearchInput";
 import DirectorTable from "@/components/directors/DirectorTable";
+import MonthPicker from "@/components/directors/MonthPicker";
 import { numberWithCommas } from "@/utils/utils";
 import {
   getDefaultSelectedHolders,
   convertInsiderOwnership,
   convertToTableData,
+  getAllMonths,
 } from "@/services/holders";
 import { Menu } from "@mui/icons-material";
 import {
@@ -26,6 +28,7 @@ import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import {
   DisplayedDataType,
   MonthlyDirectorData,
+  Month,
 } from "@/types/DirectorHoldings";
 import { debounce } from "@mui/material/utils";
 import { searchStockHolders, getInsidersOwnership } from "@/services/holders";
@@ -53,6 +56,7 @@ export default function ShareHolders() {
   const [displayedDataType, setDisplayedDataType] = useState<DisplayedDataType>(
     DisplayedDataType.LOTS
   );
+  const [months, setMonths] = useState<Month[]>([]);
   const [uniqueHolderNames, setUniqueHolderNames] = useState<any>([]);
   const [checkedHolders, setCheckedHolders] = useState<string[]>([]);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -235,9 +239,6 @@ export default function ShareHolders() {
       name: value,
     });
   };
-  // const handleClose = (): void => {
-  //   setAnchorEl(null);
-  // };
 
   const toggleDisplayRelatedParty = (
     event: React.ChangeEvent<HTMLInputElement>
@@ -284,7 +285,6 @@ export default function ShareHolders() {
   };
 
   const setDefaultSelectedHolders = (data: { [key: string]: any }): void => {
-    // maybe can cache this
     const defaultSelectedHolders = getDefaultSelectedHolders(data);
     setCheckedHolders(defaultSelectedHolders);
   };
@@ -331,6 +331,7 @@ export default function ShareHolders() {
       ) as any;
       // 儲存表格資料
       setTableData(convertToTableData(data.data.holderData));
+      setMonths(getAllMonths(data));
       const latestData = convertedData.lots[convertedData.lots.length - 1];
       // 圖表資料
       setStockData({
@@ -348,6 +349,11 @@ export default function ShareHolders() {
     } finally {
       setIsLoadingChartData(false);
     }
+  };
+
+  const selectMonth = (selectedMonth: string): void => {
+    setSelectedMonth(selectedMonth);
+    setCurrentTableData(tableData[selectedMonth]);
   };
 
   const handleListClick = (
@@ -532,7 +538,6 @@ export default function ShareHolders() {
           flexDirection: "column",
           justifyContent: "center",
           height: "100%",
-          overflowY: "hidden",
         }}
       >
         <SearchInput
@@ -614,6 +619,7 @@ export default function ShareHolders() {
         <Card
           sx={{
             display: "flex",
+            flexGrow: 1,
             width: "100%",
             position: "relative",
             minHeight: 320,
@@ -707,12 +713,33 @@ export default function ShareHolders() {
           )}
         </Card>
 
-        <Typography
-          sx={{ fontWeight: "bold", color: theme.palette.primary.main }}
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
         >
-          {selectedMonth}
-        </Typography>
-        <DirectorTable holderData={currentTableData as MonthlyDirectorData[]} />
+          <Typography
+            sx={{
+              fontSize: "20px",
+              fontWeight: "bold",
+              color: theme.palette.primary.main,
+            }}
+          >
+            {selectedMonth}
+          </Typography>
+          <MonthPicker
+            months={months}
+            label={"選擇月份"}
+            defaultValue={selectedMonth}
+            onSelect={selectMonth}
+          />
+        </Box>
+        <DirectorTable
+          holderData={currentTableData as MonthlyDirectorData[]}
+          height={450}
+        />
       </Box>
     </>
   );
