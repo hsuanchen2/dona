@@ -46,7 +46,6 @@ export const LayoutContent = ({ children }: { children: ReactNode }) => {
     <Box
       sx={{
         display: "flex",
-        minHeight: "100vh",
         bgcolor: "background.default",
       }}
     >

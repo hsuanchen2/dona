@@ -8,6 +8,7 @@ import type {
   HolderDataWithDate,
   HolderMonthData,
   DirectorHoldingsData,
+  Month,
 } from "@/types/DirectorHoldings";
 import type {} from "@/types/DirectorHoldings";
 
@@ -137,4 +138,17 @@ export const convertToTableData = (data: HolderDataWithDate[]) => {
     });
     return acc;
   }, {});
+};
+
+/**
+ * 取得所有月份資料
+ */
+
+export const getAllMonths = (data: ApiResponse<HolderData>): Month[] => {
+  return data.data.holderData.map((item) => {
+    return {
+      month: `${item.year}-${item.month}`,
+      value: `${item.year}-${item.month}`,
+    };
+  });
 };
