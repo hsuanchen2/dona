@@ -134,6 +134,8 @@ export const convertToTableData = (data: HolderDataWithDate[]) => {
         pledgeLots: holder.pledgeLots,
         withRelatedPartyLots: holder.withRelatedPartyLots,
         withRelatedPartyRate: holder.withRelatedPartyRate,
+        withRelatedPartyPledgeLots: holder.withRelatedPartyPledgeLots,
+        withRelatedPartyPledgeRate: holder.withRelatedPartyPledgeRate,
       };
     });
     return acc;
@@ -145,10 +147,14 @@ export const convertToTableData = (data: HolderDataWithDate[]) => {
  */
 
 export const getAllMonths = (data: ApiResponse<HolderData>): Month[] => {
-  return data.data.holderData.map((item) => {
-    return {
-      month: `${item.year}-${item.month}`,
-      value: `${item.year}-${item.month}`,
-    };
-  });
+  return data.data.holderData
+    .map((item) => {
+      return {
+        month: `${item.year}-${item.month}`,
+        value: `${item.year}-${item.month}`,
+      };
+    })
+    .toSorted((a, b) => {
+      return b.month.localeCompare(a.month);
+    });
 };

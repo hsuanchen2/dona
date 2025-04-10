@@ -14,9 +14,11 @@ const headers: string[] = [
   "選任時持股",
   "目前持股",
   "持股比例",
-  "設質股數",
+  "設質張數",
   "設質股數佔持股比例",
-  "包含關係人持股數",
+  "包含關係人持股張數",
+  "包含關係人持股比例",
+  "包含關係人設質張數",
 ];
 
 interface TableProps {
@@ -24,7 +26,7 @@ interface TableProps {
   height?: number;
 }
 
-const BasicTable = (props: TableProps) => {
+export const DirectorTable = (props: TableProps) => {
   const { holderData, height } = props;
   if (!holderData) {
     // todo: 顯示 loading 狀態
@@ -45,7 +47,14 @@ const BasicTable = (props: TableProps) => {
             tableLayout: "fixed",
           }}
         >
-          <Table stickyHeader sx={{ minWidth: 700, maxHeight: 400 }}>
+          <Table
+            stickyHeader
+            sx={{
+              minWidth: 700,
+              maxHeight: 400,
+              "& .MuiTableCell-root": { minWidth: "120px" },
+            }}
+          >
             {/* headers */}
             <TableHead>
               <TableRow>
@@ -86,6 +95,12 @@ const BasicTable = (props: TableProps) => {
                   <TableCell align="left">
                     {numberWithCommas(row.withRelatedPartyLots)}
                   </TableCell>
+                  <TableCell align="left">
+                    {numberWithCommas(row.withRelatedPartyRate)}%
+                  </TableCell>
+                  <TableCell align="left">
+                    {numberWithCommas(row.withRelatedPartyPledgeLots)}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -95,5 +110,3 @@ const BasicTable = (props: TableProps) => {
     </>
   );
 };
-
-export default BasicTable;
