@@ -539,7 +539,7 @@ export default function ShareHolders() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
-          gap: 2
+          gap: 2,
         }}
       >
         <Box>
