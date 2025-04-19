@@ -23,7 +23,7 @@ const fieldDefinition: FieldDefinition[] = [
   },
   {
     title: "持股比例",
-    content: "持股比例以及集保中心資料算得。",
+    content: "持股比例以集保中心資料算得。",
   },
 ];
 export const FieldDefinition = () => {
