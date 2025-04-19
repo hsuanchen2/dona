@@ -65,6 +65,8 @@ export interface MonthlyDirectorData {
   pledgeLots: number;
   withRelatedPartyRate: number;
   withRelatedPartyLots: number;
+  withRelatedPartyPledgeLots: number;
+  withRelatedPartyPledgeRate: number;
 }
 
 export interface Month {
