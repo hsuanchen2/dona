@@ -23,8 +23,7 @@ const fieldDefinition: FieldDefinition[] = [
   },
   {
     title: "持股比例",
-    content:
-      "持股比例係指 OOXX // 這邊需要確認如何跟用戶解釋我們是怎麼算的，以及資料揭露週期的時間差?",
+    content: "持股比例以及集保中心資料算得。",
   },
 ];
 export const FieldDefinition = () => {
