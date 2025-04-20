@@ -32,7 +32,7 @@ import {
   Month,
 } from "@/types/DirectorHoldings";
 import { debounce } from "@mui/material/utils";
-import { searchStockHolders, getInsidersOwnership } from "@/services/holders";
+import { searchStockOrHolder, getInsidersOwnership } from "@/services/holders";
 import * as echarts from "echarts";
 import { useTheme } from "@mui/material/styles";
 import { useParams, useRouter } from "next/navigation";
@@ -507,7 +507,7 @@ export default function ShareHolders() {
     try {
       setIsFetchingSearchResult(true);
       chartInstance?.showLoading();
-      const data = await searchStockHolders(keyword);
+      const data = await searchStockOrHolder(keyword);
       setOptions(data.data.stocks);
     } catch (error) {
       console.error(error);
@@ -543,12 +543,12 @@ export default function ShareHolders() {
         }}
       >
         <Box>
-          <SearchInput
+          {/* <SearchInput
             options={options}
             isFetchingSearchResult={isFetchingSearchResult}
             handleListClick={handleListClick}
             handleSearchResultClick={handleSearchResultClick}
-          />
+          /> */}
           <Box
             sx={{
               width: "100%",

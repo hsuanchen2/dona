@@ -20,6 +20,9 @@ export const CustomThemeProvider = ({
   const theme = useMemo(
     () =>
       createTheme({
+        typography: {
+          fontFamily: ["'Noto Sans TC'", "roboto"].join(","),
+        },
         breakpoints: {
           values: {
             xs: 0,
@@ -30,11 +33,13 @@ export const CustomThemeProvider = ({
           },
         },
         palette: {
+          // todo 修正 darkmode中對應的顏色
           mode: resolvedTheme === "dark" ? "dark" : "light",
           ...(resolvedTheme === "dark"
             ? {
                 primary: {
-                  main: "#ffffff",
+                  main: "#272944",
+                  contrastText: "#323337",
                 },
                 secondary: {
                   main: "#ff4081",
@@ -44,24 +49,27 @@ export const CustomThemeProvider = ({
                   paper: "#343434",
                 },
                 text: {
-                  primary: "#ffffff",
-                  secondary: "#bbbbbb",
+                  primary: "#272944", // Main Text Color
+                  secondary: "#323337", // General Text Color
+                  disabled: "#989b9e", // Light text color
                 },
               }
             : {
                 primary: {
-                  main: "#0a2540",
+                  main: "#272944",
+                  contrastText: "#323337",
                 },
                 secondary: {
                   main: "#ff4081",
                 },
                 background: {
-                  default: "#ffffff",
+                  default: "#f8f8f8",
                   paper: "#ffffff",
                 },
                 text: {
-                  primary: "#000000",
-                  secondary: "#333333",
+                  primary: "#272944", // Main Text Color
+                  secondary: "#323337", // General Text Color
+                  disabled: "#989b9e", // Light text color
                 },
               }),
         },

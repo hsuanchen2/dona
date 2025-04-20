@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { useTheme } from "@mui/material/styles";
 
 const PATH_MAP: Record<string, string> = {
-  "holdings": "籌碼",
+  holdings: "籌碼",
   "insider-ownership": "董監持股明細",
 } as const;
 
@@ -21,8 +21,14 @@ const BreadCrumb = () => {
       const label = PATH_MAP[item] ?? item;
       return (
         <Typography
-          key={index}
-          sx={{ color: theme.palette.primary.main, fontSize: 14 }}
+          key={index + item}
+          sx={{
+            color:
+              index === 0
+                ? theme.palette.text.disabled
+                : theme.palette.text.secondary,
+            fontSize: 14,
+          }}
         >
           {label}
         </Typography>
@@ -33,7 +39,14 @@ const BreadCrumb = () => {
   return (
     <Stack spacing={2}>
       <Breadcrumbs
-        separator={<NavigateNextIcon fontSize="small" />}
+        separator={
+          <NavigateNextIcon
+            fontSize="small"
+            sx={{
+              color: theme.palette.text.disabled,
+            }}
+          />
+        }
         aria-label="breadcrumb"
       >
         {breadcrumbs}
