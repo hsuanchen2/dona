@@ -1,8 +1,7 @@
-import InputLabel from "@mui/material/InputLabel";
-import MenuItem from "@mui/material/MenuItem";
-import FormControl from "@mui/material/FormControl";
 import { useState } from "react";
+import { Typography, MenuItem, FormControl, Box } from "@mui/material";
 import Select, { SelectChangeEvent } from "@mui/material/Select";
+import { useTheme } from "@mui/material/styles";
 
 interface Month {
   month: string;
@@ -18,28 +17,46 @@ interface MonthPickerProps {
 
 export default function SelectSmall(props: MonthPickerProps) {
   const { months, label, onSelect, defaultValue } = props;
-
+  const theme = useTheme();
   return (
-    <>
-      <FormControl sx={{ m: 1, minWidth: 120 }} size="small">
-        <InputLabel id="">{label}</InputLabel>
-        <Select
-          labelId="demo-select-small-label"
-          id="demo-select-small"
-          value={defaultValue ? defaultValue : ""}
-          label={label}
-          onChange={(event: SelectChangeEvent) => {
-            onSelect(event.target.value);
-          }}
-          MenuProps={{ PaperProps: { sx: { maxHeight: 220 } } }}
-        >
-          {months?.map((month) => (
-            <MenuItem key={month.value} value={month.value}>
-              {month.month}
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
-    </>
+    <Box
+      sx={{
+        display: "flex",
+        alignItems: "center",
+      }}
+    >
+      <Typography
+        sx={{
+          fontWeight: "bold",
+        }}
+      >
+        {label}
+      </Typography>
+      <Select
+        sx={{
+          m: 1,
+          minWidth: 120,
+          display: "flex",
+          borderRadius: 6,
+          backgroundColor: "white",
+          height: 30,
+          boxShadow: theme.shadows[1],
+        }}
+        labelId="demo-select-small-label"
+        id="demo-select-small"
+        value={defaultValue ? defaultValue : ""}
+        onChange={(event: SelectChangeEvent) => {
+          onSelect(event.target.value);
+        }}
+        size="small"
+        MenuProps={{ PaperProps: { sx: { maxHeight: 220 } } }}
+      >
+        {months?.map((month) => (
+          <MenuItem key={month.value} value={month.value}>
+            {month.month}
+          </MenuItem>
+        ))}
+      </Select>
+    </Box>
   );
 }

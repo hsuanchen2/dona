@@ -7,8 +7,6 @@ import ListItem from "@mui/material/ListItem";
 import ListItemButton from "@mui/material/ListItemButton";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
-import InboxIcon from "@mui/icons-material/MoveToInbox";
-import MailIcon from "@mui/icons-material/Mail";
 import ListSubheader from "@mui/material/ListSubheader";
 import Groups2OutlinedIcon from "@mui/icons-material/Groups2Outlined";
 import { useState } from "react";
@@ -51,12 +49,22 @@ export default function AppDrawer({
           src="/netflix-logo.png"
         />
       </Box>
-      <List sx={{ paddingX: 1 }}>
-        <ListSubheader>籌碼</ListSubheader>
+      <List
+        sx={{ paddingX: 1, flexDirection: "column", display: "flex", gap: 0.5 }}
+      >
+        <ListSubheader sx={{}}>籌碼</ListSubheader>
+        <Divider variant="middle" />
         {["董監持股明細", "你好請說", "Hello World", "105 OR 1=1"].map(
           (text, index) => (
             <ListItem key={text} dense={true} disablePadding>
-              <ListItemButton sx={{ borderRadius: 2 }}>
+              <ListItemButton
+                sx={{
+                  borderRadius: 2,
+                  display: "flex",
+                  justifyContent: "center",
+                  // paddingLeft: 8,
+                }}
+              >
                 <ListItemIcon sx={{ width: 24 }}>
                   <Groups2OutlinedIcon />
                 </ListItemIcon>
@@ -65,19 +73,6 @@ export default function AppDrawer({
             </ListItem>
           )
         )}
-      </List>
-      <Divider />
-      <List>
-        {["All mail", "Trash", "Spam"].map((text, index) => (
-          <ListItem key={text} disablePadding>
-            <ListItemButton>
-              <ListItemIcon>
-                {index % 2 === 0 ? <InboxIcon /> : <MailIcon />}
-              </ListItemIcon>
-              <ListItemText primary={text} />
-            </ListItemButton>
-          </ListItem>
-        ))}
       </List>
     </div>
   );
@@ -89,6 +84,7 @@ export default function AppDrawer({
         sx={{ width: { sm: DRAWER_WIDTH }, flexShrink: { sm: 0 } }}
         aria-label="mailbox folders"
       >
+        {/* md 以下 drawer */}
         <Drawer
           variant="temporary"
           hideBackdrop={false}
@@ -100,7 +96,7 @@ export default function AppDrawer({
             hideBackdrop: false,
           }}
           sx={{
-            display: { xs: "block", sm: "none" },
+            display: { xs: "block", md: "none" },
             "& .MuiDrawer-paper": {
               boxSizing: "border-box",
               width: DRAWER_WIDTH,
@@ -109,10 +105,12 @@ export default function AppDrawer({
         >
           {drawer}
         </Drawer>
+
+        {/* md 以上 drawer  */}
         <Drawer
           variant="persistent"
           sx={{
-            display: { xs: "none", sm: "block" },
+            display: { xs: "none", md: "block" },
             "& .MuiDrawer-paper": {
               boxSizing: "border-box",
               width: DRAWER_WIDTH,

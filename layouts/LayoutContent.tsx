@@ -23,14 +23,25 @@ export const LayoutContent = ({ children }: { children: ReactNode }) => {
   const theme = useTheme();
   const [mobileOpen, setMobileOpen] = useState<boolean>(false);
   const [desktopOpen, setDesktopOpen] = useState<boolean>(true);
-  const isLargerThanSmallScreen = useMediaQuery(theme.breakpoints.up("md"));
+  const isLargerThanMd = useMediaQuery(theme.breakpoints.up("md"));
 
   useEffect(() => {
-    setDesktopOpen(isLargerThanSmallScreen);
-  }, [isLargerThanSmallScreen]);
+    setDesktopOpen(isLargerThanMd);
+  }, [isLargerThanMd]);
+
+  useEffect(() => {
+    if (!isLargerThanMd) {
+      setDesktopOpen(false);
+    }
+  }, [isLargerThanMd]);
 
   const handleDrawerToggle = (): void => {
-    setMobileOpen(!mobileOpen);
+    if (isLargerThanMd) {
+      setDesktopOpen(!desktopOpen);
+      // setMobileOpen(!mobileOpen);
+    } else {
+      setMobileOpen(!mobileOpen);
+    }
   };
 
   const toggleDesktopDrawer = (): void => {
@@ -38,7 +49,9 @@ export const LayoutContent = ({ children }: { children: ReactNode }) => {
   };
 
   const handleDrawerClose = (): void => {
-    setMobileOpen(false);
+    if (!isLargerThanMd) {
+      setMobileOpen(false);
+    }
   };
 
   const toggleColorMode = (): void => {
@@ -79,13 +92,12 @@ export const LayoutContent = ({ children }: { children: ReactNode }) => {
           }}
         >
           <IconButton
-            onClick={
-              isLargerThanSmallScreen ? toggleDesktopDrawer : handleDrawerToggle
-            }
+            onClick={handleDrawerToggle}
             size="small"
             aria-label="toggleDrawer"
           >
-            {!desktopOpen || !isLargerThanSmallScreen ? (
+            {(!desktopOpen && isLargerThanMd) ||
+            (!mobileOpen && !isLargerThanMd) ? (
               <LastPageOutlined />
             ) : (
               <MenuOpenOutlined />
@@ -109,6 +121,7 @@ export const LayoutContent = ({ children }: { children: ReactNode }) => {
         handleDrawerToggle={toggleDesktopDrawer}
         handleDrawerClose={handleDrawerClose}
       />
+      {/* 頁面內容 */}
       <Box
         component="main"
         sx={{
