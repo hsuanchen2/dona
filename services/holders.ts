@@ -17,7 +17,7 @@ import type {} from "@/types/DirectorHoldings";
  * @param {string} searchValue // 搜尋的值，可能是股票名稱或是代碼
  * @returns {SearchMenuApiResponse}
  */
-export const searchStockHolders = async (
+export const searchStockOrHolder = async (
   searchValue: string
 ): Promise<ApiResponse<SearchMenuApiResponse>> => {
   const response = await fetch(

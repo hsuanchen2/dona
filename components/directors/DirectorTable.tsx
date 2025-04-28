@@ -7,7 +7,7 @@ import TableRow from "@mui/material/TableRow";
 import { Typography, Box } from "@mui/material";
 import { type MonthlyDirectorData } from "@/types/DirectorHoldings";
 import { numberWithCommas } from "@/utils/utils";
-
+import { useTheme } from "@mui/material/styles";
 const headers: string[] = [
   "姓名",
   "職位",
@@ -28,6 +28,7 @@ interface TableProps {
 
 export const DirectorTable = (props: TableProps) => {
   const { holderData, height } = props;
+  const theme = useTheme();
   if (!holderData) {
     // todo: 顯示 loading 狀態
     return null;
@@ -59,7 +60,15 @@ export const DirectorTable = (props: TableProps) => {
             <TableHead>
               <TableRow>
                 {headers.map((header) => (
-                  <TableCell key={header}>{header}</TableCell>
+                  <TableCell
+                    key={header}
+                    sx={{
+                      backgroundColor: theme.palette.background.tableHeader,
+                      color: theme.palette.secondary.light,
+                    }}
+                  >
+                    {header}
+                  </TableCell>
                 ))}
               </TableRow>
             </TableHead>
@@ -67,7 +76,10 @@ export const DirectorTable = (props: TableProps) => {
               {holderData.map((row: MonthlyDirectorData, index) => (
                 <TableRow
                   key={row.name}
-                  sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+                  sx={{
+                    "&:last-child td, &:last-child th": { border: 0 },
+                    color: theme.palette.text.secondary,
+                  }}
                 >
                   <TableCell align="left">{row.name}</TableCell>
                   <TableCell align="left">

@@ -1,5 +1,6 @@
-import { Box, Typography, Icon } from "@mui/material";
+import { Box, Typography, Icon, Card } from "@mui/material";
 import CircleIcon from "@mui/icons-material/Circle";
+import { useTheme } from "@mui/material/styles";
 
 interface FieldDefinition {
   title: string;
@@ -27,52 +28,71 @@ const fieldDefinition: FieldDefinition[] = [
   },
 ];
 export const FieldDefinition = () => {
+  const theme = useTheme();
   return (
     <>
-      <Typography
-        variant="h3"
+      <Box>
+        <Typography
+          variant="h3"
+          sx={{
+            fontSize: "1.25rem",
+            fontWeight: "bold",
+          }}
+        >
+          指標解釋
+        </Typography>
+      </Box>
+      <Card
         sx={{
-          fontSize: "1.25rem",
-          fontWeight: "bold",
+          backgroundColor: theme.palette.background.tableHeader,
+          padding: 4,
         }}
       >
-        指標解釋
-      </Typography>
-      <Box
-        sx={{
-          display: "flex",
-          flexDirection: "column",
-          gap: 3,
-        }}
-      >
-        {fieldDefinition.map((field) => {
-          return (
-            <Box
-              sx={{
-                display: "flex",
-                flexDirection: "column",
-                gap: 1,
-              }}
-              key={field.title}
-            >
-              <Typography
-                variant="h3"
-                key={field.title}
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 3,
+          }}
+        >
+          {fieldDefinition.map((field) => {
+            return (
+              <Box
                 sx={{
-                  fontSize: "1.1rem",
                   display: "flex",
-                  alignItems: "center",
+                  flexDirection: "column",
                   gap: 1,
-                  marginBottom: 0.5,
                 }}
+                key={field.title}
               >
-                <CircleIcon sx={{ fontSize: "0.9rem" }} /> {field.title}
-              </Typography>
-              <Typography variant="subtitle1">{field.content}</Typography>
-            </Box>
-          );
-        })}
-        {/* <Typography
+                <Typography
+                  variant="h3"
+                  key={field.title}
+                  sx={{
+                    fontSize: "1.1rem",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 1,
+                    marginBottom: 0.5,
+                    // color: theme.palette.text.primary,
+                    color: "#5b5c5d",
+                    fontWeight: "bold",
+                  }}
+                >
+                  <CircleIcon sx={{ fontSize: "0.9rem" }} /> {field.title}
+                </Typography>
+                <Typography
+                  variant="subtitle1"
+                  sx={{
+                    color: theme.palette.secondary.light,
+                  }}
+                >
+                  {field.content}
+                </Typography>
+              </Box>
+            );
+          })}
+          {/* <Typography
           variant="h3"
           sx={{
             fontSize: "1.1rem",
@@ -86,7 +106,8 @@ export const FieldDefinition = () => {
         <Typography variant="subtitle1">
           董事經選任後，應向主管機關申報，其選任當時所持有之公司股份數額。
         </Typography> */}
-      </Box>
+        </Box>
+      </Card>
     </>
   );
 };

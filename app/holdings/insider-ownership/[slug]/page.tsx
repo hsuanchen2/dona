@@ -1,7 +1,7 @@
 "use client";
+import lineChartColors from "@/vendors/echarts/lineChartColors.json";
 import DirectorList from "@/components/directors/DirectorList";
 import DisplayTypeRadio from "@/components/directors/DisplayTypeRadio";
-import SearchInput from "@/components/directors/SearchInput";
 import { DirectorTable } from "@/components/directors/DirectorTable";
 import { FieldDefinition } from "@/components/directors/FieldDefinition";
 import MonthPicker from "@/components/directors/MonthPicker";
@@ -12,7 +12,7 @@ import {
   convertToTableData,
   getAllMonths,
 } from "@/services/holders";
-import { Menu } from "@mui/icons-material";
+import { Margin, Menu } from "@mui/icons-material";
 import {
   Grid2 as Grid,
   Typography,
@@ -32,24 +32,21 @@ import {
   Month,
 } from "@/types/DirectorHoldings";
 import { debounce } from "@mui/material/utils";
-import { searchStockHolders, getInsidersOwnership } from "@/services/holders";
+import { searchStockOrHolder, getInsidersOwnership } from "@/services/holders";
 import * as echarts from "echarts";
 import { useTheme } from "@mui/material/styles";
 import { useParams, useRouter } from "next/navigation";
 import type { StockOption, StockData } from "@/types/SearchMenu";
 import useMediaQuery from "@mui/material/useMediaQuery";
+import { BiFontFamily } from "react-icons/bi";
 // hydration issues with the way mui components imported
 // https://github.com/mui/material-ui/issues/43517
 export default function ShareHolders() {
+  // console.log(...slug);
   const params = useParams();
   const theme = useTheme();
-  const router = useRouter();
-  const initialSlug = params.slug as string;
   const [inputValue, setInputValue] = useState<string>("");
   const [legendColors, setLegendColors] = useState<string[]>([]);
-  const [options, setOptions] = useState<StockOption[]>([]);
-  const [isFetchingSearchResult, setIsFetchingSearchResult] =
-    useState<boolean>(false);
   const [isLoadingChartData, setIsLoadingChartData] = useState<boolean>(true);
   const [chartInstance, setChartInstance] = useState<echarts.ECharts | null>(
     null
@@ -138,13 +135,6 @@ export default function ShareHolders() {
     chartInstance?.setOption(currentChartOption);
   }, [theme]);
 
-  const handleSearchResultClick = (
-    event: React.SyntheticEvent<Element, Event>,
-    newInputValue: string
-  ) => {
-    setInputValue(newInputValue);
-  };
-
   const formatValue = (
     value: number,
     displayType: DisplayedDataType
@@ -181,7 +171,9 @@ export default function ShareHolders() {
       <tr>
         <td style="padding-right: 10px; text-wrap: wrap">
           ${param.marker} 
-          <span style="max-width: 250px; word-wrap: break-word; display: inline-block; vertical-align: middle;">
+          <span style="max-width: 250px;font-weight: 300; color: ${
+            theme.palette.text.secondary
+          } ; word-wrap: break-word; display: inline-block; vertical-align: middle;">
             ${param.seriesName}
           </span>
         </td>
@@ -193,8 +185,8 @@ export default function ShareHolders() {
 
     return `
     <div style="min-width: 200px; max-height: 280px; overflow-y: auto;">
-      <div style="margin-bottom: 5px;">${month}</div>
-      <hr style="border: 0; height: 1px; background: #e5e5e5; margin: 5px 0"/>
+      <div style="margin-bottom: 4px; font-weight: 700; color: ${theme.palette.text.disabled}">${month}</div>
+      <hr style="border: 0; height: 1px; background: #e5e5e5; margin: 4px 0"/>
       <div style="max-height: 240px; overflow-y: auto; padding-left: 4px; padding-right:4px">
         <table style="width: 100%; border-spacing: 0;">
           ${tooltipContent}
@@ -358,20 +350,10 @@ export default function ShareHolders() {
     setCurrentTableData(tableData[selectedMonth]);
   };
 
-  const handleListClick = (
-    event: React.SyntheticEvent<Element, Event>,
-    value: StockOption | null
-  ): void => {
-    if (!value) return;
-    event.preventDefault();
-    const symbol = value.symbol;
-    router.push(`/holdings/insider-ownership/${symbol}`);
-  };
-
   useEffect(() => {
-    if (!initialSlug) return;
-    getStockOwnership(initialSlug);
-  }, []);
+    if (!params.slug) return;
+    getStockOwnership(params.slug as string);
+  }, [params.slug]);
 
   useEffect(() => {
     setShowListOnSmall(false);
@@ -379,7 +361,7 @@ export default function ShareHolders() {
   }, [isAboveMd]);
 
   useEffect(() => {
-    if (!chartRef.current || !initialSlug) return;
+    if (!chartRef.current || !params.slug) return;
     const chart = echarts.init(chartRef.current);
     setChartInstance(chart);
     const handleResize = () => {
@@ -432,6 +414,7 @@ export default function ShareHolders() {
         dimensions: ["date", ...Array.from(uniqueHolders)],
         source: stockData.ownershipData.lots,
       },
+      color: lineChartColors,
       emphasis: {
         focus: "series",
       },
@@ -460,15 +443,17 @@ export default function ShareHolders() {
       grid: {
         left: "2%",
         right: "2%",
-        bottom: "2%",
-        top: "2%",
+        bottom: "6%",
+        top: "6%",
         containLabel: true,
       },
       xAxis: {
         type: "category",
         boundaryGap: false,
         axisLabel: {
-          color: theme.palette.text.primary,
+          color: theme.palette.text.disabled,
+          verticalAlign: "top",
+          margin: 24,
         },
         axisPointer: {
           snap: true,
@@ -476,17 +461,18 @@ export default function ShareHolders() {
             color: "#7581BD",
             width: 1,
           },
-          handle: {
-            show: true,
-            color: "#7581BD",
-          },
+          // 手柄部分
+          // handle: {
+          //   show: true,
+          //   color: "#7581BD",
+          // },
         },
       },
       yAxis: {
         type: "value",
         axisLabel: {
           margin: 16,
-          color: theme.palette.text.primary,
+          color: theme.palette.text.secondary,
         },
       },
       series: series,
@@ -496,41 +482,13 @@ export default function ShareHolders() {
     }
     chartInstance?.on("legendselectchanged", handleLegendSelectChanged);
     const colors = chartInstance?.getOption().color as string[];
+    // console.log(colors);
     setLegendColors(colors);
 
     return () => {
       chartInstance?.clear();
     };
   }, [chartInstance, stockData.ownershipData, isLoadingChartData]);
-
-  const fetchSearchResultList = async (keyword: string): Promise<void> => {
-    try {
-      setIsFetchingSearchResult(true);
-      chartInstance?.showLoading();
-      const data = await searchStockHolders(keyword);
-      setOptions(data.data.stocks);
-    } catch (error) {
-      console.error(error);
-    } finally {
-      chartInstance?.showLoading();
-      setIsFetchingSearchResult(false);
-    }
-  };
-
-  const debouncedFetchSearchResultList = useCallback(
-    debounce((keyword: string) => fetchSearchResultList(keyword), 200),
-    []
-  );
-
-  useEffect(() => {
-    if (inputValue) {
-      debouncedFetchSearchResultList(inputValue);
-    } else {
-      // empty string
-      setOptions([]);
-      debouncedFetchSearchResultList.clear();
-    }
-  }, [inputValue]);
 
   return (
     <>
@@ -542,144 +500,168 @@ export default function ShareHolders() {
           gap: 2,
         }}
       >
-        <Box>
-          <SearchInput
-            options={options}
-            isFetchingSearchResult={isFetchingSearchResult}
-            handleListClick={handleListClick}
-            handleSearchResultClick={handleSearchResultClick}
-          />
+        <Box
+          sx={{
+            width: "100%",
+            display: "flex",
+            justifyContent: "space-between",
+            flexGrow: 1,
+            flexDirection: {
+              md: "row",
+              xs: "column",
+            },
+            alignItems: {
+              xs: "flex-start",
+              md: "center",
+            },
+            marginTop: {
+              xs: 2,
+              md: 1,
+            },
+            gap: {
+              xs: 1,
+            },
+          }}
+        >
+          <Typography
+            sx={{
+              fontSize: "1.25rem",
+              fontWeight: "bold",
+              color: theme.palette.primary.main,
+              marginBottom: 0,
+            }}
+            variant="h1"
+            gutterBottom
+          >
+            {stockData.stockInfo.name} ({stockData.stockInfo.symbol})
+          </Typography>
           <Box
             sx={{
-              width: "100%",
               display: "flex",
+              gap: 2,
+              alignItems: "center",
               justifyContent: "space-between",
-              flexGrow: 1,
-              flexDirection: {
-                md: "row",
-                xs: "column",
-              },
-              alignItems: {
-                xs: "flex-start",
-                md: "center",
-              },
-              marginTop: {
-                xs: 2,
-                md: 1,
-              },
-              gap: {
-                xs: 1,
+              width: {
+                xs: "100%",
+                md: "auto",
               },
             }}
           >
-            <Typography
+            <DisplayTypeRadio
+              displayedDataType={displayedDataType}
+              isLoadingChartData={isLoadingChartData}
+              handleDisplayedDataTypeChange={handleDisplayedDataTypeChange}
+            />
+            <FormGroup
               sx={{
-                fontSize: "1.25rem",
-                fontWeight: "bold",
-                color: theme.palette.primary.main,
-                marginBottom: 0,
+                flexGrow: 1,
               }}
-              variant="h1"
-              gutterBottom
             >
-              {stockData.stockInfo.name} ({stockData.stockInfo.symbol})
-            </Typography>
+              <FormControlLabel
+                control={<Switch onChange={toggleDisplayRelatedParty} />}
+                label="包含關係人"
+                labelPlacement={isSmallScreen ? "top" : "end"}
+              />
+            </FormGroup>
+            {!isAboveMd && !isLoadingChartData && (
+              <IconButton onClick={toggleDirectorListDisplay} size="small">
+                <Menu fontSize="inherit" />
+              </IconButton>
+            )}
+          </Box>
+        </Box>
+        <Box
+          sx={{
+            display: "flex",
+            width: "100%",
+            position: "relative",
+            height: 350,
+            // marginBottom: 2,
+            // paddingY: 3,
+            // boxShadow: "2px 2px 8px rgba(214, 218, 224, 0.5)",
+          }}
+        >
+          {isLoadingChartData ? (
+            <Box
+              sx={{
+                width: "100%",
+                height: "100%",
+                display: "flex",
+                alignItems: "center",
+              }}
+            >
+              <CircularProgress
+                sx={{
+                  width: "100%",
+                  position: "absolute",
+                  top: "50%",
+                  left: "50%",
+                  color: theme.palette.primary.main,
+                }}
+              />
+            </Box>
+          ) : (
             <Box
               sx={{
                 display: "flex",
                 gap: 2,
-                alignItems: "center",
-                justifyContent: "space-between",
-                width: {
-                  xs: "100%",
-                  md: "auto",
-                },
+                width: "100%",
+                height: "100%",
               }}
             >
-              <DisplayTypeRadio
-                displayedDataType={displayedDataType}
-                isLoadingChartData={isLoadingChartData}
-                handleDisplayedDataTypeChange={handleDisplayedDataTypeChange}
-              />
-              <FormGroup
+              <Card
+                id="chartContainer"
                 sx={{
-                  flexGrow: 1,
-                }}
-              >
-                <FormControlLabel
-                  control={<Switch onChange={toggleDisplayRelatedParty} />}
-                  label="包含關係人"
-                  labelPlacement={isSmallScreen ? "top" : "end"}
-                />
-              </FormGroup>
-              {!isAboveMd && !isLoadingChartData && (
-                <IconButton onClick={toggleDirectorListDisplay} size="small">
-                  <Menu fontSize="inherit" />
-                </IconButton>
-              )}
-            </Box>
-          </Box>
-          <Card
-            sx={{
-              display: "flex",
-              flexGrow: 1,
-              width: "100%",
-              position: "relative",
-              minHeight: 320,
-              marginBottom: 2,
-            }}
-          >
-            {isLoadingChartData ? (
-              <Box
-                sx={{
-                  width: "100%",
-                  height: "100%",
                   display: "flex",
-                  alignItems: "center",
+                  borderRadius: 4,
+                  flexGrow: 1,
+                  flexBasis: "100%", // 小尺寸時全寬
+                  boxShadow: theme.shadows[1],
+                  [theme.breakpoints.up("md")]: {
+                    flexBasis: "auto", // 大尺寸時與 DirectorList 共享
+                  },
+                  position: "relative",
                 }}
               >
-                <CircularProgress
+                <Box
+                  component="div"
+                  id="chart"
+                  width="100% !important"
+                  height="100%"
+                  ref={chartRef}
                   sx={{
-                    width: "100%",
                     position: "absolute",
-                    top: "50%",
-                    left: "50%",
-                    color: theme.palette.primary.main,
+                    top: 0,
+                    left: 0,
+                    bottom: 0,
+                    right: 0,
+                    paddingY: 2,
+                    flexGrow: 1,
                   }}
                 />
-              </Box>
-            ) : (
-              <Box sx={{ display: "flex", width: "100%", height: "100%" }}>
-                <Box
-                  id="chartContainer"
+              </Card>
+              {isAboveMd ? (
+                <DirectorList
+                  listStatus={listStatus}
+                  toggleSelectAll={toggleSelectAll}
+                  handleListItemClick={handleListItemClick}
+                  resetSelectedHolders={resetSelectedHolders}
+                  uniqueHolderNames={uniqueHolderNames}
+                  checkedHolders={checkedHolders}
+                  legendColors={legendColors}
+                />
+              ) : (
+                <Collapse
+                  in={showListOnSmall}
+                  unmountOnExit
+                  mountOnEnter
                   sx={{
-                    display: "flex",
-                    flexGrow: 1,
-                    flexBasis: "100%", // 小尺寸時全寬
-                    [theme.breakpoints.up("md")]: {
-                      flexBasis: "auto", // 大尺寸時與 DirectorList 共享
-                    },
-                    position: "relative",
+                    position: "absolute",
+                    right: 0,
+                    top: 0,
+                    zIndex: 1,
                   }}
                 >
-                  <Box
-                    component="div"
-                    id="chart"
-                    width="100% !important"
-                    height="100%"
-                    ref={chartRef}
-                    sx={{
-                      position: "absolute",
-                      top: 0,
-                      left: 0,
-                      bottom: 0,
-                      right: 0,
-                      paddingY: 2,
-                      flexGrow: 1,
-                    }}
-                  />
-                </Box>
-                {isAboveMd ? (
                   <DirectorList
                     listStatus={listStatus}
                     toggleSelectAll={toggleSelectAll}
@@ -689,32 +671,10 @@ export default function ShareHolders() {
                     checkedHolders={checkedHolders}
                     legendColors={legendColors}
                   />
-                ) : (
-                  <Collapse
-                    in={showListOnSmall}
-                    unmountOnExit
-                    mountOnEnter
-                    sx={{
-                      position: "absolute",
-                      right: 0,
-                      top: 0,
-                      zIndex: 1,
-                    }}
-                  >
-                    <DirectorList
-                      listStatus={listStatus}
-                      toggleSelectAll={toggleSelectAll}
-                      handleListItemClick={handleListItemClick}
-                      resetSelectedHolders={resetSelectedHolders}
-                      uniqueHolderNames={uniqueHolderNames}
-                      checkedHolders={checkedHolders}
-                      legendColors={legendColors}
-                    />
-                  </Collapse>
-                )}
-              </Box>
-            )}
-          </Card>
+                </Collapse>
+              )}
+            </Box>
+          )}
         </Box>
         <Box>
           <Box

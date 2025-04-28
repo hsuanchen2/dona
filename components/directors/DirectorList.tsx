@@ -10,6 +10,7 @@ import {
   Checkbox,
   ListItemText,
   ListItemIcon,
+  Card,
 } from "@mui/material";
 
 import {
@@ -60,17 +61,22 @@ const DirectorList: React.FC<DirectorListProps> = (props) => {
   const open = Boolean(anchorEl);
   return (
     <>
-      <Box
-        width="100%"
-        height="100%"
+      <Card
         sx={{
+          display: "flex",
+          flexDirection: "column",
+          borderRadius: 4,
           width: "300px",
-          borderLeft: "1px solid #e5e5e5",
+          boxShadow: theme.shadows[1],
           transition: "transform 0.3s ease",
           backgroundColor: theme.palette.background.paper,
         }}
       >
-        <div style={{ padding: "10px" }}>
+        <Box
+          sx={{
+            padding: "10px",
+          }}
+        >
           <Button
             fullWidth
             variant="outlined"
@@ -80,7 +86,11 @@ const DirectorList: React.FC<DirectorListProps> = (props) => {
             aria-expanded={open ? "true" : undefined}
             onClick={handleClick}
             endIcon={<ArrowDropDown />}
-            sx={{ paddingY: 0 }}
+            sx={{
+              paddingY: 0.2,
+              borderRadius: 4,
+              color: theme.palette.secondary.light,
+            }}
           >
             {listStatus}
           </Button>
@@ -91,7 +101,12 @@ const DirectorList: React.FC<DirectorListProps> = (props) => {
             onClose={handleClose}
             MenuListProps={{
               "aria-labelledby": "basic-button",
-              sx: { width: anchorEl && anchorEl.offsetWidth },
+              sx: {
+                width: anchorEl && anchorEl.offsetWidth,
+                boxShadow: theme.shadows[1],
+                border: "1px solid lightgrey",
+                // border: "1px solid red",
+              },
               dense: true,
             }}
           >
@@ -139,19 +154,22 @@ const DirectorList: React.FC<DirectorListProps> = (props) => {
               全不選
             </MenuItem>
           </Menu>
-        </div>
+        </Box>
         <Divider />
         <Box
           sx={{
             position: "relative",
+            display: "flex",
+            flexDirection: "column",
+            overflow: "hidden",
           }}
         >
           <List
             sx={{
               width: "100%",
               bgcolor: "background.paper",
-              height: 320,
-              overflowY: "scroll",
+              overflowY: "auto",
+              flexGrow: 1,
               backgroundColor: theme.palette.background.paper,
             }}
           >
@@ -201,14 +219,23 @@ const DirectorList: React.FC<DirectorListProps> = (props) => {
                         inputProps={{ "aria-labelledby": labelId }}
                       />
                     </ListItemIcon>
-                    <ListItemText id={labelId} primary={`${value}`} />
+                    <ListItemText
+                      sx={{
+                        color:
+                          checkedHolders.indexOf(value) === -1
+                            ? theme.palette.text.disabled
+                            : theme.palette.text.primary,
+                      }}
+                      id={labelId}
+                      primary={`${value}`}
+                    />
                   </ListItemButton>
                 </ListItem>
               );
             })}
           </List>
         </Box>
-      </Box>
+      </Card>
     </>
   );
 };

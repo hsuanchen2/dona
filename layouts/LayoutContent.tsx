@@ -10,8 +10,11 @@ import { AppBar, Box, Toolbar, IconButton, Divider } from "@mui/material";
 import { useTheme as useNextTheme } from "next-themes";
 import AppDrawer from "@/components/global/Drawer";
 import BreadCrumb from "@/components/global/BreadCrumb";
+import SearchInput from "@/components/directors/SearchInput";
+import SearchInput2 from "@/components/global/SearchInput2";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTheme } from "@mui/material/styles";
+
 import { useState, useEffect, ReactNode } from "react";
 
 const DRAWER_WIDTH = 240;
@@ -20,14 +23,25 @@ export const LayoutContent = ({ children }: { children: ReactNode }) => {
   const theme = useTheme();
   const [mobileOpen, setMobileOpen] = useState<boolean>(false);
   const [desktopOpen, setDesktopOpen] = useState<boolean>(true);
-  const isLargerThanSmallScreen = useMediaQuery(theme.breakpoints.up("md"));
+  const isLargerThanMd = useMediaQuery(theme.breakpoints.up("md"));
 
   useEffect(() => {
-    setDesktopOpen(isLargerThanSmallScreen);
-  }, [isLargerThanSmallScreen]);
+    setDesktopOpen(isLargerThanMd);
+  }, [isLargerThanMd]);
+
+  useEffect(() => {
+    if (!isLargerThanMd) {
+      setDesktopOpen(false);
+    }
+  }, [isLargerThanMd]);
 
   const handleDrawerToggle = (): void => {
-    setMobileOpen(!mobileOpen);
+    if (isLargerThanMd) {
+      setDesktopOpen(!desktopOpen);
+      // setMobileOpen(!mobileOpen);
+    } else {
+      setMobileOpen(!mobileOpen);
+    }
   };
 
   const toggleDesktopDrawer = (): void => {
@@ -35,7 +49,9 @@ export const LayoutContent = ({ children }: { children: ReactNode }) => {
   };
 
   const handleDrawerClose = (): void => {
-    setMobileOpen(false);
+    if (!isLargerThanMd) {
+      setMobileOpen(false);
+    }
   };
 
   const toggleColorMode = (): void => {
@@ -67,24 +83,29 @@ export const LayoutContent = ({ children }: { children: ReactNode }) => {
         }}
       >
         <Toolbar
-          variant="dense"
-          sx={{ display: "flex", gap: 1, width: "100%" }}
+          sx={{
+            display: "flex",
+            gap: 2,
+            alignItems: "center",
+            width: "100%",
+            // borderBottom: 1,
+          }}
         >
           <IconButton
-            onClick={
-              isLargerThanSmallScreen ? toggleDesktopDrawer : handleDrawerToggle
-            }
+            onClick={handleDrawerToggle}
             size="small"
             aria-label="toggleDrawer"
           >
-            {!desktopOpen || !isLargerThanSmallScreen ? (
+            {(!desktopOpen && isLargerThanMd) ||
+            (!mobileOpen && !isLargerThanMd) ? (
               <LastPageOutlined />
             ) : (
               <MenuOpenOutlined />
             )}
           </IconButton>
-          <Divider orientation="vertical" variant="middle" flexItem></Divider>
+          <Divider orientation="vertical" variant="middle" flexItem />
           <BreadCrumb />
+          <SearchInput2 />
           <IconButton onClick={toggleColorMode} sx={{ ml: "auto" }}>
             {theme.palette.mode === "dark" ? (
               <WbSunnyOutlined />
@@ -100,12 +121,14 @@ export const LayoutContent = ({ children }: { children: ReactNode }) => {
         handleDrawerToggle={toggleDesktopDrawer}
         handleDrawerClose={handleDrawerClose}
       />
+      {/* 頁面內容 */}
       <Box
         component="main"
         sx={{
           flexGrow: 1,
           p: 3,
           mt: "48px",
+          backgroundColor: theme.palette.background.default,
           ml: {
             xs: 0,
             sm: desktopOpen ? 0 : `-${DRAWER_WIDTH}px`,

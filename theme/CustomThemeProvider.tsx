@@ -3,7 +3,22 @@ import { createTheme, ThemeProvider } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
 import { useTheme } from "next-themes";
 import { useState, useEffect, useMemo } from "react";
+import { Noto_Sans_TC, Roboto } from "next/font/google";
+import { Shadows } from "@mui/material";
 
+const notoSans = Noto_Sans_TC({
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["300", "400", "500", "600", "700"],
+  style: "normal",
+  preload: true, // 確保預載入
+});
+const roboto = Roboto({
+  weight: ["100", "700"],
+  style: ["normal", "italic"],
+  subsets: ["latin"],
+  display: "swap",
+});
 export const CustomThemeProvider = ({
   children,
 }: {
@@ -20,6 +35,14 @@ export const CustomThemeProvider = ({
   const theme = useMemo(
     () =>
       createTheme({
+        typography: {
+          fontFamily: [
+            notoSans.style.fontFamily,
+            roboto.style.fontFamily, // 英文
+            "system-ui",
+            "sans-serif",
+          ].join(","),
+        },
         breakpoints: {
           values: {
             xs: 0,
@@ -29,12 +52,19 @@ export const CustomThemeProvider = ({
             xl: 1536,
           },
         },
+        shadows: [
+          "none",
+          "2px 2px 8px rgba(214, 218, 224, 0.5)", // main card shadow
+          ...Array(23).fill("none"), // Ensure exactly 25 elements
+        ] as Shadows,
         palette: {
+          // todo 修正 darkmode中對應的顏色
           mode: resolvedTheme === "dark" ? "dark" : "light",
           ...(resolvedTheme === "dark"
             ? {
                 primary: {
-                  main: "#ffffff",
+                  main: "#272944",
+                  contrastText: "#323337",
                 },
                 secondary: {
                   main: "#ff4081",
@@ -44,24 +74,29 @@ export const CustomThemeProvider = ({
                   paper: "#343434",
                 },
                 text: {
-                  primary: "#ffffff",
-                  secondary: "#bbbbbb",
+                  primary: "#272944", // Main Text Color
+                  secondary: "#323337", // General Text Color
+                  disabled: "#989b9e", // Light text color
                 },
               }
             : {
                 primary: {
-                  main: "#0a2540",
+                  main: "#272944",
+                  contrastText: "#323337",
                 },
                 secondary: {
                   main: "#ff4081",
+                  light: "#6f6f71", // table title
                 },
                 background: {
-                  default: "#ffffff",
+                  default: "#f8f8f8",
                   paper: "#ffffff",
+                  tableHeader: "#eaecee"
                 },
                 text: {
-                  primary: "#000000",
-                  secondary: "#333333",
+                  primary: "#272944", // Main Text Color
+                  secondary: "#323337", // General Text Color
+                  disabled: "#989b9e", // Light text color
                 },
               }),
         },
