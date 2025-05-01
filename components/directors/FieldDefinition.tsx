@@ -69,7 +69,7 @@ export const FieldDefinition = () => {
                   variant="h3"
                   key={field.title}
                   sx={{
-                    fontSize: "1.1rem",
+                    fontSize: "1rem",
                     display: "flex",
                     alignItems: "center",
                     gap: 1,
@@ -85,6 +85,7 @@ export const FieldDefinition = () => {
                   variant="subtitle1"
                   sx={{
                     color: theme.palette.secondary.light,
+                    fontSize: "0.9rem",
                   }}
                 >
                   {field.content}
