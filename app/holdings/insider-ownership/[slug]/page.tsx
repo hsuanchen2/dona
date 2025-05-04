@@ -6,6 +6,7 @@ import { DirectorTable } from "@/components/directors/DirectorTable";
 import { FieldDefinition } from "@/components/directors/FieldDefinition";
 import MonthPicker from "@/components/directors/MonthPicker";
 import { numberWithCommas } from "@/utils/utils";
+import { styled } from "@mui/material/styles";
 import {
   getDefaultSelectedHolders,
   convertInsiderOwnership,
@@ -24,28 +25,84 @@ import {
   Switch,
   FormControlLabel,
   FormGroup,
+  Stack,
 } from "@mui/material";
+import { SwitchProps } from "@mui/material/Switch";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import {
   DisplayedDataType,
   MonthlyDirectorData,
   Month,
 } from "@/types/DirectorHoldings";
-import { debounce } from "@mui/material/utils";
-import { searchStockOrHolder, getInsidersOwnership } from "@/services/holders";
+import { getInsidersOwnership } from "@/services/holders";
 import * as echarts from "echarts";
 import { useTheme } from "@mui/material/styles";
-import { useParams, useRouter } from "next/navigation";
-import type { StockOption, StockData } from "@/types/SearchMenu";
+import { useParams } from "next/navigation";
+import type { StockData } from "@/types/SearchMenu";
 import useMediaQuery from "@mui/material/useMediaQuery";
-import { BiFontFamily } from "react-icons/bi";
 // hydration issues with the way mui components imported
 // https://github.com/mui/material-ui/issues/43517
+const InsetSwitch = styled((props: SwitchProps) => (
+  <Switch focusVisibleClassName=".Mui-focusVisible" disableRipple {...props} />
+))(({ theme }) => ({
+  width: 36,
+  height: 18,
+  padding: 0,
+  marginRight: 4,
+  marginTop: 2,
+  "& .MuiSwitch-switchBase": {
+    padding: 0,
+    margin: 2,
+    transitionDuration: "150ms",
+    "&.Mui-checked": {
+      transform: "translateX(16px)",
+      color: "#fff",
+      "& + .MuiSwitch-track": {
+        backgroundColor: theme.palette.primary.main,
+        opacity: 1,
+        border: 0,
+        ...theme.applyStyles("dark", {
+          backgroundColor: "#2ECA45",
+        }),
+      },
+      "&.Mui-disabled + .MuiSwitch-track": {
+        opacity: 0.5,
+      },
+    },
+    "&.Mui-focusVisible .MuiSwitch-thumb": {
+      color: theme.palette.text.primary,
+      border: "6px solid #fff",
+    },
+    "&.Mui-disabled .MuiSwitch-thumb": {
+      color: theme.palette.text.disabled,
+    },
+    "&.Mui-disabled + .MuiSwitch-track": {
+      opacity: 0.7,
+      ...theme.applyStyles("dark", {
+        opacity: 0.3,
+      }),
+    },
+  },
+  "& .MuiSwitch-thumb": {
+    boxSizing: "border-box",
+    width: 14,
+    height: 14,
+  },
+  "& .MuiSwitch-track": {
+    borderRadius: 26 / 2,
+    backgroundColor: theme.palette.text.disabled,
+    opacity: 1,
+    transition: theme.transitions.create(["background-color"], {
+      duration: 500,
+    }),
+    ...theme.applyStyles("dark", {
+      backgroundColor: "#39393D",
+    }),
+  },
+}));
 export default function ShareHolders() {
-  // console.log(...slug);
   const params = useParams();
   const theme = useTheme();
-  const [inputValue, setInputValue] = useState<string>("");
   const [legendColors, setLegendColors] = useState<string[]>([]);
   const [isLoadingChartData, setIsLoadingChartData] = useState<boolean>(true);
   const [chartInstance, setChartInstance] = useState<echarts.ECharts | null>(
@@ -461,11 +518,6 @@ export default function ShareHolders() {
             color: "#7581BD",
             width: 1,
           },
-          // 手柄部分
-          // handle: {
-          //   show: true,
-          //   color: "#7581BD",
-          // },
         },
       },
       yAxis: {
@@ -552,13 +604,14 @@ export default function ShareHolders() {
               isLoadingChartData={isLoadingChartData}
               handleDisplayedDataTypeChange={handleDisplayedDataTypeChange}
             />
+
             <FormGroup
               sx={{
                 flexGrow: 1,
               }}
             >
               <FormControlLabel
-                control={<Switch onChange={toggleDisplayRelatedParty} />}
+                control={<InsetSwitch onChange={toggleDisplayRelatedParty} />}
                 label="包含關係人"
                 labelPlacement={isSmallScreen ? "top" : "end"}
               />
@@ -576,9 +629,6 @@ export default function ShareHolders() {
             width: "100%",
             position: "relative",
             height: 350,
-            // marginBottom: 2,
-            // paddingY: 3,
-            // boxShadow: "2px 2px 8px rgba(214, 218, 224, 0.5)",
           }}
         >
           {isLoadingChartData ? (
