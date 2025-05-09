@@ -5,8 +5,8 @@ import DisplayTypeRadio from "@/components/directors/DisplayTypeRadio";
 import { DirectorTable } from "@/components/directors/DirectorTable";
 import { FieldDefinition } from "@/components/directors/FieldDefinition";
 import MonthPicker from "@/components/directors/MonthPicker";
+import InsetSwitch from "@/components/global/InsetSwitch";
 import { numberWithCommas } from "@/utils/utils";
-import { styled } from "@mui/material/styles";
 import {
   getDefaultSelectedHolders,
   convertInsiderOwnership,
@@ -22,13 +22,8 @@ import {
   CircularProgress,
   Collapse,
   IconButton,
-  Switch,
-  FormControlLabel,
-  FormGroup,
-  Stack,
 } from "@mui/material";
-import { SwitchProps } from "@mui/material/Switch";
-import { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import {
   DisplayedDataType,
   MonthlyDirectorData,
@@ -42,64 +37,6 @@ import type { StockData } from "@/types/SearchMenu";
 import useMediaQuery from "@mui/material/useMediaQuery";
 // hydration issues with the way mui components imported
 // https://github.com/mui/material-ui/issues/43517
-const InsetSwitch = styled((props: SwitchProps) => (
-  <Switch focusVisibleClassName=".Mui-focusVisible" disableRipple {...props} />
-))(({ theme }) => ({
-  width: 36,
-  height: 18,
-  padding: 0,
-  marginRight: 4,
-  marginTop: 2,
-  "& .MuiSwitch-switchBase": {
-    padding: 0,
-    margin: 2,
-    transitionDuration: "150ms",
-    "&.Mui-checked": {
-      transform: "translateX(16px)",
-      color: "#fff",
-      "& + .MuiSwitch-track": {
-        backgroundColor: theme.palette.primary.main,
-        opacity: 1,
-        border: 0,
-        ...theme.applyStyles("dark", {
-          backgroundColor: "#2ECA45",
-        }),
-      },
-      "&.Mui-disabled + .MuiSwitch-track": {
-        opacity: 0.5,
-      },
-    },
-    "&.Mui-focusVisible .MuiSwitch-thumb": {
-      color: theme.palette.text.primary,
-      border: "6px solid #fff",
-    },
-    "&.Mui-disabled .MuiSwitch-thumb": {
-      color: theme.palette.text.disabled,
-    },
-    "&.Mui-disabled + .MuiSwitch-track": {
-      opacity: 0.7,
-      ...theme.applyStyles("dark", {
-        opacity: 0.3,
-      }),
-    },
-  },
-  "& .MuiSwitch-thumb": {
-    boxSizing: "border-box",
-    width: 14,
-    height: 14,
-  },
-  "& .MuiSwitch-track": {
-    borderRadius: 26 / 2,
-    backgroundColor: theme.palette.text.disabled,
-    opacity: 1,
-    transition: theme.transitions.create(["background-color"], {
-      duration: 500,
-    }),
-    ...theme.applyStyles("dark", {
-      backgroundColor: "#39393D",
-    }),
-  },
-}));
 export default function ShareHolders() {
   const params = useParams();
   const theme = useTheme();
@@ -125,7 +62,6 @@ export default function ShareHolders() {
   const [selectedMonth, setSelectedMonth] = useState<string>("");
   const [showListOnSmall, setShowListOnSmall] = useState<boolean>(false);
   const isAboveMd = useMediaQuery(theme.breakpoints.up("md"));
-  const isSmallScreen = useMediaQuery(theme.breakpoints.down("sm"));
   const resizeObserver = useRef<ResizeObserver | null>(null);
   const [stockData, setStockData] = useState<StockData>({
     ownershipData: null,
@@ -135,6 +71,7 @@ export default function ShareHolders() {
 
   const chartRef = useRef<HTMLDivElement | null>(null);
   const toggleDirectorListDisplay = (): void => {
+    console.log("toggle clicked");
     setShowListOnSmall((prev: boolean) => !prev);
   };
   const listStatus = useMemo<string>(() => {
@@ -292,7 +229,7 @@ export default function ShareHolders() {
 
   const toggleDisplayRelatedParty = (
     event: React.ChangeEvent<HTMLInputElement>
-  ) => {
+  ): void => {
     setDisplayRelated(event.target.checked);
     const displayRelatedParty = event.target.checked;
     const currentOption: any = chartInstance?.getOption();
@@ -604,18 +541,10 @@ export default function ShareHolders() {
               isLoadingChartData={isLoadingChartData}
               handleDisplayedDataTypeChange={handleDisplayedDataTypeChange}
             />
-
-            <FormGroup
-              sx={{
-                flexGrow: 1,
-              }}
-            >
-              <FormControlLabel
-                control={<InsetSwitch onChange={toggleDisplayRelatedParty} />}
-                label="包含關係人"
-                labelPlacement={isSmallScreen ? "top" : "end"}
-              />
-            </FormGroup>
+            <InsetSwitch
+              label="包含關係人"
+              onClick={toggleDisplayRelatedParty}
+            />
             {!isAboveMd && !isLoadingChartData && (
               <IconButton onClick={toggleDirectorListDisplay} size="small">
                 <Menu fontSize="inherit" />

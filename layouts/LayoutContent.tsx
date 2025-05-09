@@ -10,8 +10,7 @@ import { AppBar, Box, Toolbar, IconButton, Divider } from "@mui/material";
 import { useTheme as useNextTheme } from "next-themes";
 import AppDrawer from "@/components/global/Drawer";
 import BreadCrumb from "@/components/global/BreadCrumb";
-import SearchInput from "@/components/directors/SearchInput";
-import SearchInput2 from "@/components/global/SearchInput2";
+import SearchInput from "@/components/global/SearchInput";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTheme } from "@mui/material/styles";
 
@@ -105,7 +104,7 @@ export const LayoutContent = ({ children }: { children: ReactNode }) => {
           </IconButton>
           <Divider orientation="vertical" variant="middle" flexItem />
           <BreadCrumb />
-          <SearchInput2 />
+          <SearchInput />
           <IconButton onClick={toggleColorMode} sx={{ ml: "auto" }}>
             {theme.palette.mode === "dark" ? (
               <WbSunnyOutlined />

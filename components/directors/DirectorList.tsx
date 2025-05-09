@@ -70,6 +70,7 @@ const DirectorList: React.FC<DirectorListProps> = (props) => {
           boxShadow: theme.shadows[1],
           transition: "transform 0.3s ease",
           backgroundColor: theme.palette.background.paper,
+          height: "350px",
         }}
       >
         <Box
