@@ -681,7 +681,7 @@ export default function ShareHolders() {
           </Box>
           <DirectorTable
             holderData={currentTableData as MonthlyDirectorData[]}
-            height={450}
+            height={500}
           />
         </Box>
         <FieldDefinition />
