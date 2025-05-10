@@ -19,8 +19,11 @@ import useMediaQuery from "@mui/material/useMediaQuery";
 // TODO 在中小尺寸要改為 modal
 
 interface SearchAutoCompleteProps {
-  defaultProps: any;
-  options: any[];
+  defaultProps: {
+    options: StockOption[];
+    getOptionLabel: (option: StockOption) => string;
+  };
+  options: StockOption[];
   handleSearchResultClick: (
     _: React.SyntheticEvent<Element, Event>,
     value: StockOption | null
@@ -40,29 +43,29 @@ interface ModalSearchProps {
 }
 
 const SearchAutoComplete = ({
-  defaultProps,
   options,
+  defaultProps,
   handleSearchResultClick,
   handleInputChange,
   theme,
 }: SearchAutoCompleteProps) => {
   return (
     <Autocomplete
+      {...defaultProps}
+      options={options}
+      forcePopupIcon={false}
       sx={{
         fontSize: "14px",
         width: {
-          xs: "100%", // 0px and up (mobile first)
-          md: "300px", // 900px and up
+          xs: "100%",
+          md: "300px",
         },
         [`& .${autocompleteClasses.popupIndicator}`]: {
           transform: "none",
           marginRight: 0.5,
         },
       }}
-      {...defaultProps}
       disableClearable={false}
-      autoHighlight={true}
-      options={options}
       slotProps={{
         popupIndicator: {
           title: "",
@@ -91,15 +94,16 @@ const SearchAutoComplete = ({
           {...params}
           slotProps={{
             input: {
+              ...params.InputProps,
               startAdornment: (
                 <InputAdornment
                   position="start"
                   sx={{
                     "& svg": {
-                      fontSize: "1.25rem", // 調整圖示大小
+                      fontSize: "1.25rem",
                       color: theme.palette.text.secondary,
                     },
-                    ml: 1, // 調整左邊距
+                    ml: 1,
                   }}
                 >
                   <CiSearch />
@@ -107,9 +111,7 @@ const SearchAutoComplete = ({
               ),
             },
             inputLabel: {
-              sx: {
-                color: theme.palette.text.disabled,
-              },
+              shrink: true,
             },
           }}
           sx={{
@@ -179,11 +181,14 @@ const SearchInput = () => {
       }, 250),
     []
   );
-  const defaultProps = {
-    options: options,
-    getOptionLabel: (option: StockOption) =>
-      `${option.symbol} ${option.stockName}`,
-  };
+  const defaultProps = useMemo(
+    () => ({
+      options: options, // 加入 options
+      getOptionLabel: (option: StockOption) =>
+        `${option.symbol} ${option.stockName}`,
+    }),
+    [options]
+  );
 
   const handleInputChange = useCallback(
     (_: React.SyntheticEvent<Element, Event>, value: string) => {
@@ -199,6 +204,7 @@ const SearchInput = () => {
     if (!value) return;
     const symbol = value?.symbol;
     router.push(`/holdings/insider-ownership/${symbol}`);
+    setModalOpen(false);
   };
 
   const handleOpen = (): void => {
@@ -218,6 +224,7 @@ const SearchInput = () => {
           modalOpen={modalOpen}
           children={
             <SearchAutoComplete
+              // {...defaultProps}
               defaultProps={defaultProps}
               options={options}
               handleSearchResultClick={handleSearchResultClick}
