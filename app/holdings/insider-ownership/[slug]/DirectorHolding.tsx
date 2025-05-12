@@ -72,7 +72,6 @@ export default function ShareHolders() {
 
   const chartRef = useRef<HTMLDivElement | null>(null);
   const toggleDirectorListDisplay = (): void => {
-    console.log("toggle clicked");
     setShowListOnSmall((prev: boolean) => !prev);
   };
   const listStatus = useMemo<string>(() => {
@@ -110,11 +109,9 @@ export default function ShareHolders() {
 
   useEffect(() => {
     if (!chartRef?.current || !chartInstance) return;
-    // console.log(tableData);
     const latestDate = stockData.latestHolderData.date;
     setSelectedMonth(latestDate.toString());
     setCurrentTableData(tableData[latestDate]);
-    // setCurrentTableData(latestTableData);
   }, [chartInstance]);
 
   useEffect(() => {
@@ -319,7 +316,6 @@ export default function ShareHolders() {
       ) as any;
       // 儲存表格資料
       setTableData(convertToTableData(data.data.holderData));
-      // console.log();
       setMonths(getAllMonths(data));
       const latestData = convertedData.lots[convertedData.lots.length - 1];
       // 圖表資料
@@ -472,7 +468,6 @@ export default function ShareHolders() {
     }
     chartInstance?.on("legendselectchanged", handleLegendSelectChanged);
     const colors = chartInstance?.getOption().color as string[];
-    // console.log(colors);
     setLegendColors(colors);
 
     return () => {
