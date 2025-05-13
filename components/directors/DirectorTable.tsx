@@ -53,7 +53,10 @@ export const DirectorTable = (props: TableProps) => {
             sx={{
               minWidth: 700,
               maxHeight: height,
-              "& .MuiTableCell-root": { minWidth: "120px" },
+              "& .MuiTableCell-root": {
+                minWidth: "120px",
+                fontSize: "0.875rem",
+              },
             }}
           >
             {/* headers */}
@@ -65,6 +68,7 @@ export const DirectorTable = (props: TableProps) => {
                     sx={{
                       backgroundColor: theme.palette.background.tableHeader,
                       color: theme.palette.secondary.light,
+                      paddingY: 1,
                     }}
                   >
                     {header}
