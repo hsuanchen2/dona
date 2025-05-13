@@ -9,7 +9,8 @@ export async function generateMetadata({
   params,
 }: MetaDataProps): Promise<Metadata> {
   // 直接調用 API 獲取數據
-  const stockSymbol = params.slug;
+  params = await params;
+  const stockSymbol = await params.slug;
   const stockData = await getInsidersOwnership(stockSymbol);
   const stockName = stockData.data.stockName;
 

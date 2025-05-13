@@ -69,6 +69,7 @@ export const DirectorTable = (props: TableProps) => {
                       backgroundColor: theme.palette.background.tableHeader,
                       color: theme.palette.secondary.light,
                       paddingY: 1,
+                      lineHeight: 1.2
                     }}
                   >
                     {header}
