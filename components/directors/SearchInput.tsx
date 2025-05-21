@@ -46,9 +46,7 @@ const SearchInput: React.FC<Props> = (props) => {
       slotProps={{
         popupIndicator: {
           title: "",
-          onClick: () => {
-            // console.log("click search");
-          },
+          onClick: () => {},
         },
         paper: {
           sx: {

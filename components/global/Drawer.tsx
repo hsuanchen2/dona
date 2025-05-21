@@ -9,7 +9,13 @@ import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
 import ListSubheader from "@mui/material/ListSubheader";
 import Groups2OutlinedIcon from "@mui/icons-material/Groups2Outlined";
-import { useState } from "react";
+import { useState, useMemo } from "react";
+import {
+  useRouter,
+  usePathname,
+  useSelectedLayoutSegment,
+} from "next/navigation";
+import { Path } from "@/enums/global/path";
 
 const DRAWER_WIDTH = 250;
 
@@ -19,6 +25,7 @@ interface AppDrawerProps {
   handleDrawerToggle: () => void;
   handleDrawerClose: () => void;
 }
+const sideDrawerItems = ["董監持股明細"];
 
 export default function AppDrawer({
   mobileOpen,
@@ -26,12 +33,11 @@ export default function AppDrawer({
   handleDrawerToggle,
   handleDrawerClose,
 }: AppDrawerProps) {
-  const [isClosing, setIsClosing] = useState(false);
-
-  const handleDrawerTransitionEnd = () => {
-    setIsClosing(false);
-  };
-
+  const path = usePathname();
+  const isOwnerShipPage = useMemo(
+    () => path.startsWith(Path.InsiderOwnership),
+    [path]
+  );
   const drawer = (
     <div>
       <Box
@@ -52,27 +58,26 @@ export default function AppDrawer({
       <List
         sx={{ paddingX: 1, flexDirection: "column", display: "flex", gap: 0.5 }}
       >
-        <ListSubheader sx={{}}>籌碼</ListSubheader>
+        <ListSubheader>籌碼</ListSubheader>
         <Divider variant="middle" />
-        {["董監持股明細", "你好請說", "Hello World", "105 OR 1=1"].map(
-          (text, index) => (
-            <ListItem key={text} dense={true} disablePadding>
-              <ListItemButton
-                sx={{
-                  borderRadius: 2,
-                  display: "flex",
-                  justifyContent: "center",
-                  // paddingLeft: 8,
-                }}
-              >
-                <ListItemIcon sx={{ width: 24 }}>
-                  <Groups2OutlinedIcon />
-                </ListItemIcon>
-                <ListItemText primary={text} />
-              </ListItemButton>
-            </ListItem>
-          )
-        )}
+        {sideDrawerItems.map((text, index) => (
+          <ListItem key={text} dense={true} disablePadding>
+            <ListItemButton
+              selected={isOwnerShipPage}
+              sx={{
+                borderRadius: 2,
+                display: "flex",
+                justifyContent: "center",
+                // paddingLeft: 8,
+              }}
+            >
+              <ListItemIcon sx={{ width: 24 }}>
+                <Groups2OutlinedIcon />
+              </ListItemIcon>
+              <ListItemText primary={text} />
+            </ListItemButton>
+          </ListItem>
+        ))}
       </List>
     </div>
   );
@@ -89,7 +94,6 @@ export default function AppDrawer({
           variant="temporary"
           hideBackdrop={false}
           open={mobileOpen}
-          onTransitionEnd={handleDrawerTransitionEnd}
           onClose={handleDrawerClose}
           ModalProps={{
             keepMounted: true, // Better open performance on mobile.

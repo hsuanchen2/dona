@@ -18,7 +18,7 @@ const BreadCrumb = () => {
   const breadcrumbs = pathParams?.map((item, index) => {
     // 最後一個是股號，不顯示在 breadcrumb (TBD)
     if (index !== pathParams.length - 1) {
-      const label = PATH_MAP[item] ?? item;
+      const label = PATH_MAP[item];
       return (
         <Typography
           key={index + item}

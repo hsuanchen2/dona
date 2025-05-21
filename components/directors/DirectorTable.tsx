@@ -38,7 +38,7 @@ export const DirectorTable = (props: TableProps) => {
       <TableContainer
         sx={{
           overflowX: "auto",
-          height: `${height ? height : 350}px`,
+          height: `${height ? height : height}px`,
         }}
       >
         <Box
@@ -52,8 +52,11 @@ export const DirectorTable = (props: TableProps) => {
             stickyHeader
             sx={{
               minWidth: 700,
-              maxHeight: 400,
-              "& .MuiTableCell-root": { minWidth: "120px" },
+              maxHeight: height,
+              "& .MuiTableCell-root": {
+                minWidth: "120px",
+                fontSize: "0.875rem",
+              },
             }}
           >
             {/* headers */}
@@ -65,6 +68,8 @@ export const DirectorTable = (props: TableProps) => {
                     sx={{
                       backgroundColor: theme.palette.background.tableHeader,
                       color: theme.palette.secondary.light,
+                      paddingY: 1,
+                      lineHeight: 1.2
                     }}
                   >
                     {header}
