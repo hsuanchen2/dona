@@ -487,156 +487,139 @@ export default function ShareHolders() {
       >
         <Box
           sx={{
-            width: "100%",
             display: "flex",
-            justifyContent: "space-between",
-            flexGrow: 1,
-            flexDirection: {
-              md: "row",
-              xs: "column",
-            },
-            alignItems: {
-              xs: "flex-start",
-              md: "center",
-            },
-            marginTop: {
-              xs: 2,
-              md: 1,
-            },
-            gap: {
-              xs: 1,
-            },
+            flexDirection: "column",
+            gap: 1,
           }}
         >
-          <Typography
-            sx={{
-              fontSize: "1.25rem",
-              fontWeight: "bold",
-              color: theme.palette.primary.main,
-              marginBottom: 0,
-            }}
-            variant="h1"
-            gutterBottom
-          >
-            {stockData.stockInfo.name} ({stockData.stockInfo.symbol})
-          </Typography>
           <Box
             sx={{
+              width: "100%",
               display: "flex",
-              gap: 2,
-              alignItems: "center",
               justifyContent: "space-between",
-              width: {
-                xs: "100%",
-                md: "auto",
+              flexGrow: 1,
+              height: "36px",
+              flexDirection: {
+                md: "row",
+                xs: "column",
+              },
+              alignItems: {
+                xs: "flex-start",
+                md: "center",
+              },
+              gap: {
+                xs: 1,
               },
             }}
           >
-            <DisplayTypeRadio
-              displayedDataType={displayedDataType}
-              isLoadingChartData={isLoadingChartData}
-              handleDisplayedDataTypeChange={handleDisplayedDataTypeChange}
-            />
-            <InsetSwitch
-              label="包含關係人"
-              onClick={toggleDisplayRelatedParty}
-            />
-            {!isAboveMd && !isLoadingChartData && (
-              <IconButton onClick={toggleDirectorListDisplay} size="small">
-                <Menu fontSize="inherit" />
-              </IconButton>
-            )}
-          </Box>
-        </Box>
-        <Box
-          sx={{
-            display: "flex",
-            width: "100%",
-            position: "relative",
-            height: 350,
-          }}
-        >
-          {isLoadingChartData ? (
-            <Box
+            <Typography
               sx={{
-                width: "100%",
-                height: "100%",
-                display: "flex",
-                alignItems: "center",
+                fontSize: "1.25rem",
+                fontWeight: "bold",
+                color: theme.palette.primary.main,
+                marginBottom: 0,
               }}
+              variant="h1"
+              gutterBottom
             >
-              <CircularProgress
-                sx={{
-                  width: "100%",
-                  position: "absolute",
-                  top: "50%",
-                  left: "50%",
-                  color: theme.palette.primary.main,
-                }}
-              />
-            </Box>
-          ) : (
+              {stockData.stockInfo.name} ({stockData.stockInfo.symbol})
+            </Typography>
             <Box
               sx={{
                 display: "flex",
                 gap: 2,
-                width: "100%",
-                height: "100%",
+                alignItems: "center",
+                justifyContent: "space-between",
+                width: {
+                  xs: "100%",
+                  md: "auto",
+                },
               }}
             >
-              <Card
-                id="chartContainer"
+              <DisplayTypeRadio
+                displayedDataType={displayedDataType}
+                isLoadingChartData={isLoadingChartData}
+                handleDisplayedDataTypeChange={handleDisplayedDataTypeChange}
+              />
+              <InsetSwitch
+                label="包含關係人"
+                onClick={toggleDisplayRelatedParty}
+              />
+              {!isAboveMd && !isLoadingChartData && (
+                <IconButton onClick={toggleDirectorListDisplay} size="small">
+                  <Menu fontSize="inherit" />
+                </IconButton>
+              )}
+            </Box>
+          </Box>
+          <Box
+            sx={{
+              display: "flex",
+              width: "100%",
+              position: "relative",
+              height: 350,
+            }}
+          >
+            {isLoadingChartData ? (
+              <Box
                 sx={{
+                  width: "100%",
+                  height: "100%",
                   display: "flex",
-                  borderRadius: 4,
-                  flexGrow: 1,
-                  flexBasis: "100%", // 小尺寸時全寬
-                  boxShadow: theme.shadows[1],
-                  [theme.breakpoints.up("md")]: {
-                    flexBasis: "auto", // 大尺寸時與 DirectorList 共享
-                  },
-                  position: "relative",
+                  alignItems: "center",
                 }}
               >
-                <Box
-                  component="div"
-                  id="chart"
-                  width="100% !important"
-                  height="100%"
-                  ref={chartRef}
+                <CircularProgress
                   sx={{
+                    width: "100%",
                     position: "absolute",
-                    top: 0,
-                    left: 0,
-                    bottom: 0,
-                    right: 0,
-                    paddingY: 2,
-                    flexGrow: 1,
+                    top: "50%",
+                    left: "50%",
+                    color: theme.palette.primary.main,
                   }}
                 />
-              </Card>
-              {isAboveMd ? (
-                <DirectorList
-                  listStatus={listStatus}
-                  toggleSelectAll={toggleSelectAll}
-                  handleListItemClick={handleListItemClick}
-                  resetSelectedHolders={resetSelectedHolders}
-                  uniqueHolderNames={uniqueHolderNames}
-                  checkedHolders={checkedHolders}
-                  legendColors={legendColors}
-                />
-              ) : (
-                <Collapse
-                  in={showListOnSmall}
-                  unmountOnExit
-                  mountOnEnter
+              </Box>
+            ) : (
+              <Box
+                sx={{
+                  display: "flex",
+                  gap: 2,
+                  width: "100%",
+                  height: "100%",
+                }}
+              >
+                <Card
+                  id="chartContainer"
                   sx={{
-                    position: "absolute",
-                    right: 0,
-                    top: 0,
-                    zIndex: 1,
+                    display: "flex",
+                    borderRadius: 4,
+                    flexGrow: 1,
+                    flexBasis: "100%", // 小尺寸時全寬
+                    boxShadow: theme.shadows[1],
+                    [theme.breakpoints.up("md")]: {
+                      flexBasis: "auto", // 大尺寸時與 DirectorList 共享
+                    },
+                    position: "relative",
                   }}
                 >
+                  <Box
+                    component="div"
+                    id="chart"
+                    width="100% !important"
+                    height="100%"
+                    ref={chartRef}
+                    sx={{
+                      position: "absolute",
+                      top: 0,
+                      left: 0,
+                      bottom: 0,
+                      right: 0,
+                      paddingY: 2,
+                      flexGrow: 1,
+                    }}
+                  />
+                </Card>
+                {isAboveMd ? (
                   <DirectorList
                     listStatus={listStatus}
                     toggleSelectAll={toggleSelectAll}
@@ -646,40 +629,40 @@ export default function ShareHolders() {
                     checkedHolders={checkedHolders}
                     legendColors={legendColors}
                   />
-                </Collapse>
-              )}
-            </Box>
-          )}
-        </Box>
-        <Box>
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-            }}
-          >
-            <Typography
-              sx={{
-                fontSize: "1.25rem",
-                fontWeight: "bold",
-                color: theme.palette.primary.main,
-              }}
-            >
-              {selectedMonth}
-            </Typography>
-            <MonthPicker
-              months={months}
-              label={"選擇月份"}
-              defaultValue={selectedMonth}
-              onSelect={selectMonth}
-            />
+                ) : (
+                  <Collapse
+                    in={showListOnSmall}
+                    unmountOnExit
+                    mountOnEnter
+                    sx={{
+                      position: "absolute",
+                      right: 0,
+                      top: 0,
+                      zIndex: 1,
+                    }}
+                  >
+                    <DirectorList
+                      listStatus={listStatus}
+                      toggleSelectAll={toggleSelectAll}
+                      handleListItemClick={handleListItemClick}
+                      resetSelectedHolders={resetSelectedHolders}
+                      uniqueHolderNames={uniqueHolderNames}
+                      checkedHolders={checkedHolders}
+                      legendColors={legendColors}
+                    />
+                  </Collapse>
+                )}
+              </Box>
+            )}
           </Box>
-          <DirectorTable
-            holderData={currentTableData as MonthlyDirectorData[]}
-            height={500}
-          />
         </Box>
+        <DirectorTable
+          holderData={currentTableData as MonthlyDirectorData[]}
+          height={500}
+          selectedMonth={selectedMonth}
+          months={months}
+          selectMonth={selectMonth}
+        />
         <FieldDefinition />
       </Box>
     </>
