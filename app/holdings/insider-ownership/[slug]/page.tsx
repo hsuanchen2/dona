@@ -4,7 +4,6 @@ import { getInsidersOwnership } from "@/services/holders";
 
 // 更新接口定義
 
-type MetaDataProps = { params: { slug: string } };
 export async function generateMetadata({
   params,
 }: {
