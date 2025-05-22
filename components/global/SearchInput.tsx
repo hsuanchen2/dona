@@ -12,7 +12,6 @@ import React, { useState, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { debounce } from "@mui/material/utils";
 import { searchStockOrHolder } from "@/services/holders";
-// import { useTheme } from "@mui/material/styles";
 import { useTheme } from "@/hooks/useTheme";
 import { CiSearch } from "react-icons/ci";
 import useMediaQuery from "@mui/material/useMediaQuery";
