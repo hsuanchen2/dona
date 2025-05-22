@@ -28,6 +28,6 @@ export async function generateMetadata({
 }
 
 // 更新 Page 組件也接收 params
-export default function Page({ params }: Props) {
+export default function Page() {
   return <ShareHolders />;
 }
