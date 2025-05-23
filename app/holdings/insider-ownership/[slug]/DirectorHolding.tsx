@@ -498,7 +498,7 @@ export default function ShareHolders() {
               display: "flex",
               justifyContent: "space-between",
               flexGrow: 1,
-              height: "36px",
+              minHeight: "36px",
               flexDirection: {
                 md: "row",
                 xs: "column",
