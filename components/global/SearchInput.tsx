@@ -15,7 +15,6 @@ import { searchStockOrHolder } from "@/services/holders";
 import { useTheme } from "@/hooks/useTheme";
 import { CiSearch } from "react-icons/ci";
 import useMediaQuery from "@mui/material/useMediaQuery";
-// TODO 在中小尺寸要改為 modal
 
 interface SearchAutoCompleteProps {
   defaultProps: {

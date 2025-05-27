@@ -3,14 +3,13 @@ import type { SearchMenuApiResponse, ApiResponse } from "@/types/SearchMenu";
 import { ChartDataType } from "@/types/DirectorHoldings";
 import type {
   APIResponse,
-  Holder,
   HolderData,
   HolderDataWithDate,
   HolderMonthData,
   DirectorHoldingsData,
   Month,
+  DirectorHolding,
 } from "@/types/DirectorHoldings";
-import type {} from "@/types/DirectorHoldings";
 
 /**
  * 根據輸入框關鍵字搜尋股票
@@ -33,7 +32,7 @@ export const searchStockOrHolder = async (
 /**
  * 根據股票代碼取得該公司的董監持股資訊
  * @param {string} symbol
- * @returns {DirectorHolders}
+ * @returns {APIResponse<HolderData>}
  */
 export const getInsidersOwnership = async (
   symbol: string = "2330"
@@ -41,8 +40,23 @@ export const getInsidersOwnership = async (
   const response = await fetch(`${baseUrl}/director-holders/${symbol}`, {
     method: "GET",
   });
-  const data: APIResponse<HolderData> = await response.json();
-  return data;
+  return await response.json();
+};
+
+/**
+ * 根據董監名稱取得其歷史每月持股
+ * @param {string} directorName
+ * @returns {APIResponse<DirectorHolding>}
+ */
+
+export const getSharedHoldingStatusByDirectorName = async (
+  directorName: string
+): Promise<APIResponse<DirectorHolding>> => {
+  // http://35.201.227.90/api/director-holdings/陳進財
+  const response = await fetch(`${baseUrl}/director-holdings/${directorName}`, {
+    method: "GET",
+  });
+  return await response.json();
 };
 
 /**
@@ -53,14 +67,10 @@ export const getInsidersOwnership = async (
 export const getDefaultSelectedHolders = (data: {
   [key: string]: number;
 }): string[] => {
-  const holders = Object.keys(data).filter(
-    (holder: string) => holder !== "date"
-  );
-  // const holdersCount: number = holders.length;
-  const defaultHolders = holders
+  return Object.keys(data)
+    .filter((holder: string) => holder !== "date")
     .map((holder: string) => holder)
     .toSorted((a: string, b: string) => data[b] - data[a]);
-  return defaultHolders;
 };
 
 /**
@@ -74,7 +84,7 @@ export const getDefaultSelectedHolders = (data: {
  * @param {number} data[].holders[].withRelatedPartyRate - 含關係人持股比例
  * @returns {DirectorHoldingsData} - 轉換後的圖表資料
  */
-export const convertInsiderOwnership = (
+export const convertToChartData = (
   data: HolderDataWithDate[]
 ): DirectorHoldingsData => {
   const result = _createObjectWithEnum(ChartDataType);
@@ -154,7 +164,5 @@ export const getAllMonths = (data: ApiResponse<HolderData>): Month[] => {
         value: `${item.year}-${item.month}`,
       };
     })
-    .toSorted((a, b) => {
-      return b.month.localeCompare(a.month);
-    });
+    .toSorted((a, b) => b.month.localeCompare(a.month));
 };
