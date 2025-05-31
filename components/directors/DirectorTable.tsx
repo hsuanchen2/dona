@@ -1,3 +1,4 @@
+import React from "react";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
@@ -5,34 +6,85 @@ import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import { Typography, Box } from "@mui/material";
-import { type MonthlyDirectorData, type Month } from "@/types/DirectorHoldings";
+import {
+  type MonthlyDirectorData,
+  type Month,
+  type DirectorTableHeaders,
+  type Holder,
+} from "@/types/DirectorHoldings";
 import MonthPicker from "@/components/directors/MonthPicker";
 import { numberWithCommas } from "@/utils/utils";
 import { useTheme } from "@/hooks/useTheme";
-
-const headers: string[] = [
-  "姓名",
-  "職位",
-  "選任時持股",
-  "目前持股",
-  "持股比例",
-  "設質張數",
-  "設質股數佔持股比例",
-  "包含關係人持股張數",
-  "包含關係人持股比例",
-  "包含關係人設質張數",
-];
 
 interface TableProps {
   holderData: MonthlyDirectorData[];
   height?: number;
   selectedMonth: string;
   months: Month[];
+  headers: DirectorTableHeaders[];
   selectMonth: (selectedMonth: string) => void;
 }
 
+const RenderCell = (
+  row: MonthlyDirectorData | Holder,
+  key: string,
+  index: number
+) => {
+  if (!row.hasOwnProperty(key)) return null;
+  const value = row[key as keyof MonthlyDirectorData];
+  // 股票 OR 董監姓名
+  if (key === "name") return <TableCell align="left">{row.name}</TableCell>;
+
+  if (key === "titles" && Array.isArray(value)) {
+    return (
+      <TableCell align="left">
+        {value.map((title: string) => (
+          <Typography sx={{ fontSize: 14 }} key={`${title}-${index}`}>
+            {title}
+          </Typography>
+        ))}
+      </TableCell>
+    );
+  }
+
+  if (key === "lots")
+    return (
+      <TableCell align="left">{numberWithCommas(value as number)}</TableCell>
+    );
+
+  if (key === "onboardLots")
+    return (
+      <TableCell align="left">{numberWithCommas(value as number)}</TableCell>
+    );
+
+  if (key === "rate") return <TableCell align="left">{value}%</TableCell>;
+
+  if (key === "pledgeLots")
+    return (
+      <TableCell align="left">{numberWithCommas(value as number)}</TableCell>
+    );
+
+  if (key === "withRelatedPartyLots")
+    return (
+      <TableCell align="left">
+        {numberWithCommas(row.withRelatedPartyLots)}
+      </TableCell>
+    );
+
+  if (key === "withRelatedPartyRate")
+    return (
+      <TableCell align="left">
+        {numberWithCommas(row.withRelatedPartyRate)}%
+      </TableCell>
+    );
+
+  if (key === "withRelatedPartyPledgeLots")
+    return <TableCell align="left">{row.withRelatedPartyPledgeLots}</TableCell>;
+};
+
 export const DirectorTable = (tableProps: TableProps) => {
-  const { holderData, height, selectedMonth, months, selectMonth } = tableProps;
+  const { holderData, height, selectedMonth, months, headers, selectMonth } =
+    tableProps;
   const { theme } = useTheme();
   // TODO: 顯示 loading 狀態
   if (!holderData) return null;
@@ -93,12 +145,11 @@ export const DirectorTable = (tableProps: TableProps) => {
                 },
               }}
             >
-              {/* headers */}
               <TableHead>
                 <TableRow>
                   {headers.map((header) => (
                     <TableCell
-                      key={header}
+                      key={header.text}
                       sx={{
                         backgroundColor: theme.palette.background.tableHeader,
                         color: theme.palette.secondary.light,
@@ -106,13 +157,13 @@ export const DirectorTable = (tableProps: TableProps) => {
                         lineHeight: 1.2,
                       }}
                     >
-                      {header}
+                      {header.text}
                     </TableCell>
                   ))}
                 </TableRow>
               </TableHead>
               <TableBody>
-                {holderData.map((row: MonthlyDirectorData, index) => (
+                {holderData.map((row: MonthlyDirectorData, index: number) => (
                   <TableRow
                     key={row.name}
                     sx={{
@@ -120,38 +171,13 @@ export const DirectorTable = (tableProps: TableProps) => {
                       color: theme.palette.text.secondary,
                     }}
                   >
-                    <TableCell align="left">{row.name}</TableCell>
-                    <TableCell align="left">
-                      {row.titles.map((title: string) => {
-                        return (
-                          <Typography sx={{ fontSize: 14 }} key={title + index}>
-                            {title}
-                          </Typography>
-                        );
-                      })}
-                    </TableCell>
-                    <TableCell align="left">
-                      {numberWithCommas(row.onboardLots)}
-                    </TableCell>
-                    <TableCell align="left">
-                      {numberWithCommas(row.lots)}
-                    </TableCell>
-                    <TableCell align="left">{row.rate}%</TableCell>
-                    <TableCell align="left">
-                      {numberWithCommas(row.pledgeLots)}
-                    </TableCell>
-                    <TableCell align="left">
-                      {row.withRelatedPartyRate}%
-                    </TableCell>
-                    <TableCell align="left">
-                      {numberWithCommas(row.withRelatedPartyLots)}
-                    </TableCell>
-                    <TableCell align="left">
-                      {numberWithCommas(row.withRelatedPartyRate)}%
-                    </TableCell>
-                    <TableCell align="left">
-                      {numberWithCommas(row.withRelatedPartyPledgeLots)}
-                    </TableCell>
+                    {headers.map((header: { text: string; key: string }) => (
+                      <React.Fragment
+                        key={`${row.name}-${header.key}-${index}`}
+                      >
+                        {RenderCell(row, header.key, index)}
+                      </React.Fragment>
+                    ))}
                   </TableRow>
                 ))}
               </TableBody>

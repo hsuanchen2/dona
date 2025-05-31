@@ -9,12 +9,10 @@ import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
 import ListSubheader from "@mui/material/ListSubheader";
 import Groups2OutlinedIcon from "@mui/icons-material/Groups2Outlined";
-import { useState, useMemo, useCallback } from "react";
-import {
-  useRouter,
-  usePathname,
-  useSelectedLayoutSegment,
-} from "next/navigation";
+import { useMemo } from "react";
+import { usePathname } from "next/navigation";
+import Link from "next/link";
+import { useTheme } from "@/hooks/useTheme";
 import { Path } from "@/enums/global/path";
 
 const DRAWER_WIDTH = 250;
@@ -27,15 +25,20 @@ interface AppDrawerProps {
 }
 
 interface DrawerItems {
-  name: string;
+  text: string;
   to: string;
+  query: string;
 }
-const sideDrawerItems = [
-  { text: "董監持股明細", to: "/holdings/insider-ownership/2330" },
-
+const sideDrawerItems: DrawerItems[] = [
+  {
+    text: "董監持股明細",
+    to: "/holdings/insider-ownership/2330",
+    query: "2330",
+  },
   {
     text: "董監姓名查詢",
     to: "/holdings/director-name/魏哲家",
+    query: "魏哲家",
   },
 ];
 
@@ -45,6 +48,7 @@ export default function AppDrawer({
   handleDrawerClose,
 }: AppDrawerProps) {
   const path = usePathname();
+  const { theme } = useTheme();
   const isSelected = useMemo(
     () =>
       (destination: string): boolean => {
@@ -79,20 +83,31 @@ export default function AppDrawer({
         <Divider variant="middle" />
         {sideDrawerItems.map((item, index) => (
           <ListItem key={item.text} dense={true} disablePadding>
-            <ListItemButton
-              // 判斷 route
-              selected={isSelected(item.to)}
-              sx={{
-                borderRadius: 2,
-                display: "flex",
-                justifyContent: "center",
+            <Link
+              href={{
+                pathname: item.to,
+              }}
+              style={{
+                width: "100%",
+                textDecoration: "none",
+                color: theme.palette.primary.main,
               }}
             >
-              <ListItemIcon sx={{ width: 24 }}>
-                <Groups2OutlinedIcon />
-              </ListItemIcon>
-              <ListItemText primary={item.text} />
-            </ListItemButton>
+              <ListItemButton
+                // 判斷 route
+                selected={isSelected(item.to)}
+                sx={{
+                  borderRadius: 2,
+                  display: "flex",
+                  justifyContent: "center",
+                }}
+              >
+                <ListItemIcon sx={{ width: 24 }}>
+                  <Groups2OutlinedIcon />
+                </ListItemIcon>
+                <ListItemText primary={item.text} />
+              </ListItemButton>
+            </Link>
           </ListItem>
         ))}
       </List>

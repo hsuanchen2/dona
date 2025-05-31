@@ -2,18 +2,37 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { getSharedHoldingStatusByDirectorName } from "@/services/holders";
+import { ChartModuleType } from "@/types/DirectorHoldings";
+import ChartModule from "@components/directors/ChartModule";
 export default function DirectorName() {
   const params = useParams();
+  const [isFetchingData, setIsFetchingData] = useState<boolean>(false);
   const [directorName, setDirectorName] = useState<string>("");
+  const [rawHoldingData, setRawHoldingData] = useState<any>(null);
+  const getHoldingData = async (directorName: string) => {
+    try {
+      setIsFetchingData(true);
+      const rawData = await getSharedHoldingStatusByDirectorName(directorName);
+      setRawHoldingData(rawData);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setIsFetchingData(false);
+    }
+  };
   useEffect(() => {
     if (!params.slug) return;
     const decodedName = decodeURIComponent(params.slug as string);
     setDirectorName(decodedName);
-    // getSharedHoldingStatusByDirectorName(params.slug as string);
+    getHoldingData(params.slug as string);
   }, [params.slug]);
   return (
     <>
-      <div>{directorName}</div>
+      <ChartModule
+        rawData={rawHoldingData}
+        isLoadingChartData={isFetchingData}
+        type={ChartModuleType.Holding}
+      />
     </>
   );
 }

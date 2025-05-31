@@ -5,9 +5,10 @@ import {
   Modal,
   IconButton,
   InputAdornment,
+  Divider,
 } from "@mui/material";
 import { autocompleteClasses } from "@mui/material/Autocomplete";
-import type { StockOption } from "@/types/SearchMenu";
+import type { SearchOption } from "@/types/SearchMenu";
 import React, { useState, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { debounce } from "@mui/material/utils";
@@ -18,13 +19,13 @@ import useMediaQuery from "@mui/material/useMediaQuery";
 
 interface SearchAutoCompleteProps {
   defaultProps: {
-    options: StockOption[];
-    getOptionLabel: (option: StockOption) => string;
+    options: SearchOption[];
+    getOptionLabel: (option: SearchOption) => string;
   };
-  options: StockOption[];
+  options: SearchOption[];
   handleSearchResultClick: (
     _: React.SyntheticEvent<Element, Event>,
-    value: StockOption | null
+    value: SearchOption | null
   ) => void;
   handleInputChange: (
     _: React.SyntheticEvent<Element, Event>,
@@ -52,6 +53,31 @@ const SearchAutoComplete = ({
       {...defaultProps}
       options={options}
       forcePopupIcon={false}
+      groupBy={(option: SearchOption) =>
+        option.type === "stock" ? "公司" : "董監名稱"
+      }
+      renderGroup={(params) => (
+        <div key={params.key}>
+          <Box
+            sx={{
+              fontSize: "0.875rem",
+              color: theme.palette.text.secondary,
+              px: 1,
+              my: 1,
+              fontWeight: 500,
+              "&:after": {
+                content: '""',
+                flex: "1 1",
+                borderBottom: `2px solid ${theme.palette.divider}`,
+                margin: "auto",
+              },
+            }}
+          >
+            <Divider>{params.group}</Divider>
+          </Box>
+          {params.children}
+        </div>
+      )}
       sx={{
         fontSize: "14px",
         width: {
@@ -164,15 +190,24 @@ const SearchInput = () => {
   const { theme } = useTheme();
   const isSmallScreen = useMediaQuery(theme.breakpoints.down("md"));
   const router = useRouter();
-  const [options, setOptions] = useState<StockOption[]>([]); // 之後要加上董監姓名 interface
+  const [options, setOptions] = useState<SearchOption[]>([]); // 之後要加上董監姓名 interface
   const [modalOpen, setModalOpen] = useState<boolean>(false);
   const debouncedFetchSearchResultList = useMemo(
     () =>
       debounce(async (keyword: string) => {
         try {
           if (!keyword) return;
+
           const data = await searchStockOrHolder(keyword);
-          setOptions(data.data.stocks);
+          const stocks = data.data.stocks.map((stock) => ({
+            ...stock,
+            type: "stock" as const,
+          }));
+          const directors = data.data.directors.map((director) => ({
+            ...director,
+            type: "director" as const,
+          }));
+          setOptions([...stocks, ...directors]);
         } catch (error) {
           console.error(error);
         }
@@ -182,8 +217,10 @@ const SearchInput = () => {
   const defaultProps = useMemo(
     () => ({
       options: options, // 加入 options
-      getOptionLabel: (option: StockOption) =>
-        `${option.symbol} ${option.stockName}`,
+      getOptionLabel: (option: SearchOption) =>
+        option.type === "stock"
+          ? `${option.symbol} ${option.stockName}`
+          : `${option.name}`,
     }),
     [options]
   );
@@ -197,11 +234,15 @@ const SearchInput = () => {
 
   const handleSearchResultClick = (
     _: React.SyntheticEvent<Element, Event>,
-    value: StockOption | null
+    value: SearchOption | null
   ) => {
     if (!value) return;
-    const symbol = value?.symbol;
-    router.push(`/holdings/insider-ownership/${symbol}`);
+    const isStock = value?.type === "stock";
+    if (isStock) {
+      router.push(`/holdings/insider-ownership/${value.symbol}`);
+    } else {
+      router.push(`/holdings/director-name/${value.name}`);
+    }
     setModalOpen(false);
   };
 
@@ -222,7 +263,6 @@ const SearchInput = () => {
           modalOpen={modalOpen}
           children={
             <SearchAutoComplete
-              // {...defaultProps}
               defaultProps={defaultProps}
               options={options}
               handleSearchResultClick={handleSearchResultClick}

@@ -9,6 +9,9 @@ import type {
   DirectorHoldingsData,
   Month,
   DirectorHolding,
+  HoldingData,
+  HoldingDataWithDate,
+  Holding,
 } from "@/types/DirectorHoldings";
 
 /**
@@ -84,6 +87,12 @@ export const getDefaultSelectedHolders = (data: {
  * @param {number} data[].holders[].withRelatedPartyRate - 含關係人持股比例
  * @returns {DirectorHoldingsData} - 轉換後的圖表資料
  */
+
+/**
+ * 股票角度，轉換原始資料成圖表資料
+ * @param data
+ * @returns
+ */
 export const convertToChartData = (
   data: HolderDataWithDate[]
 ): DirectorHoldingsData => {
@@ -111,7 +120,7 @@ export const convertToChartData = (
 };
 
 const _createBaseStructure = (
-  data: HolderDataWithDate[]
+  data: HolderDataWithDate[] | HoldingData[]
 ): HolderMonthData[] => {
   return data.map((item) => ({ date: `${item.year}-${item.month}` }));
 };
@@ -127,7 +136,7 @@ const _createObjectWithEnum = <T extends Record<string, string>>(
 };
 
 /**
- * 轉每月持股資料成表格格式
+ * 把股票每月董監資料轉成表格格式
  */
 
 export const convertToTableData = (data: HolderDataWithDate[]) => {
@@ -153,11 +162,40 @@ export const convertToTableData = (data: HolderDataWithDate[]) => {
 };
 
 /**
+ * 轉換董監姓名的資料為表格
+ * @param data
+ * @returns
+ */
+
+export const convertDirectorNameHoldingToTable = (data: any[]) => {
+  return data.reduce((acc: any, curr) => {
+    const monthKey = `${curr.year}-${curr.month}`;
+    const holdings = curr.holdings;
+    acc[monthKey] = holdings.map((h: Holding) => {
+      return {
+        name: h.name,
+        lots: h.lots,
+        rate: h.rate,
+        titles: h.titles,
+        withRelatedPartyLots: h.withRelatedPartyLots,
+        withRelatedPartyRate: h.withRelatedPartyRate,
+      };
+    });
+    return acc;
+  }, {});
+};
+
+/**
  * 取得所有月份資料
  */
 
-export const getAllMonths = (data: ApiResponse<HolderData>): Month[] => {
-  return data.data.holderData
+export const getAllMonths = (
+  data: ApiResponse<HolderData | DirectorHolding>
+): Month[] => {
+  const monthsData = data.data.hasOwnProperty("holderData")
+    ? (data.data as HolderData).holderData
+    : (data.data as DirectorHolding).holdingData;
+  return monthsData
     .map((item) => {
       return {
         month: `${item.year}-${item.month}`,
@@ -166,3 +204,36 @@ export const getAllMonths = (data: ApiResponse<HolderData>): Month[] => {
     })
     .toSorted((a, b) => b.month.localeCompare(a.month));
 };
+
+/**
+ * 董監人名角度，轉換原始資料成圖表資料
+ * @param data
+ * @returns
+ */
+export const convertToHoldingChartData = (
+  data: HoldingData[]
+): DirectorHoldingsData => {
+  const result = _createObjectWithEnum(ChartDataType);
+  for (const key in result) {
+    result[key] = _createBaseStructure(data);
+  }
+  data.forEach((item: HoldingData, index: number) => {
+    item.holdings.forEach((h: Holding) => {
+      result.lots[index][h.name] = h.lots;
+      result.rate[index][h.name] = h.rate;
+      result.withRelatedPartyLots[index][h.name] = h.withRelatedPartyLots;
+      result.withRelatedPartyRate[index][h.name] = h.withRelatedPartyRate;
+    });
+  });
+
+  return {
+    lots: result.lots,
+    rate: result.rate,
+    withRelatedPartyLots: result.withRelatedPartyLots,
+    withRelatedPartyRate: result.withRelatedPartyRate,
+  } as DirectorHoldingsData;
+};
+
+/**
+ * 將董監持股資料轉換成 table資料
+ */

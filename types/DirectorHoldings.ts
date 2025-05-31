@@ -14,14 +14,14 @@ export interface DirectorHolding {
 export interface HoldingData {
   year: string;
   month: string;
-  holding: Array<Holding>;
+  holdings: Array<Holding>;
 }
 
 export interface Holding {
   symbol: string;
   name: string; // 公司正式名稱
   stockName: string; // 股票名稱
-  title: Array<string>;
+  titles: Array<string>;
   lots: number;
   rate: number;
   withRelatedPartyLots: number;
@@ -46,9 +46,15 @@ export interface Holder {
 }
 
 export interface HolderDataWithDate {
-  holders: Holder[];
   year: number;
   month: number;
+  holders: Holder[];
+}
+
+export interface HoldingDataWithDate {
+  year: number;
+  month: number;
+  holding: Holding[];
 }
 
 export interface HolderData {
@@ -116,3 +122,13 @@ export interface Month {
 }
 
 export type ListStatus = "全選" | "全不選" | "只選最新一個月" | "自訂";
+
+export enum ChartModuleType {
+  Holder = "holder",
+  Holding = "holding",
+}
+
+export interface DirectorTableHeaders {
+  text: string;
+  key: string;
+}

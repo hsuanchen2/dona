@@ -15,6 +15,11 @@ import {
   StockData,
   APIResponse,
   HolderData,
+  ChartModuleType,
+  HoldingData,
+  DirectorHolding,
+  HolderDataWithDate,
+  DirectorTableHeaders,
 } from "@/types/DirectorHoldings";
 import {
   Typography,
@@ -30,13 +35,16 @@ import {
   convertToChartData,
   convertToTableData,
   getAllMonths,
+  convertToHoldingChartData,
+  convertDirectorNameHoldingToTable,
 } from "@/services/holders";
 
 import { useTheme } from "@/hooks/useTheme";
 
 interface LineChartProps {
   isLoadingChartData: boolean;
-  rawData: APIResponse<HolderData> | null;
+  rawData: APIResponse<HolderData | DirectorHolding> | null;
+  type: ChartModuleType;
 }
 
 const LineChart = (props: LineChartProps) => {
@@ -44,8 +52,8 @@ const LineChart = (props: LineChartProps) => {
    * TODO:
    * 把 chart 初始化邏輯寫成 custom hook?
    */
-  const { isLoadingChartData, rawData } = props;
-  const [moduleData, setModuleData] = useState<StockData>({
+  const { isLoadingChartData, rawData, type } = props;
+  const [moduleData, setModuleData] = useState<any>({
     ownershipData: null,
     latestHolderData: { date: "" },
     stockInfo: { name: "", symbol: "" },
@@ -53,20 +61,37 @@ const LineChart = (props: LineChartProps) => {
 
   useEffect(() => {
     if (!rawData) return;
-
-    const convertedData = convertToChartData(rawData.data.holderData);
-    const tableData = convertToTableData(rawData.data.holderData);
+    const isHolderType = type === ChartModuleType.Holder;
+    const data = isHolderType
+      ? (rawData.data as HolderData).holderData
+      : (rawData.data as DirectorHolding).holdingData;
+    const convertedData = isHolderType
+      ? convertToChartData(data as HolderDataWithDate[])
+      : convertToHoldingChartData(data as HoldingData[]);
+    const tableData = isHolderType
+      ? convertToTableData(data as HolderDataWithDate[])
+      : convertDirectorNameHoldingToTable(data);
     const months = getAllMonths(rawData);
     const latestData = convertedData.lots[convertedData.lots.length - 1];
 
-    setModuleData({
-      ownershipData: convertedData,
-      latestHolderData: latestData,
-      stockInfo: {
-        name: rawData.data.stockName,
-        symbol: rawData.data.symbol,
-      },
-    });
+    setModuleData(
+      isHolderType
+        ? {
+            ownershipData: convertedData,
+            latestHolderData: latestData,
+            stockInfo: {
+              name: (rawData.data as HolderData).stockName,
+              symbol: (rawData.data as HolderData).symbol,
+            },
+          }
+        : {
+            ownershipData: convertedData,
+            latestHolderData: latestData,
+            directorData: {
+              name: rawData.data.name,
+            },
+          }
+    );
     setTableData(tableData);
     setMonths(months);
     setDefaultSelectedHolders(latestData);
@@ -185,16 +210,16 @@ const LineChart = (props: LineChartProps) => {
     setCurrentTableData(tableData[selectedMonth]);
   };
 
-  const formatValue = (
-    value: number,
-    displayType: DisplayedDataType
-  ): string => {
-    if (displayType === DisplayedDataType.RATE) {
-      return `${numberWithCommas(value)}%`;
-    }
-    return numberWithCommas(value);
-  };
-
+  const formatValue = useMemo(
+    () =>
+      (value: number, displayType: DisplayedDataType): string => {
+        if (displayType === DisplayedDataType.RATE) {
+          return `${numberWithCommas(value)}%`;
+        }
+        return numberWithCommas(value);
+      },
+    []
+  );
   /**
    * https://github.com/apache/echarts/issues/20335
    * charts 客戶端會報錯
@@ -471,6 +496,30 @@ const LineChart = (props: LineChartProps) => {
       chartInstance?.clear();
     };
   }, [chartInstance, moduleData.ownershipData, isLoadingChartData]);
+
+  // TODO 定義型別
+  const tableHeaders: Array<DirectorTableHeaders> = useMemo(() => {
+    return type === ChartModuleType.Holder
+      ? [
+          { text: "姓名", key: "name" },
+          { text: "職位", key: "titles" },
+          { text: "目前持股", key: "lots" },
+          { text: "選任時持股", key: "onboardLots" },
+          { text: "持股比例", key: "rate" },
+          { text: "設質張數", key: "pledgeLots" },
+          { text: "包含關係人持股張數", key: "withRelatedPartyLots" },
+          { text: "包含關係人持股比例", key: "withRelatedPartyRate" },
+          { text: "包含關係人設質張數", key: "withRelatedPartyPledgeLots" },
+        ]
+      : [
+          { text: "公司名稱", key: "name" },
+          { text: "職位", key: "titles" },
+          { text: "目前持股", key: "lots" },
+          { text: "持股比例", key: "rate" },
+          { text: "包含關係人持股張數", key: "withRelatedPartyLots" },
+          { text: "包含關係人持股比例", key: "withRelatedPartyRate" },
+        ];
+  }, [type]);
   return (
     <Box
       sx={{
@@ -510,7 +559,9 @@ const LineChart = (props: LineChartProps) => {
           variant="h1"
           gutterBottom
         >
-          {moduleData.stockInfo.name} ({moduleData.stockInfo.symbol})
+          {type === ChartModuleType.Holder
+            ? `${moduleData.stockInfo.name} (${moduleData.stockInfo.symbol})`
+            : `${moduleData.directorData?.name || ""}`}
         </Typography>
         <Box
           sx={{
@@ -646,6 +697,7 @@ const LineChart = (props: LineChartProps) => {
         selectedMonth={selectedMonth}
         months={months}
         selectMonth={selectMonth}
+        headers={tableHeaders}
       />
     </Box>
   );

@@ -7,6 +7,7 @@ import { useState, useEffect } from "react";
 import { APIResponse, HolderData } from "@/types/DirectorHoldings";
 import { getInsidersOwnership } from "@/services/holders";
 import { useParams } from "next/navigation";
+import { ChartModuleType } from "@/types/DirectorHoldings";
 // hydration issues with the way mui components imported
 // https://github.com/mui/material-ui/issues/43517
 export default function ShareHolders() {
@@ -45,6 +46,7 @@ export default function ShareHolders() {
         <ChartModule
           rawData={rawData}
           isLoadingChartData={isLoadingChartData}
+          type={ChartModuleType.Holder}
         />
         <FieldDefinition />
       </Box>
