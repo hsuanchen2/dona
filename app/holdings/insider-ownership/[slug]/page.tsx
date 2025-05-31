@@ -2,8 +2,6 @@ import { Metadata } from "next";
 import ShareHolders from "./DirectorHolding";
 import { getInsidersOwnership } from "@/services/holders";
 
-// 更新接口定義
-
 export async function generateMetadata({
   params,
 }: {
@@ -27,7 +25,6 @@ export async function generateMetadata({
   }
 }
 
-// 更新 Page 組件也接收 params
 export default function Page() {
   return <ShareHolders />;
 }

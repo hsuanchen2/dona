@@ -4,24 +4,16 @@ export interface ApiResponse<T> {
 
 export interface SearchMenuApiResponse {
   directors: Director[];
-  stocks: StockOption[];
+  stocks: SearchOption[];
 }
 
-export interface StockOption {
+export interface SearchOption {
   name: string;
-  symbol: string;
-  stockName: string;
+  symbol?: string;
+  stockName?: string;
+  type?: string;
 }
 
 interface Director {
   name: string;
-}
-
-export interface StockData {
-  ownershipData: any;
-  latestHolderData: { [key: string]: number };
-  stockInfo: {
-    name: string;
-    symbol: string;
-  };
 }

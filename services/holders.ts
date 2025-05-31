@@ -3,14 +3,16 @@ import type { SearchMenuApiResponse, ApiResponse } from "@/types/SearchMenu";
 import { ChartDataType } from "@/types/DirectorHoldings";
 import type {
   APIResponse,
-  Holder,
   HolderData,
   HolderDataWithDate,
   HolderMonthData,
   DirectorHoldingsData,
   Month,
+  DirectorHolding,
+  HoldingData,
+  HoldingDataWithDate,
+  Holding,
 } from "@/types/DirectorHoldings";
-import type {} from "@/types/DirectorHoldings";
 
 /**
  * 根據輸入框關鍵字搜尋股票
@@ -33,7 +35,7 @@ export const searchStockOrHolder = async (
 /**
  * 根據股票代碼取得該公司的董監持股資訊
  * @param {string} symbol
- * @returns {DirectorHolders}
+ * @returns {APIResponse<HolderData>}
  */
 export const getInsidersOwnership = async (
   symbol: string = "2330"
@@ -41,8 +43,23 @@ export const getInsidersOwnership = async (
   const response = await fetch(`${baseUrl}/director-holders/${symbol}`, {
     method: "GET",
   });
-  const data: APIResponse<HolderData> = await response.json();
-  return data;
+  return await response.json();
+};
+
+/**
+ * 根據董監名稱取得其歷史每月持股
+ * @param {string} directorName
+ * @returns {APIResponse<DirectorHolding>}
+ */
+
+export const getSharedHoldingStatusByDirectorName = async (
+  directorName: string
+): Promise<APIResponse<DirectorHolding>> => {
+  // http://35.201.227.90/api/director-holdings/陳進財
+  const response = await fetch(`${baseUrl}/director-holdings/${directorName}`, {
+    method: "GET",
+  });
+  return await response.json();
 };
 
 /**
@@ -53,14 +70,10 @@ export const getInsidersOwnership = async (
 export const getDefaultSelectedHolders = (data: {
   [key: string]: number;
 }): string[] => {
-  const holders = Object.keys(data).filter(
-    (holder: string) => holder !== "date"
-  );
-  // const holdersCount: number = holders.length;
-  const defaultHolders = holders
+  return Object.keys(data)
+    .filter((holder: string) => holder !== "date")
     .map((holder: string) => holder)
     .toSorted((a: string, b: string) => data[b] - data[a]);
-  return defaultHolders;
 };
 
 /**
@@ -74,7 +87,13 @@ export const getDefaultSelectedHolders = (data: {
  * @param {number} data[].holders[].withRelatedPartyRate - 含關係人持股比例
  * @returns {DirectorHoldingsData} - 轉換後的圖表資料
  */
-export const convertInsiderOwnership = (
+
+/**
+ * 股票角度，轉換原始資料成圖表資料
+ * @param data
+ * @returns
+ */
+export const convertToChartData = (
   data: HolderDataWithDate[]
 ): DirectorHoldingsData => {
   const result = _createObjectWithEnum(ChartDataType);
@@ -101,7 +120,7 @@ export const convertInsiderOwnership = (
 };
 
 const _createBaseStructure = (
-  data: HolderDataWithDate[]
+  data: HolderDataWithDate[] | HoldingData[]
 ): HolderMonthData[] => {
   return data.map((item) => ({ date: `${item.year}-${item.month}` }));
 };
@@ -117,7 +136,7 @@ const _createObjectWithEnum = <T extends Record<string, string>>(
 };
 
 /**
- * 轉每月持股資料成表格格式
+ * 把股票每月董監資料轉成表格格式
  */
 
 export const convertToTableData = (data: HolderDataWithDate[]) => {
@@ -143,18 +162,78 @@ export const convertToTableData = (data: HolderDataWithDate[]) => {
 };
 
 /**
+ * 轉換董監姓名的資料為表格
+ * @param data
+ * @returns
+ */
+
+export const convertDirectorNameHoldingToTable = (data: any[]) => {
+  return data.reduce((acc: any, curr) => {
+    const monthKey = `${curr.year}-${curr.month}`;
+    const holdings = curr.holdings;
+    acc[monthKey] = holdings.map((h: Holding) => {
+      return {
+        name: h.name,
+        lots: h.lots,
+        rate: h.rate,
+        titles: h.titles,
+        withRelatedPartyLots: h.withRelatedPartyLots,
+        withRelatedPartyRate: h.withRelatedPartyRate,
+      };
+    });
+    return acc;
+  }, {});
+};
+
+/**
  * 取得所有月份資料
  */
 
-export const getAllMonths = (data: ApiResponse<HolderData>): Month[] => {
-  return data.data.holderData
+export const getAllMonths = (
+  data: ApiResponse<HolderData | DirectorHolding>
+): Month[] => {
+  const monthsData = data.data.hasOwnProperty("holderData")
+    ? (data.data as HolderData).holderData
+    : (data.data as DirectorHolding).holdingData;
+  return monthsData
     .map((item) => {
       return {
         month: `${item.year}-${item.month}`,
         value: `${item.year}-${item.month}`,
       };
     })
-    .toSorted((a, b) => {
-      return b.month.localeCompare(a.month);
-    });
+    .toSorted((a, b) => b.month.localeCompare(a.month));
 };
+
+/**
+ * 董監人名角度，轉換原始資料成圖表資料
+ * @param data
+ * @returns
+ */
+export const convertToHoldingChartData = (
+  data: HoldingData[]
+): DirectorHoldingsData => {
+  const result = _createObjectWithEnum(ChartDataType);
+  for (const key in result) {
+    result[key] = _createBaseStructure(data);
+  }
+  data.forEach((item: HoldingData, index: number) => {
+    item.holdings.forEach((h: Holding) => {
+      result.lots[index][h.name] = h.lots;
+      result.rate[index][h.name] = h.rate;
+      result.withRelatedPartyLots[index][h.name] = h.withRelatedPartyLots;
+      result.withRelatedPartyRate[index][h.name] = h.withRelatedPartyRate;
+    });
+  });
+
+  return {
+    lots: result.lots,
+    rate: result.rate,
+    withRelatedPartyLots: result.withRelatedPartyLots,
+    withRelatedPartyRate: result.withRelatedPartyRate,
+  } as DirectorHoldingsData;
+};
+
+/**
+ * 將董監持股資料轉換成 table資料
+ */

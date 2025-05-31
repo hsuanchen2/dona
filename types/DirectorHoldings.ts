@@ -1,6 +1,36 @@
 export interface APIResponse<T> {
   data: T;
 }
+
+/**
+ * 董監名稱出發的持股狀況
+ */
+
+export interface DirectorHolding {
+  name: string;
+  holdingData: Array<HoldingData>;
+}
+
+export interface HoldingData {
+  year: string;
+  month: string;
+  holdings: Array<Holding>;
+}
+
+export interface Holding {
+  symbol: string;
+  name: string; // 公司正式名稱
+  stockName: string; // 股票名稱
+  titles: Array<string>;
+  lots: number;
+  rate: number;
+  withRelatedPartyLots: number;
+  withRelatedPartyRate: number;
+}
+
+/**
+ * 股票出發的董監持股狀況
+ */
 export interface Holder {
   name: string; // 董監姓名
   rate: number; // 持股比例
@@ -16,9 +46,15 @@ export interface Holder {
 }
 
 export interface HolderDataWithDate {
-  holders: Holder[];
   year: number;
   month: number;
+  holders: Holder[];
+}
+
+export interface HoldingDataWithDate {
+  year: number;
+  month: number;
+  holding: Holding[];
 }
 
 export interface HolderData {
@@ -35,7 +71,18 @@ export enum DisplayedDataType {
 
 export interface HolderMonthData {
   date: string;
-  [holderName: string]: string;
+  [holderName: string]: string | number;
+}
+
+export interface StockInfo {
+  name: string;
+  symbol: string;
+}
+
+export interface StockData {
+  ownershipData: DirectorHoldingsData | null;
+  latestHolderData: HolderMonthData;
+  stockInfo: StockInfo;
 }
 
 export interface DirectorHoldingsData {
@@ -72,4 +119,16 @@ export interface MonthlyDirectorData {
 export interface Month {
   month: string;
   value: string;
+}
+
+export type ListStatus = "全選" | "全不選" | "只選最新一個月" | "自訂";
+
+export enum ChartModuleType {
+  Holder = "holder",
+  Holding = "holding",
+}
+
+export interface DirectorTableHeaders {
+  text: string;
+  key: string;
 }

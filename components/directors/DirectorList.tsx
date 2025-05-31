@@ -103,7 +103,7 @@ const DirectorList: React.FC<DirectorListProps> = (props) => {
             MenuListProps={{
               "aria-labelledby": "basic-button",
               sx: {
-                width: anchorEl && anchorEl.offsetWidth,
+                width: anchorEl && anchorEl?.offsetWidth,
                 boxShadow: theme.shadows[1],
                 border: "1px solid lightgrey",
                 // border: "1px solid red",

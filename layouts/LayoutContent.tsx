@@ -37,7 +37,6 @@ export const LayoutContent = ({ children }: { children: ReactNode }) => {
   const handleDrawerToggle = (): void => {
     if (isLargerThanMd) {
       setDesktopOpen(!desktopOpen);
-      // setMobileOpen(!mobileOpen);
     } else {
       setMobileOpen(!mobileOpen);
     }
@@ -87,7 +86,6 @@ export const LayoutContent = ({ children }: { children: ReactNode }) => {
             gap: 2,
             alignItems: "center",
             width: "100%",
-            // borderBottom: 1,
           }}
         >
           <IconButton
