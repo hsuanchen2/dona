@@ -6,13 +6,20 @@ import { Box } from "@mui/material";
 import { useState, useEffect } from "react";
 import { APIResponse, HolderData } from "@/types/DirectorHoldings";
 import { getInsidersOwnership } from "@/services/holders";
-import { useParams } from "next/navigation";
+import { useParams, notFound } from "next/navigation";
 import { ChartModuleType } from "@/types/DirectorHoldings";
 // hydration issues with the way mui components imported
 // https://github.com/mui/material-ui/issues/43517
-export default function ShareHolders() {
+
+interface IProps {
+  initialData: any;
+  initialId: string;
+}
+export default function ShareHolders({ initialData, initialId }: IProps) {
   const params = useParams();
-  const [rawData, setRawData] = useState<APIResponse<HolderData> | null>(null);
+  const [rawData, setRawData] = useState<APIResponse<HolderData> | null>(
+    () => initialData
+  );
   const [isLoadingChartData, setIsLoadingChartData] = useState<boolean>(true);
 
   // 拿圖表資料
@@ -20,9 +27,13 @@ export default function ShareHolders() {
     try {
       setIsLoadingChartData(true);
       const data = await getInsidersOwnership(symbol);
+      if (!data || data.statusCode === 404) {
+        notFound();
+      }
       setRawData(data);
     } catch (error: any) {
       console.log(error);
+      notFound();
     } finally {
       setIsLoadingChartData(false);
     }
@@ -30,7 +41,10 @@ export default function ShareHolders() {
 
   useEffect(() => {
     if (!params.slug) return;
-    getStockOwnership(params.slug as string);
+    // 如果相同，代表 server component 已經拿到資料了
+    if (params.id !== initialId) {
+      getStockOwnership(params.slug as string);
+    }
   }, [params.slug]);
 
   return (

@@ -122,7 +122,7 @@ export const convertToChartData = (
 const _createBaseStructure = (
   data: HolderDataWithDate[] | HoldingData[]
 ): HolderMonthData[] => {
-  return data.map((item) => ({ date: `${item.year}-${item.month}` }));
+  return data?.map((item) => ({ date: `${item.year}-${item.month}` }));
 };
 
 const _createObjectWithEnum = <T extends Record<string, string>>(
@@ -217,7 +217,7 @@ export const convertToHoldingChartData = (
   for (const key in result) {
     result[key] = _createBaseStructure(data);
   }
-  data.forEach((item: HoldingData, index: number) => {
+  data?.forEach((item: HoldingData, index: number) => {
     item.holdings.forEach((h: Holding) => {
       result.lots[index][h.name] = h.lots;
       result.rate[index][h.name] = h.rate;

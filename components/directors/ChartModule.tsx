@@ -63,8 +63,8 @@ const LineChart = (props: LineChartProps) => {
     if (!rawData) return;
     const isHolderType = type === ChartModuleType.Holder;
     const data = isHolderType
-      ? (rawData.data as HolderData).holderData
-      : (rawData.data as DirectorHolding).holdingData;
+      ? (rawData.data as HolderData)?.holderData
+      : (rawData.data as DirectorHolding)?.holdingData;
     const convertedData = isHolderType
       ? convertToChartData(data as HolderDataWithDate[])
       : convertToHoldingChartData(data as HoldingData[]);
