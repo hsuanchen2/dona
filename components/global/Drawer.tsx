@@ -79,7 +79,13 @@ export default function AppDrawer({
       <List
         sx={{ paddingX: 1, flexDirection: "column", display: "flex", gap: 0.5 }}
       >
-        <ListSubheader>籌碼</ListSubheader>
+        <ListSubheader
+          sx={{
+            color: theme.palette.primary.main,
+          }}
+        >
+          籌碼
+        </ListSubheader>
         <Divider variant="middle" />
         {sideDrawerItems.map((item, index) => (
           <ListItem key={item.text} dense={true} disablePadding>

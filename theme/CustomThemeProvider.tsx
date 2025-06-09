@@ -63,19 +63,20 @@ export const CustomThemeProvider = ({
           ...(resolvedTheme === "dark"
             ? {
                 primary: {
-                  main: "#272944",
+                  main: "#EAECEE",
                   contrastText: "#323337",
                 },
                 secondary: {
                   main: "#ff4081",
+                  light: "#989B9E",
                 },
                 background: {
-                  default: "#1a1a1a",
-                  paper: "#343434",
+                  default: "#2B2B2D",
+                  paper: "#323337",
                 },
                 text: {
                   primary: "#272944", // Main Text Color
-                  secondary: "#323337", // General Text Color
+                  secondary: "#EAECEE", // General Text Color
                   disabled: "#989b9e", // Light text color
                 },
               }
@@ -91,7 +92,7 @@ export const CustomThemeProvider = ({
                 background: {
                   default: "#f8f8f8",
                   paper: "#ffffff",
-                  tableHeader: "#eaecee"
+                  tableHeader: "#eaecee",
                 },
                 text: {
                   primary: "#272944", // Main Text Color

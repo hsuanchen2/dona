@@ -28,7 +28,7 @@ const CustomSwitch = styled((props: SwitchProps) => (
         opacity: 1,
         border: 0,
         ...theme.applyStyles("dark", {
-          backgroundColor: "#2ECA45",
+          backgroundColor: theme.palette.text.disabled,
         }),
       },
       "&.Mui-disabled + .MuiSwitch-track": {
@@ -80,6 +80,9 @@ export default function InsetSwitch({ label, onClick }: InsetSwitchProps) {
         control={<CustomSwitch onChange={onClick} />}
         label={label}
         labelPlacement={isSmallScreen ? "top" : "end"}
+        sx={{
+          color: theme.palette.primary.main,
+        }}
       />
     </FormGroup>
   );
