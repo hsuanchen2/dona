@@ -160,6 +160,7 @@ const DirectorList: React.FC<DirectorListProps> = (props) => {
         <Box
           sx={{
             position: "relative",
+            height: "100%",
             display: "flex",
             flexDirection: "column",
             overflow: "hidden",
@@ -167,8 +168,6 @@ const DirectorList: React.FC<DirectorListProps> = (props) => {
         >
           <List
             sx={{
-              width: "100%",
-              bgcolor: "background.paper",
               overflowY: "auto",
               flexGrow: 1,
               backgroundColor: theme.palette.background.paper,

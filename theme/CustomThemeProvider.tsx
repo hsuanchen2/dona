@@ -73,11 +73,13 @@ export const CustomThemeProvider = ({
                 background: {
                   default: "#2B2B2D",
                   paper: "#323337",
+                  tableHeader: "#383A3E",
+                  // #383A3E
                 },
                 text: {
-                  primary: "#272944", // Main Text Color
+                  primary: "#EAECEE", // Main Text Color
                   secondary: "#EAECEE", // General Text Color
-                  disabled: "#989b9e", // Light text color
+                  disabled: "#989B9E", // Light text color
                 },
               }
             : {
