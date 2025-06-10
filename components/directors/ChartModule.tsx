@@ -5,7 +5,7 @@ import { DirectorTable } from "@/components/directors/DirectorTable";
 import DisplayTypeRadio from "@/components/directors/DisplayTypeRadio";
 import InsetSwitch from "@/components/global/InsetSwitch";
 import * as echarts from "echarts";
-import { Menu } from "@mui/icons-material";
+import { BorderAllRounded, Menu } from "@mui/icons-material";
 import { numberWithCommas } from "@/utils/utils";
 import lineChartColors from "@/vendors/echarts/lineChartColors.json";
 import {
@@ -224,30 +224,27 @@ const LineChart = (props: LineChartProps) => {
    * https://github.com/apache/echarts/issues/20335
    * charts 客戶端會報錯
    */
+  const generateTooltipContent = useMemo(() => {
+    return (params: any, displayType: DisplayedDataType): string => {
+      const date = params[0].value.date;
+      if (date && tableData[date] && currentTableData !== tableData[date]) {
+        setCurrentTableData(tableData[date]);
+        setSelectedMonth(date);
+      }
+      const month = params[0].axisValueLabel;
+      const currentMonthDataset = params[0].data;
 
-  const generateTooltipContent = (
-    params: any,
-    displayType: DisplayedDataType
-  ): string => {
-    const date = params[0].value.date;
-    if (date && tableData[date] && currentTableData !== tableData[date]) {
-      setCurrentTableData(tableData[date]);
-      setSelectedMonth(date);
-    }
-    const month = params[0].axisValueLabel;
-    const currentMonthDataset = params[0].data;
+      const paramsSortedByValue = [...params].sort((a: any, b: any) => {
+        const aValue = currentMonthDataset[a.seriesName] || 0;
+        const bValue = currentMonthDataset[b.seriesName] || 0;
+        return bValue - aValue;
+      });
 
-    const paramsSortedByValue = [...params].sort((a: any, b: any) => {
-      const aValue = currentMonthDataset[a.seriesName] || 0;
-      const bValue = currentMonthDataset[b.seriesName] || 0;
-      return bValue - aValue;
-    });
-
-    const tooltipContent = paramsSortedByValue
-      .map((param: any) => {
-        const value = currentMonthDataset[param.seriesName];
-        if (value === undefined) return null;
-        return `
+      const tooltipContent = paramsSortedByValue
+        .map((param: any) => {
+          const value = currentMonthDataset[param.seriesName];
+          if (value === undefined) return null;
+          return `
       <tr>
         <td style="padding-right: 10px; text-wrap: wrap">
           ${param.marker} 
@@ -257,13 +254,15 @@ const LineChart = (props: LineChartProps) => {
             ${param.seriesName}
           </span>
         </td>
-        <td style="text-align: right">${formatValue(value, displayType)}</td>
+        <td style="text-align: right" color: ${
+          theme.palette.text.secondary
+        }>${formatValue(value, displayType)}</td>
       </tr>`;
-      })
-      .filter(Boolean)
-      .join("");
+        })
+        .filter(Boolean)
+        .join("");
 
-    return `
+      return `
     <div style="min-width: 200px; max-height: 280px; overflow-y: auto;">
       <div style="margin-bottom: 4px; font-weight: 700; color: ${theme.palette.text.disabled}">${month}</div>
       <hr style="border: 0; height: 1px; background: #e5e5e5; margin: 4px 0"/>
@@ -273,7 +272,31 @@ const LineChart = (props: LineChartProps) => {
         </table>
       </div>
     </div>`;
-  };
+    };
+  }, [theme.palette.mode]);
+
+  // 在 theme 改變時更新整個 tooltip 配置
+  useEffect(() => {
+    if (!chartInstance) return;
+    const currentOption: any = chartInstance.getOption();
+
+    // 更新軸標籤顏色
+    currentOption.xAxis[0].axisLabel.color = theme.palette.text.secondary;
+    currentOption.yAxis[0].axisLabel.color = theme.palette.text.secondary;
+
+    // 更新整個 tooltip 配置
+    currentOption.tooltip[0] = {
+      ...currentOption.tooltip[0],
+      backgroundColor: theme.palette.background.paper,
+      textStyle: {
+        color: theme.palette.text.secondary,
+      },
+      formatter: (params: any) =>
+        generateTooltipContent(params, displayedDataType),
+    };
+
+    chartInstance.setOption(currentOption);
+  }, [theme.palette.mode, generateTooltipContent]);
 
   const handleDisplayedDataTypeChange = (
     event: React.ChangeEvent<HTMLInputElement>
@@ -354,17 +377,15 @@ const LineChart = (props: LineChartProps) => {
   }, [chartInstance]);
 
   useEffect(() => {
-    // 在theme變動時更新圖表樣式
     if (!chartInstance) return;
     const currentChartOption: any = chartInstance.getOption();
-    const primaryTextColor = theme.palette.text.primary;
-    const paperBackgroundColor = theme.palette.background.paper;
-    currentChartOption.xAxis[0].axisLabel.color = primaryTextColor;
-    currentChartOption.yAxis[0].axisLabel.color = primaryTextColor;
-    currentChartOption.tooltip[0].backgroundColor = paperBackgroundColor;
-    currentChartOption.tooltip[0].textStyle.color = primaryTextColor;
-    chartInstance?.setOption(currentChartOption);
-  }, [theme]);
+
+    currentChartOption.xAxis[0].axisLabel.color = theme.palette.text.secondary;
+    currentChartOption.yAxis[0].axisLabel.color = theme.palette.text.secondary;
+    currentChartOption.tooltip[0].backgroundColor =
+      theme.palette.background.paper;
+    chartInstance.setOption(currentChartOption);
+  }, [theme.palette.mode]);
 
   useEffect(() => {
     setShowListOnSmall(false);
@@ -439,9 +460,10 @@ const LineChart = (props: LineChartProps) => {
         position: "inside",
         backgroundColor: theme.palette.background.paper,
         textStyle: {
-          color: theme.palette.text.primary,
+          color: theme.palette.text.secondary,
           fontWeight: 300,
         },
+        borderRadius: 8,
         formatter: (params: any, displayedDataType: DisplayedDataType) =>
           generateTooltipContent(params, displayedDataType),
       },
@@ -520,6 +542,7 @@ const LineChart = (props: LineChartProps) => {
           { text: "包含關係人持股比例", key: "withRelatedPartyRate" },
         ];
   }, [type]);
+
   return (
     <Box
       sx={{

@@ -6,7 +6,6 @@ import { cache } from "react";
 // todo 在server component 拿資料丟給 client
 
 const getDirectorData = cache(async (symbol: string) => {
-  console.log("get director data");
   const data = await getSharedHoldingStatusByDirectorName(symbol);
   if (!data || data.statusCode === 404) {
     notFound();
@@ -20,7 +19,6 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   try {
     const { slug: directorName } = await params;
-    // console.log("directorName", decodeURIComponent(directorName));
     if (!directorName) notFound();
     return {
       title: `${decodeURIComponent(directorName)} | 每月持股狀況`,

@@ -38,9 +38,10 @@ export default function SelectSmall(props: MonthPickerProps) {
           minWidth: 120,
           display: "flex",
           borderRadius: 6,
-          backgroundColor: "white",
+          backgroundColor: theme.palette.background.paper,
           height: 30,
           boxShadow: theme.shadows[1],
+          color: theme.palette.text.secondary,
         }}
         labelId="demo-select-small-label"
         id="demo-select-small"
