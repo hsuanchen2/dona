@@ -87,7 +87,7 @@ export const FieldDefinition = () => {
                       alignItems: "center",
                       gap: 1,
                       marginBottom: 0.5,
-                      color: "#5b5c5d",
+                      color: theme.palette.text.secondary,
                       fontWeight: "bold",
                     }}
                   >
@@ -96,7 +96,7 @@ export const FieldDefinition = () => {
                   <Typography
                     variant="subtitle1"
                     sx={{
-                      color: theme.palette.secondary.light,
+                      color: theme.palette.text.disabled,
                       fontSize: "0.9rem",
                     }}
                   >

@@ -281,7 +281,7 @@ const LineChart = (props: LineChartProps) => {
     const currentOption: any = chartInstance.getOption();
 
     // 更新軸標籤顏色
-    currentOption.xAxis[0].axisLabel.color = theme.palette.text.secondary;
+    currentOption.xAxis[0].axisLabel.color = theme.palette.text.disabled;
     currentOption.yAxis[0].axisLabel.color = theme.palette.text.secondary;
 
     // 更新整個 tooltip 配置
@@ -375,17 +375,6 @@ const LineChart = (props: LineChartProps) => {
     setSelectedMonth(latestDate.toString());
     setCurrentTableData(tableData[latestDate]);
   }, [chartInstance]);
-
-  useEffect(() => {
-    if (!chartInstance) return;
-    const currentChartOption: any = chartInstance.getOption();
-
-    currentChartOption.xAxis[0].axisLabel.color = theme.palette.text.secondary;
-    currentChartOption.yAxis[0].axisLabel.color = theme.palette.text.secondary;
-    currentChartOption.tooltip[0].backgroundColor =
-      theme.palette.background.paper;
-    chartInstance.setOption(currentChartOption);
-  }, [theme.palette.mode]);
 
   useEffect(() => {
     setShowListOnSmall(false);
