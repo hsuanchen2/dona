@@ -99,7 +99,7 @@ export const CustomThemeProvider = ({
                 text: {
                   primary: "#272944", // Main Text Color
                   secondary: "#323337", // General Text Color
-                  disabled: "#989b9e", // Light text color
+                  disabled: "#6F6F71", // Light text color
                 },
               }),
         },
