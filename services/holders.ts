@@ -10,7 +10,6 @@ import type {
   Month,
   DirectorHolding,
   HoldingData,
-  HoldingDataWithDate,
   Holding,
 } from "@/types/DirectorHoldings";
 
