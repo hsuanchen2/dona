@@ -9,27 +9,20 @@ import {
 
 interface DrawerButtonProps {
   text: string;
-  to: string;
+  to?: string;
   textColor: string;
   isSelected: boolean;
   IconComponent: SvgIconComponent;
+  onClick?: () => void;
 }
 export default function DrawerButton(props: DrawerButtonProps) {
-  const { text, to, textColor, isSelected, IconComponent } = props;
+  const { text, textColor, to, isSelected, IconComponent, onClick } = props;
   return (
     <>
-      <ListItem dense={true} disablePadding>
-        <Link
-          href={{
-            pathname: to,
-          }}
-          style={{
-            width: "100%",
-            textDecoration: "none",
-            color: textColor,
-          }}
-        >
+      {!to && (
+        <ListItem dense disablePadding>
           <ListItemButton
+            onClick={onClick}
             selected={isSelected}
             sx={{
               borderRadius: 2,
@@ -40,10 +33,37 @@ export default function DrawerButton(props: DrawerButtonProps) {
             <ListItemIcon sx={{ width: 24 }}>
               <IconComponent />
             </ListItemIcon>
-            <ListItemText primary={text} />
+            <ListItemText primary={text} sx={{ color: textColor }} />
           </ListItemButton>
-        </Link>
-      </ListItem>
+        </ListItem>
+      )}
+      {to && (
+        <ListItem dense disablePadding>
+          <Link
+            href={to}
+            style={{
+              width: "100%",
+              textDecoration: "none",
+              color: textColor,
+            }}
+          >
+            <ListItemButton
+              onClick={onClick}
+              selected={isSelected}
+              sx={{
+                borderRadius: 2,
+                display: "flex",
+                justifyContent: "center",
+              }}
+            >
+              <ListItemIcon sx={{ width: 24 }}>
+                <IconComponent />
+              </ListItemIcon>
+              <ListItemText primary={text} sx={{ color: textColor }} />
+            </ListItemButton>
+          </Link>
+        </ListItem>
+      )}
     </>
   );
 }

@@ -6,7 +6,7 @@ import { Box } from "@mui/material";
 import { useState, useEffect } from "react";
 import { APIResponse, HolderData } from "@/types/DirectorHoldings";
 import { getInsidersOwnership } from "@/services/holders";
-import { useParams, notFound } from "next/navigation";
+import { useParams } from "next/navigation";
 import { ChartModuleType } from "@/types/DirectorHoldings";
 // hydration issues with the way mui components imported
 // https://github.com/mui/material-ui/issues/43517
@@ -21,19 +21,21 @@ export default function ShareHolders({ initialData, initialId }: IProps) {
     () => initialData
   );
   const [isLoadingChartData, setIsLoadingChartData] = useState<boolean>(true);
-
+  useEffect(() => {
+    const latestIdx = (rawData?.data.holderData?.length ?? 1) - 1;
+    const currentDirector = rawData?.data.holderData[latestIdx].holders[0].name;
+    localStorage.setItem("currentDirector", currentDirector ?? "");
+  }, []);
   // 拿圖表資料
   const getStockOwnership = async (symbol: string): Promise<void> => {
     try {
       setIsLoadingChartData(true);
       const data = await getInsidersOwnership(symbol);
       if (!data || data.statusCode === 404) {
-        notFound();
       }
       setRawData(data);
     } catch (error: any) {
       console.log(error);
-      notFound();
     } finally {
       setIsLoadingChartData(false);
     }
