@@ -1,23 +1,14 @@
 "use client";
-import {
-  ListItem,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
-  ListSubheader,
-  Box,
-  Drawer,
-  List,
-  Divider,
-} from "@mui/material";
+import { ListSubheader, Box, Drawer, List, Divider } from "@mui/material";
 import { SvgIconComponent } from "@mui/icons-material";
 import DrawerButton from "@/components/global/DrawerButton";
 import Groups2OutlinedIcon from "@mui/icons-material/Groups2Outlined";
 import PersonSearchOutlinedIcon from "@mui/icons-material/PersonSearchOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
-import { useMemo } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useTheme } from "@/hooks/useTheme";
 
 const DRAWER_WIDTH = 250;
@@ -31,24 +22,11 @@ interface AppDrawerProps {
 
 interface DrawerItems {
   text: string;
-  to: string;
+  to?: string;
   query?: string;
   icon: SvgIconComponent;
+  onClick?: () => void;
 }
-const sideDrawerItems: DrawerItems[] = [
-  {
-    text: "董監持股明細",
-    to: "/holdings/insider-ownership/2330",
-    query: "2330",
-    icon: Groups2OutlinedIcon,
-  },
-  {
-    text: "董監姓名查詢",
-    to: "/holdings/director-name/魏哲家",
-    query: "魏哲家",
-    icon: PersonSearchOutlinedIcon,
-  },
-];
 
 const contactUsButton: DrawerItems = {
   text: "聯絡我們",
@@ -62,7 +40,33 @@ export default function AppDrawer({
   handleDrawerClose,
 }: AppDrawerProps) {
   const path = usePathname();
+  const router = useRouter();
   const { theme } = useTheme();
+  const handleNavigation = (type: "stock" | "director") => {
+    const symbol =
+      localStorage.getItem("directorLatestHoldingStockSymbol") || "";
+    const director = localStorage.getItem("currentDirector") || "魏哲家";
+
+    if (type === "stock" && symbol) {
+      router.push(`/holdings/insider-ownership/${symbol}`);
+    } else if (type === "director" && director) {
+      router.push(`/holdings/director-name/${director}`);
+    }
+  };
+  const sideDrawerItems: DrawerItems[] = [
+    {
+      text: "董監持股明細",
+      to: `/holdings/insider-ownership`,
+      icon: Groups2OutlinedIcon,
+      onClick: () => handleNavigation("stock"),
+    },
+    {
+      text: "董監姓名查詢",
+      to: `/holdings/director-name`,
+      icon: PersonSearchOutlinedIcon,
+      onClick: () => handleNavigation("director"),
+    },
+  ];
   const isSelected = useMemo(
     () =>
       (destination: string): boolean => {
@@ -113,12 +117,15 @@ export default function AppDrawer({
           <DrawerButton
             key={item.text}
             text={item.text}
-            to={item.to}
+            // to={item.to}
             textColor={theme.palette.primary.main}
-            isSelected={isSelected(item.to)}
+            isSelected={isSelected(item.to as string)}
             IconComponent={item.icon}
+            onClick={item.onClick}
           />
         ))}
+
+        {/* 聯絡我們按鈕 */}
         <Box
           sx={{
             marginTop: "auto",
@@ -128,40 +135,10 @@ export default function AppDrawer({
             text={contactUsButton.text}
             to={contactUsButton.to}
             textColor={theme.palette.primary.main}
-            isSelected={isSelected(contactUsButton.to)}
+            isSelected={isSelected(contactUsButton.to as string)}
             IconComponent={contactUsButton.icon}
           />
         </Box>
-        {/* <ListItem
-          sx={{
-            marginTop: "auto",
-          }}
-        >
-          <Link
-            href={{
-              pathname: "contact",
-            }}
-            style={{
-              width: "100%",
-              textDecoration: "none",
-              color: theme.palette.primary.main,
-              marginTop: "auto",
-            }}
-          >
-            <ListItemButton
-              sx={{
-                borderRadius: 2,
-                display: "flex",
-                justifyContent: "center",
-              }}
-            >
-              <ListItemIcon sx={{ width: 24 }}>
-                <Groups2OutlinedIcon />
-              </ListItemIcon>
-              <ListItemText primary={"聯絡我們"} />
-            </ListItemButton>
-          </Link>
-        </ListItem> */}
       </List>
     </Box>
   );
