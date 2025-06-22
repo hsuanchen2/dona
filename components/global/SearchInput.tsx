@@ -52,6 +52,7 @@ const SearchAutoComplete = ({
     <Autocomplete
       {...defaultProps}
       options={options}
+      autoHighlight
       forcePopupIcon={false}
       groupBy={(option: SearchOption) =>
         option.type === "stock" ? "公司" : "董監名稱"
@@ -168,7 +169,7 @@ const SearchAutoCompleteModal = ({
     transform: "translate(-50%, -50%)",
     width: "80%",
     maxWidth: "450px",
-    bgcolor: "white",
+    bgcolor: theme.palette.background.paper,
     borderRadius: "16px",
     border: "1px solid lightgrey",
     boxShadow: theme.shadows[1],
