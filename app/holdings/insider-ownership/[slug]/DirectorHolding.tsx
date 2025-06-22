@@ -15,39 +15,18 @@ interface IProps {
   initialData: any;
   initialId: string;
 }
-export default function ShareHolders({ initialData, initialId }: IProps) {
+export default function ShareHolders(props: IProps) {
+  const { initialData, initialId } = props;
   const params = useParams();
   const [rawData, setRawData] = useState<APIResponse<HolderData> | null>(
     () => initialData
   );
-  const [isLoadingChartData, setIsLoadingChartData] = useState<boolean>(true);
+  const [isLoadingChartData, setIsLoadingChartData] = useState<boolean>(false);
   useEffect(() => {
     const latestIdx = (rawData?.data.holderData?.length ?? 1) - 1;
     const currentDirector = rawData?.data.holderData[latestIdx].holders[0].name;
     localStorage.setItem("currentDirector", currentDirector ?? "");
   }, []);
-  // 拿圖表資料
-  const getStockOwnership = async (symbol: string): Promise<void> => {
-    try {
-      setIsLoadingChartData(true);
-      const data = await getInsidersOwnership(symbol);
-      if (!data || data.statusCode === 404) {
-      }
-      setRawData(data);
-    } catch (error: any) {
-      console.log(error);
-    } finally {
-      setIsLoadingChartData(false);
-    }
-  };
-
-  useEffect(() => {
-    if (!params.slug) return;
-    // 如果相同，代表 server component 已經拿到資料了
-    if (params.id !== initialId) {
-      getStockOwnership(params.slug as string);
-    }
-  }, [params.slug]);
 
   return (
     <>
