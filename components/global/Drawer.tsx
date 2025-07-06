@@ -93,7 +93,11 @@ export default function AppDrawer({
         <Box
           component={"img"}
           sx={{ width: 90, boxSizing: "border-box", marginLeft: 2 }}
-          src="/netflix-logo.png"
+          src={
+            theme.palette.mode === "dark"
+              ? "/DONA_logo_white.svg"
+              : "/DONA_logo_black.svg"
+          }
         />
       </Box>
       <List
