@@ -1,4 +1,6 @@
-const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
+import { getApiBaseUrl } from '@/utils/apiConfig';
+
+const baseUrl = getApiBaseUrl();
 import type { SearchMenuApiResponse, ApiResponse } from "@/types/SearchMenu";
 import { ChartDataType } from "@/types/DirectorHoldings";
 import type {
