@@ -47,6 +47,7 @@ export const LayoutContent = ({ children }: { children: ReactNode }) => {
   };
 
   const handleDrawerClose = (): void => {
+    // 只有在 mobile 時才關閉
     if (!isLargerThanMd) {
       setMobileOpen(false);
     }

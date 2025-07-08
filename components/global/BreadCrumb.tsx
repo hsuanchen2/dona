@@ -8,8 +8,8 @@ import { useTheme } from "@mui/material/styles";
 
 const PATH_MAP: Record<string, string> = {
   holdings: "籌碼",
-  "insider-ownership": "董監持股明細",
-  "director-name": "董監姓名查詢",
+  "director-holders": "董監持股明細",
+  "director-holdings": "董監姓名查詢",
 } as const;
 
 const BreadCrumb = () => {

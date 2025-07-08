@@ -240,9 +240,9 @@ const SearchInput = () => {
     if (!value) return;
     const isStock = value?.type === "stock";
     if (isStock) {
-      router.push(`/holdings/insider-ownership/${value.symbol}`);
+      router.push(`/holdings/director-holders/${value.symbol}`);
     } else {
-      router.push(`/holdings/director-name/${value.name}`);
+      router.push(`/holdings/director-holdings/${value.name}`);
     }
     setModalOpen(false);
   };

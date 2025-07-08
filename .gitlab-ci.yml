@@ -1,31 +1,89 @@
+# 定義 CI/CD 的執行階段
 stages:
-  - build # docker image
-    # - test 待補 unit test
-  - deploy # 放到 container registry + vm 上
+  - build    # 建置 Docker 映像檔
+  - push     # 推送映像檔到 Registry
+  - deploy   # 部署到生產服務器
 
-# 構建 Docker image
+# 全域變數定義
+variables:
+  DOCKER_DRIVER: overlay2
+  DOCKER_TLS_CERTDIR: "/certs"
+  IMAGE_NAME: $CI_REGISTRY/later5742648/my-app
+
+# 建置階段：構建 Docker 映像檔
 build-job:
   stage: build
-  image: docker:20.10.16 # build job 時使用的 docker image
+  image: docker:24.0.5                    # 使用較新的 Docker 版本
   services:
-    - docker:20.10.16-dind
+    - docker:24.0.5-dind                  # Docker-in-Docker 服務
+  before_script:
+    - docker info                         # 檢查 Docker 是否正常運作
   script:
-    - docker build -t $CI_REGISTRY/later5742648/my-app:latest .
+    - echo "開始建置 Docker 映像檔..."
+    - docker build -t $IMAGE_NAME:$CI_COMMIT_SHA .     # 用 commit hash 作為標籤
+    - docker tag $IMAGE_NAME:$CI_COMMIT_SHA $IMAGE_NAME:latest  # 同時標記為 latest
+    - echo "映像檔建置完成"
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
-      when: manual
+    - if: '$CI_COMMIT_BRANCH == "main"'   # 只在 main 分支觸發
+      when: on_success                    # 自動執行（移除 manual）
+  tags:
+    - docker                              # 使用有 docker 標籤的 runner
 
-# 推送 Docker image 到 Container Registry
-deploy-job:
-  stage: deploy
-  image: docker:20.10.16
+# 推送階段：上傳映像檔到 Container Registry  
+push-job:
+  stage: push
+  image: docker:24.0.5
   services:
-    - docker:20.10.16-dind
-  script:
+    - docker:24.0.5-dind
+  before_script:
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-    - docker push $CI_REGISTRY/later5742648/my-app:latest
+  script:
+    - echo "推送映像檔到 Container Registry..."
+    - docker push $IMAGE_NAME:$CI_COMMIT_SHA          # 推送特定版本
+    - docker push $IMAGE_NAME:latest                  # 推送 latest 標籤
+    - echo "映像檔推送完成"
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
-      when: manual
+      when: on_success
   dependencies:
     - build-job
+  tags:
+    - docker
+
+# 部署階段：更新生產服務器上的容器
+deploy-job:
+  stage: deploy
+  image: alpine:latest                    # 輕量級的 Linux 環境
+  before_script:
+    - apk add --no-cache openssh-client   # 安裝 SSH 客戶端
+    - eval $(ssh-agent -s)                # 啟動 SSH agent
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -  # 加載 SSH 私鑰
+    - mkdir -p ~/.ssh                     # 創建 SSH 目錄
+    - chmod 700 ~/.ssh                    # 設置正確的權限
+    - ssh-keyscan -H $SERVER_HOST >> ~/.ssh/known_hosts  # 添加服務器到已知主機
+  script:
+    - echo "連接到生產服務器進行部署..."
+    - |
+      ssh $SERVER_USER@$SERVER_HOST << 'EOF'
+        cd /app/my-app                                    # 進入專案目錄
+        echo "拉取最新的映像檔..."
+        docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+        docker pull $IMAGE_NAME:latest                   # 拉取最新映像檔
+        echo "停止並重新啟動服務..."
+        docker compose down web-server                   # 停止舊容器
+        docker compose up -d web-server                  # 啟動新容器
+        echo "清理舊映像檔..."
+        docker image prune -f                            # 清理未使用的映像檔
+        echo "部署完成！"
+      EOF
+    - echo "部署流程完成"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: on_success
+  dependencies:
+    - push-job
+  environment:
+    name: production                      # 定義環境名稱
+    url: https://dona.com          # 你的網站 URL
+  tags:
+    - docker

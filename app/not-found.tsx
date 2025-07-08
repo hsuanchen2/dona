@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Box, Typography, Button, Stack } from "@mui/material";
-import { WidthFull } from "@mui/icons-material";
 
 export default function NotFound() {
   return (
@@ -34,7 +33,7 @@ export default function NotFound() {
           sx={{ mb: 4 }}
         >
           <Link
-            href="/holdings/insider-ownership/2330"
+            href="/holdings/director-holders/2330"
             style={{ textDecoration: "none" }}
           >
             <Button variant="outlined" color="primary">
@@ -43,7 +42,7 @@ export default function NotFound() {
           </Link>
 
           <Link
-            href="/holdings/director-name/魏哲家"
+            href="/holdings/director-holdings/魏哲家"
             style={{ textDecoration: "none" }}
           >
             <Button variant="outlined" color="primary">

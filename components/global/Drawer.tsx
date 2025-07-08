@@ -5,9 +5,8 @@ import DrawerButton from "@/components/global/DrawerButton";
 import Groups2OutlinedIcon from "@mui/icons-material/Groups2Outlined";
 import PersonSearchOutlinedIcon from "@mui/icons-material/PersonSearchOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
-import { useMemo, useState, useEffect } from "react";
+import { useMemo } from "react";
 import { usePathname } from "next/navigation";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTheme } from "@/hooks/useTheme";
 
@@ -48,21 +47,23 @@ export default function AppDrawer({
     const director = localStorage.getItem("currentDirector") || "魏哲家";
 
     if (type === "stock" && symbol) {
-      router.push(`/holdings/insider-ownership/${symbol}`);
+      router.push(`/holdings/director-holders/${symbol}`);
     } else if (type === "director" && director) {
-      router.push(`/holdings/director-name/${director}`);
+      router.push(`/holdings/director-holdings/${director}`);
     }
+
+    handleDrawerClose();
   };
   const sideDrawerItems: DrawerItems[] = [
     {
       text: "董監持股明細",
-      to: `/holdings/insider-ownership`,
+      to: `/holdings/director-holders`,
       icon: Groups2OutlinedIcon,
       onClick: () => handleNavigation("stock"),
     },
     {
       text: "董監姓名查詢",
-      to: `/holdings/director-name`,
+      to: `/holdings/director-holdings`,
       icon: PersonSearchOutlinedIcon,
       onClick: () => handleNavigation("director"),
     },
@@ -156,6 +157,7 @@ export default function AppDrawer({
         height: "100%",
       }}
     >
+      {/* TODO: 應該要把組件統一 */}
       {/* md 以下 drawer */}
       <Drawer
         variant="temporary"
