@@ -105,7 +105,7 @@ const TOP_100_STOCKS = [
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://dona.tw";
+  const baseUrl = "https://dona.tw";
 
   // 基本頁面
   const staticPages: MetadataRoute.Sitemap = [
