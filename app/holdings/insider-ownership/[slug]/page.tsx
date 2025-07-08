@@ -1,4 +1,4 @@
-// app/holdings/insider-ownership/[slug]/page.tsx
+// app/holdings/director-holders/[slug]/page.tsx
 import { Metadata } from "next";
 import ShareHolders from "./DirectorHolding";
 import { getInsidersOwnership } from "@/services/holders";

@@ -1,4 +1,4 @@
 export enum Path {
-  InsiderOwnership = "/holdings/insider-ownership",
-  DirectorName = "/holding/director-name",
+  InsiderOwnership = "/holdings/director-holders",
+  DirectorName = "/holding/director-holdings",
 }

@@ -1,4 +1,4 @@
-import { getApiBaseUrl } from '@/utils/apiConfig';
+import { getApiBaseUrl } from "@/utils/apiConfig";
 
 const baseUrl = getApiBaseUrl();
 import type { SearchMenuApiResponse, ApiResponse } from "@/types/SearchMenu";
@@ -56,7 +56,6 @@ export const getInsidersOwnership = async (
 export const getSharedHoldingStatusByDirectorName = async (
   directorName: string
 ): Promise<APIResponse<DirectorHolding>> => {
-  // http://35.201.227.90/api/director-holdings/陳進財
   const response = await fetch(`${baseUrl}/director-holdings/${directorName}`, {
     method: "GET",
   });
