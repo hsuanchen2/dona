@@ -54,7 +54,7 @@ export const CustomThemeProvider = ({
         },
         shadows: [
           "none",
-          "2px 2px 8px rgba(214, 218, 224, 0.5)", // main card shadow
+          "2px 2px 8px rgba(30, 30, 31, 0.1)", // main card shadow
           ...Array(23).fill("none"), // Ensure exactly 25 elements
         ] as Shadows,
         palette: {
@@ -71,10 +71,9 @@ export const CustomThemeProvider = ({
                   light: "#989B9E",
                 },
                 background: {
-                  default: "#2B2B2D",
-                  paper: "#323337",
-                  tableHeader: "#383A3E",
-                  // #383A3E
+                  default: "#1C1C1F",
+                  paper: "#232426",
+                  tableHeader: "#232426",
                 },
                 text: {
                   primary: "#EAECEE", // Main Text Color
