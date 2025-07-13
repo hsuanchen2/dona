@@ -16,6 +16,7 @@ import { searchStockOrHolder } from "@/services/holders";
 import { useTheme } from "@/hooks/useTheme";
 import { CiSearch } from "react-icons/ci";
 import useMediaQuery from "@mui/material/useMediaQuery";
+import { Theme } from "@mui/material/styles";
 
 interface SearchAutoCompleteProps {
   defaultProps: {
@@ -31,7 +32,7 @@ interface SearchAutoCompleteProps {
     _: React.SyntheticEvent<Element, Event>,
     value: string
   ) => void;
-  theme: any;
+  theme: Theme;
 }
 
 interface ModalSearchProps {

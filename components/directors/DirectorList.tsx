@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import {
   Box,
   Button,
@@ -18,7 +19,6 @@ import {
   FiberManualRecord,
   RadioButtonUnchecked,
   Check,
-  RadioButtonChecked,
 } from "@mui/icons-material";
 import { useState } from "react";
 import { useTheme } from "@mui/material/styles";
@@ -45,6 +45,9 @@ const DirectorList: React.FC<DirectorListProps> = (props) => {
     legendColors,
   } = props;
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const isDarkMode = useMemo(() => {
+    return theme.palette.mode === "dark";
+  }, [theme.palette.mode]);
   const handleClose = (): void => {
     setAnchorEl(null);
   };
@@ -71,6 +74,7 @@ const DirectorList: React.FC<DirectorListProps> = (props) => {
           transition: "transform 0.3s ease",
           backgroundColor: theme.palette.background.paper,
           height: "350px",
+          border: isDarkMode ? "1px solid #5b5c5d" : null,
         }}
       >
         <Box

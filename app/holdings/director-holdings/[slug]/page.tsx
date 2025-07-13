@@ -2,17 +2,6 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import DirectorName from "./DirectorName";
 import { getSharedHoldingStatusByDirectorName } from "@/services/holders";
-import { cache } from "react";
-
-const getDirectorData = cache(async (symbol: string) => {
-  const data = await getSharedHoldingStatusByDirectorName(
-    decodeURIComponent(symbol)
-  );
-  if (!data || data.statusCode === 404) {
-    notFound();
-  }
-  return data;
-});
 export async function generateMetadata({
   params,
 }: {

@@ -6,7 +6,6 @@ import { notFound } from "next/navigation";
 // 參考: https://react.dev/reference/react/cache
 import { cache } from "react";
 
-// 使用 cache 包裝資料獲取函數
 const getStockData = cache(async (symbol: string) => {
   const data = await getInsidersOwnership(symbol);
   if (!data || data.statusCode === 404) {

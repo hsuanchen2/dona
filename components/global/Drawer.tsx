@@ -118,7 +118,7 @@ export default function AppDrawer({
           籌碼
         </ListSubheader>
         <Divider variant="middle" />
-        {sideDrawerItems.map((item, _) => (
+        {sideDrawerItems.map((item) => (
           <DrawerButton
             key={item.text}
             text={item.text}

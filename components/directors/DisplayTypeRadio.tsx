@@ -1,4 +1,4 @@
-import { DisplayedDataType } from "@/types/DirectorHoldings";
+import { DisplayedDataType } from "@/enums/DirectorChart/directorChart";
 import {
   FormControl,
   RadioGroup,
@@ -10,7 +10,6 @@ import { useTheme } from "@mui/material";
 import { JSX } from "react";
 interface Props {
   displayedDataType: DisplayedDataType;
-  isLoadingChartData: boolean;
   handleDisplayedDataTypeChange: (
     event: React.ChangeEvent<HTMLInputElement>
   ) => void;
@@ -27,11 +26,7 @@ interface RadioButton {
   control: JSX.Element;
 }
 const DisplayTypeRadio: React.FC<Props> = (props) => {
-  const {
-    displayedDataType,
-    isLoadingChartData,
-    handleDisplayedDataTypeChange,
-  } = props;
+  const { displayedDataType, handleDisplayedDataTypeChange } = props;
   const theme = useTheme();
   const isXs = useMediaQuery(theme.breakpoints.down("xs"));
   const radioButtons: RadioButton[] = [
@@ -47,7 +42,6 @@ const DisplayTypeRadio: React.FC<Props> = (props) => {
       control: (
         <Radio
           size="small"
-          disabled={isLoadingChartData}
           color="primary"
           disableRipple
           sx={{
@@ -73,7 +67,6 @@ const DisplayTypeRadio: React.FC<Props> = (props) => {
       control: (
         <Radio
           size="small"
-          disabled={isLoadingChartData}
           color="primary"
           disableRipple
           sx={{
