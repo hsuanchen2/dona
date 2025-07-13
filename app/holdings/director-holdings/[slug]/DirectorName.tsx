@@ -1,28 +1,27 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useParams, notFound } from "next/navigation";
+import { useParams } from "next/navigation";
 import { getSharedHoldingStatusByDirectorName } from "@/services/holders";
-import { ChartModuleType } from "@/types/DirectorHoldings";
+import { ChartModuleType } from "@/enums/DirectorChart/directorChart";
 import ChartModule from "@components/directors/ChartModule";
+import type { DirectorHolding } from "@/types/DirectorHoldings";
 
 interface IProps {
-  initialData: any;
+  initialData: { data: DirectorHolding };
   initialDirectorName: string;
 }
 export default function DirectorName(props: IProps) {
   const { initialData, initialDirectorName } = props;
   const params = useParams();
-  const [isFetchingData, setIsFetchingData] = useState<boolean>(false);
-  const [rawHoldingData, setRawHoldingData] = useState<any>(() => initialData);
+  const [rawHoldingData, setRawHoldingData] = useState<{
+    data: DirectorHolding;
+  }>(() => initialData);
   const getHoldingData = async (directorName: string) => {
     try {
-      setIsFetchingData(true);
       const rawData = await getSharedHoldingStatusByDirectorName(directorName);
       setRawHoldingData(rawData);
     } catch (error) {
       console.log(error);
-    } finally {
-      setIsFetchingData(false);
     }
   };
   useEffect(() => {
@@ -43,11 +42,7 @@ export default function DirectorName(props: IProps) {
   }, []);
   return (
     <>
-      <ChartModule
-        rawData={rawHoldingData}
-        isLoadingChartData={isFetchingData}
-        type={ChartModuleType.Holding}
-      />
+      <ChartModule rawData={rawHoldingData} type={ChartModuleType.Holding} />
     </>
   );
 }

@@ -66,11 +66,6 @@ export interface HolderData {
   symbol: string;
 }
 
-export enum DisplayedDataType {
-  LOTS = "lots",
-  RATE = "rate",
-}
-
 export interface HolderMonthData {
   date: string;
   [holderName: string]: string | number;
@@ -98,13 +93,6 @@ export interface ChartData {
   [key: string]: HolderMonthData[] | null;
 }
 
-export enum ChartDataType {
-  LOTS = "lots",
-  RATE = "rate",
-  WITH_RELATED_PARTY_LOTS = "withRelatedPartyLots",
-  WITH_RELATED_PARTY_RATE = "withRelatedPartyRate",
-}
-
 export interface MonthlyDirectorData {
   name: string;
   titles: string[];
@@ -125,12 +113,40 @@ export interface Month {
 
 export type ListStatus = "全選" | "全不選" | "只選最新一個月" | "自訂";
 
-export enum ChartModuleType {
-  Holder = "holder",
-  Holding = "holding",
-}
-
 export interface DirectorTableHeaders {
   text: string;
   key: string;
 }
+
+// 股票的表格資料
+export interface DirectorTableData {
+  [key: string]: Holder[];
+}
+
+export interface HolderTableData {
+  [key: string]: Holding[];
+}
+
+// 基礎的 Chart Module 數據結構
+export interface BaseChartModuleData {
+  latestHolderData: { [key: string]: string | number };
+  ownershipData: DirectorHoldingsData | null;
+}
+
+// 股票出發的董監持股資料
+export interface HolderChartModuleData extends BaseChartModuleData {
+  stockInfo: { name: string; symbol: string };
+  directorData?: never;
+}
+
+// 董監出發的歷史持股資料
+export interface DirectorChartModuleData extends BaseChartModuleData {
+  directorData: { name: string };
+  stockInfo?: never;
+}
+
+// 聯合類型
+export type ChartModuleData =
+  | HolderChartModuleData
+  | DirectorChartModuleData
+  | null;

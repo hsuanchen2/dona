@@ -5,30 +5,35 @@ import { DirectorTable } from "@/components/directors/DirectorTable";
 import DisplayTypeRadio from "@/components/directors/DisplayTypeRadio";
 import InsetSwitch from "@/components/global/InsetSwitch";
 import * as echarts from "echarts";
-import { BorderAllRounded, Menu } from "@mui/icons-material";
+import { Menu } from "@mui/icons-material";
 import { numberWithCommas } from "@/utils/utils";
 import lineChartColors from "@/vendors/echarts/lineChartColors.json";
 import {
   DisplayedDataType,
+  ChartModuleType,
+} from "@/enums/DirectorChart/directorChart";
+import type {
   MonthlyDirectorData,
   Month,
-  StockData,
   APIResponse,
   HolderData,
-  ChartModuleType,
   HoldingData,
   DirectorHolding,
   HolderDataWithDate,
   DirectorTableHeaders,
+  ChartModuleData,
 } from "@/types/DirectorHoldings";
+
+import type {
+  EChartsTooltipParam,
+  UpdateAxisPointerParams,
+} from "@/types/echarts/echarts";
 import {
-  Typography,
-  Card,
-  Box,
-  CircularProgress,
-  Collapse,
-  IconButton,
-} from "@mui/material";
+  type ChartOption,
+  type LegendSelectChangedParams,
+  type EChartsOptionInstance,
+} from "@/types/echarts/option";
+import { Typography, Card, Box, Collapse, IconButton } from "@mui/material";
 
 import {
   getDefaultSelectedHolders,
@@ -42,7 +47,6 @@ import {
 import { useTheme } from "@/hooks/useTheme";
 
 interface LineChartProps {
-  isLoadingChartData: boolean;
   rawData: APIResponse<HolderData | DirectorHolding> | null;
   type: ChartModuleType;
 }
@@ -52,12 +56,9 @@ const LineChart = (props: LineChartProps) => {
    * TODO:
    * 把 chart 初始化邏輯寫成 custom hook?
    */
-  const { isLoadingChartData, rawData, type } = props;
-  const [moduleData, setModuleData] = useState<any>({
-    ownershipData: null,
-    latestHolderData: { date: "" },
-    stockInfo: { name: "", symbol: "" },
-  });
+  const { rawData, type } = props;
+  // 創建預設的空數據結構
+  const [moduleData, setModuleData] = useState<ChartModuleData>(() => null);
 
   useEffect(() => {
     if (!rawData) return;
@@ -70,10 +71,9 @@ const LineChart = (props: LineChartProps) => {
       : convertToHoldingChartData(data as HoldingData[]);
     const tableData = isHolderType
       ? convertToTableData(data as HolderDataWithDate[])
-      : convertDirectorNameHoldingToTable(data);
+      : convertDirectorNameHoldingToTable(data as HoldingData[]);
     const months = getAllMonths(rawData);
     const latestData = convertedData.lots[convertedData.lots.length - 1];
-
     setModuleData(
       isHolderType
         ? {
@@ -95,7 +95,7 @@ const LineChart = (props: LineChartProps) => {
     setTableData(tableData);
     setMonths(months);
     setDefaultSelectedHolders(latestData);
-  }, [rawData]);
+  }, [rawData, type]);
   const { theme } = useTheme();
   const chartRef = useRef<HTMLDivElement | null>(null);
   const isAboveMd = useMediaQuery(theme.breakpoints.up("md"));
@@ -107,17 +107,25 @@ const LineChart = (props: LineChartProps) => {
     DisplayedDataType.LOTS
   );
   const [months, setMonths] = useState<Month[]>([]);
-  const [uniqueHolderNames, setUniqueHolderNames] = useState<any>([]);
+  const [uniqueHolderNames, setUniqueHolderNames] = useState<Set<string>>(
+    () => new Set<string>()
+  );
   const [checkedHolders, setCheckedHolders] = useState<string[]>([]);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const [displayRelated, setDisplayRelated] = useState<boolean>(false);
+
   const [tableData, setTableData] = useState<{
     [key: string]: MonthlyDirectorData[];
   }>({});
   const [currentTableData, setCurrentTableData] = useState<
     MonthlyDirectorData[] | null
   >(null);
-  const [selectedMonth, setSelectedMonth] = useState<string>("");
+  const [selectedMonth, setSelectedMonth] = useState<string>(() => {
+    return moduleData?.latestHolderData.date as string;
+  });
+
+  const isDarkMode = useMemo(() => {
+    return theme.palette.mode === "dark";
+  }, [theme.palette.mode]);
   const [showListOnSmall, setShowListOnSmall] = useState<boolean>(false);
   const resizeObserver = useRef<ResizeObserver | null>(null);
 
@@ -126,11 +134,14 @@ const LineChart = (props: LineChartProps) => {
   };
 
   const toggleSelectAll = (status: boolean) => {
-    const currentOption: any = chartInstance?.getOption();
-    const statuses = currentOption?.legend[0].selected;
-    Object.keys(statuses).forEach((holder: string) => {
-      statuses[holder] = status;
-    });
+    const currentOption =
+      chartInstance?.getOption() as Partial<EChartsOptionInstance>;
+    const statuses = currentOption?.legend?.[0]?.selected;
+    if (statuses) {
+      Object.keys(statuses).forEach((holder: string) => {
+        statuses[holder] = status;
+      });
+    }
     chartInstance?.setOption(currentOption);
     if (status) {
       setCheckedHolders(Array.from(uniqueHolderNames));
@@ -141,9 +152,12 @@ const LineChart = (props: LineChartProps) => {
   };
 
   const handleListItemClick = (value: string): void => {
-    const currentOption: any = chartInstance?.getOption();
-    const statuses = currentOption?.legend[0].selected;
-    statuses[value] = !statuses[value];
+    const currentOption =
+      chartInstance?.getOption() as Partial<EChartsOptionInstance>;
+    const statuses = currentOption?.legend?.[0]?.selected;
+    if (statuses) {
+      statuses[value] = !statuses[value];
+    }
     chartInstance?.dispatchAction({
       type: "legendToggleSelect",
       name: value,
@@ -160,34 +174,40 @@ const LineChart = (props: LineChartProps) => {
     } = {};
     uniqueHolders.forEach((holder: string) => {
       defaultSelectedHolders[holder] =
-        moduleData.latestHolderData.hasOwnProperty(holder);
+        moduleData?.latestHolderData?.hasOwnProperty(holder) ?? false;
     });
     return defaultSelectedHolders;
   };
 
-  const setDefaultSelectedHolders = (data: { [key: string]: any }): void => {
-    const defaultSelectedHolders = getDefaultSelectedHolders(data);
+  const setDefaultSelectedHolders = (data: {
+    [key: string]: string | number;
+  }): void => {
+    const defaultSelectedHolders = getDefaultSelectedHolders(
+      data as { [key: string]: number }
+    );
     setCheckedHolders(defaultSelectedHolders);
   };
 
   const resetSelectedHolders = (): void => {
+    if (!moduleData?.latestHolderData) return;
     const currentOption = chartInstance?.getOption();
     setDefaultSelectedHolders(moduleData.latestHolderData);
     const defaultLegendStatus =
       getDefaultSelectedHoldersStatus(uniqueHolderNames);
     const updatedOption = {
       ...currentOption,
-      legend: [
-        {
-          selected: defaultLegendStatus,
-        },
-      ],
+      legend: {
+        ...(currentOption?.legend as object),
+        selected: defaultLegendStatus,
+      },
     };
-    chartInstance?.setOption(updatedOption);
+    chartInstance?.setOption(updatedOption as unknown as any);
     setAnchorEl(null);
   };
 
   const listStatus = useMemo<string>(() => {
+    if (!moduleData?.latestHolderData) return "無資料";
+
     const latestHolderKeys = Object.keys(moduleData.latestHolderData).filter(
       (item) => item !== "date"
     );
@@ -203,7 +223,7 @@ const LineChart = (props: LineChartProps) => {
     } else {
       return "自訂";
     }
-  }, [checkedHolders]);
+  }, [checkedHolders, moduleData, uniqueHolderNames]);
 
   const selectMonth = (selectedMonth: string): void => {
     setSelectedMonth(selectedMonth);
@@ -225,23 +245,23 @@ const LineChart = (props: LineChartProps) => {
    * charts 客戶端會報錯
    */
   const generateTooltipContent = useMemo(() => {
-    return (params: any, displayType: DisplayedDataType): string => {
-      const date = params[0].value.date;
-      if (date && tableData[date] && currentTableData !== tableData[date]) {
-        setCurrentTableData(tableData[date]);
-        setSelectedMonth(date);
-      }
+    return (
+      params: EChartsTooltipParam[],
+      displayType: DisplayedDataType
+    ): string => {
       const month = params[0].axisValueLabel;
       const currentMonthDataset = params[0].data;
 
-      const paramsSortedByValue = [...params].sort((a: any, b: any) => {
-        const aValue = currentMonthDataset[a.seriesName] || 0;
-        const bValue = currentMonthDataset[b.seriesName] || 0;
-        return bValue - aValue;
-      });
+      const paramsSortedByValue = [...params].sort(
+        (a: EChartsTooltipParam, b: EChartsTooltipParam) => {
+          const aValue = currentMonthDataset[a.seriesName] || 0;
+          const bValue = currentMonthDataset[b.seriesName] || 0;
+          return bValue - aValue;
+        }
+      );
 
       const tooltipContent = paramsSortedByValue
-        .map((param: any) => {
+        .map((param: EChartsTooltipParam) => {
           const value = currentMonthDataset[param.seriesName];
           if (value === undefined) return null;
           return `
@@ -263,8 +283,10 @@ const LineChart = (props: LineChartProps) => {
         .join("");
 
       return `
-    <div style="min-width: 200px; max-height: 280px; overflow-y: auto;">
-      <div style="margin-bottom: 4px; font-weight: 700; color: ${theme.palette.text.disabled}">${month}</div>
+    <div style="min-width: 200px; max-height: 280px; overflow-y: auto">
+      <div style="margin-bottom: 4px; font-weight: 700; color: ${
+        isDarkMode ? theme.palette.text.primary : theme.palette.text.disabled
+      }">${month}</div>
       <hr style="border: 0; height: 1px; background: #e5e5e5; margin: 4px 0"/>
       <div style="max-height: 240px; overflow-y: auto; padding-left: 4px; padding-right:4px">
         <table style="width: 100%; border-spacing: 0;">
@@ -278,73 +300,98 @@ const LineChart = (props: LineChartProps) => {
   // 在 theme 改變時更新整個 tooltip 配置
   useEffect(() => {
     if (!chartInstance) return;
-    const currentOption: any = chartInstance.getOption();
+    const currentOption =
+      chartInstance.getOption() as Partial<EChartsOptionInstance>;
 
     // 更新軸標籤顏色
-    currentOption.xAxis[0].axisLabel.color = theme.palette.text.disabled;
-    currentOption.yAxis[0].axisLabel.color = theme.palette.text.secondary;
+    if (currentOption.xAxis?.[0]?.axisLabel) {
+      currentOption.xAxis[0].axisLabel.color = theme.palette.text.disabled;
+    }
+    if (currentOption.yAxis?.[0]?.axisLabel) {
+      currentOption.yAxis[0].axisLabel.color = theme.palette.text.secondary;
+    }
 
     // 更新整個 tooltip 配置
-    currentOption.tooltip[0] = {
-      ...currentOption.tooltip[0],
-      backgroundColor: theme.palette.background.paper,
-      textStyle: {
-        color: theme.palette.text.secondary,
-      },
-      formatter: (params: any) =>
-        generateTooltipContent(params, displayedDataType),
-    };
+    if (currentOption.tooltip?.[0]) {
+      currentOption.tooltip[0] = {
+        ...currentOption.tooltip[0],
+        backgroundColor: isDarkMode
+          ? "#37393d"
+          : theme.palette.background.paper,
+        textStyle: {
+          color: theme.palette.text.secondary,
+        },
+        formatter: (params: EChartsTooltipParam[]) =>
+          generateTooltipContent(params, displayedDataType),
+      };
+    }
 
     chartInstance.setOption(currentOption);
-  }, [theme.palette.mode, generateTooltipContent]);
+    // generateTooltipContent
+  }, [theme.palette.mode]);
 
   const handleDisplayedDataTypeChange = (
     event: React.ChangeEvent<HTMLInputElement>
   ): void => {
+    if (!moduleData?.ownershipData) return;
+
     const newDisplayType = event.target.value as DisplayedDataType;
     setDisplayedDataType(event.target.value as DisplayedDataType);
-    const currentOption: any = chartInstance?.getOption();
-    if (event.target.value === DisplayedDataType.LOTS) {
-      currentOption!.dataset[0].source = moduleData.ownershipData?.lots;
-    } else {
-      currentOption!.dataset[0].source = moduleData.ownershipData?.rate;
+    const currentOption =
+      chartInstance?.getOption() as Partial<EChartsOptionInstance>;
+
+    if (currentOption?.dataset?.[0]) {
+      if (event.target.value === DisplayedDataType.LOTS) {
+        currentOption.dataset[0].source = moduleData.ownershipData?.lots;
+      } else {
+        currentOption.dataset[0].source = moduleData.ownershipData?.rate;
+      }
     }
-    currentOption.tooltip[0].formatter = (params: any) =>
-      generateTooltipContent(params, newDisplayType);
+
+    if (currentOption?.tooltip?.[0]) {
+      currentOption.tooltip[0].formatter = (params: EChartsTooltipParam[]) =>
+        generateTooltipContent(params, newDisplayType);
+    }
     chartInstance?.setOption(currentOption);
   };
 
   const toggleDisplayRelatedParty = (
     event: React.ChangeEvent<HTMLInputElement>
   ): void => {
-    setDisplayRelated(event.target.checked);
+    if (!moduleData?.ownershipData) return;
     const displayRelatedParty = event.target.checked;
-    const currentOption: any = chartInstance?.getOption();
+    const currentOption =
+      chartInstance?.getOption() as Partial<EChartsOptionInstance>;
 
-    switch (displayedDataType) {
-      case DisplayedDataType.LOTS:
-        if (displayRelatedParty) {
-          currentOption.dataset[0].source =
-            moduleData.ownershipData?.withRelatedPartyLots;
-        } else {
-          currentOption.dataset[0].source = moduleData.ownershipData?.lots;
-        }
-        break;
-      case DisplayedDataType.RATE:
-        if (displayRelatedParty) {
-          currentOption.dataset[0].source =
-            moduleData.ownershipData?.withRelatedPartyRate;
-        } else {
-          currentOption.dataset[0].source = moduleData.ownershipData?.rate;
-        }
-        break;
+    if (currentOption?.dataset?.[0]) {
+      switch (displayedDataType) {
+        case DisplayedDataType.LOTS:
+          if (displayRelatedParty) {
+            currentOption.dataset[0].source =
+              moduleData.ownershipData?.withRelatedPartyLots;
+          } else {
+            currentOption.dataset[0].source = moduleData.ownershipData?.lots;
+          }
+          break;
+        case DisplayedDataType.RATE:
+          if (displayRelatedParty) {
+            currentOption.dataset[0].source =
+              moduleData.ownershipData?.withRelatedPartyRate;
+          } else {
+            currentOption.dataset[0].source = moduleData.ownershipData?.rate;
+          }
+          break;
+      }
     }
     chartInstance?.setOption(currentOption);
   };
 
-  const handleLegendSelectChanged = (params: any): void => {
-    const toggledLegend: string = params.name;
-    const status: boolean = params.selected[toggledLegend];
+  const handleLegendSelectChanged = (
+    params: LegendSelectChangedParams
+  ): void => {
+    const legendParams = params;
+    const toggledLegend: string = legendParams.name;
+    const status: boolean = legendParams.selected[toggledLegend];
     if (status) {
       setCheckedHolders((prev) => [...prev, toggledLegend]);
     } else {
@@ -370,7 +417,8 @@ const LineChart = (props: LineChartProps) => {
   }, [chartInstance]);
 
   useEffect(() => {
-    if (!chartRef?.current || !chartInstance) return;
+    if (!chartRef?.current || !chartInstance || !moduleData?.latestHolderData)
+      return;
     const latestDate = moduleData.latestHolderData.date;
     setSelectedMonth(latestDate.toString());
     setCurrentTableData(tableData[latestDate]);
@@ -389,7 +437,7 @@ const LineChart = (props: LineChartProps) => {
       chart.resize();
     };
     window.addEventListener("resize", handleResize);
-    if (!!moduleData.ownershipData || !chartInstance || isLoadingChartData) {
+    if (!!moduleData?.ownershipData || !chartInstance) {
       return;
     }
     return () => {
@@ -398,12 +446,11 @@ const LineChart = (props: LineChartProps) => {
       window.removeEventListener("resize", handleResize);
       chart.dispose(); // Clean up chart instance
     };
-  }, [moduleData.ownershipData]); // 只在組件掛載時執行一次
+  }, [moduleData?.ownershipData]); // 只在組件掛載時執行一次
 
   useEffect(() => {
-    if (!chartInstance || !moduleData.ownershipData || isLoadingChartData)
-      return;
-    if (!isLoadingChartData && moduleData.ownershipData) {
+    if (!chartInstance || !moduleData?.ownershipData) return;
+    if (moduleData.ownershipData) {
       if (chartRef.current && !chartInstance) {
         const myChart = echarts.init(chartRef.current);
         window.addEventListener("resize", () => {
@@ -423,7 +470,7 @@ const LineChart = (props: LineChartProps) => {
 
     const series = Array.from(uniqueHolders).map((holder) => ({
       name: holder,
-      type: "line",
+      type: "line" as const,
       smooth: true,
       showSymbol: false,
     }));
@@ -441,20 +488,28 @@ const LineChart = (props: LineChartProps) => {
         focus: "series",
       },
       tooltip: {
+        extraCssText: `box-shadow: ${theme.shadows[1]}`,
+        borderWidth: 0,
         confine: true,
         show: true,
         enterable: true,
-        appendTo: document.querySelector("chartContainer"),
+        appendTo:
+          (document.querySelector("chartContainer") as HTMLElement) ||
+          undefined,
         trigger: "axis",
         position: "inside",
-        backgroundColor: theme.palette.background.paper,
+        backgroundColor: isDarkMode
+          ? "#37393d"
+          : theme.palette.background.paper,
         textStyle: {
           color: theme.palette.text.secondary,
           fontWeight: 300,
         },
         borderRadius: 8,
-        formatter: (params: any, displayedDataType: DisplayedDataType) =>
-          generateTooltipContent(params, displayedDataType),
+        formatter: (
+          params: EChartsTooltipParam[],
+          displayedDataType: DisplayedDataType
+        ) => generateTooltipContent(params, displayedDataType),
       },
       legend: {
         show: false,
@@ -494,21 +549,30 @@ const LineChart = (props: LineChartProps) => {
         },
       },
       series: series,
-    };
+    } as ChartOption;
+    chartInstance?.setOption(option);
+    chartInstance?.on("legendselectchanged", (...args: unknown[]) => {
+      handleLegendSelectChanged(args[0] as LegendSelectChangedParams);
+    });
+    chartInstance?.on("updateAxisPointer", (...args: unknown[]) => {
+      const event = args[0] as UpdateAxisPointerParams;
+      if (!event.dataIndex) return;
+      const targetIndex =
+        event.dataIndex === 0 ? 0 : months.length - event.dataIndex - 1;
+      const targetMonth = months[targetIndex]?.value;
+      const data = tableData[targetMonth];
+      setCurrentTableData(data);
+      setSelectedMonth(targetMonth);
+    });
 
-    if (!isLoadingChartData) {
-      chartInstance?.setOption(option);
-    }
-    chartInstance?.on("legendselectchanged", handleLegendSelectChanged);
     const colors = chartInstance?.getOption().color as string[];
     setLegendColors(colors);
 
     return () => {
       chartInstance?.clear();
     };
-  }, [chartInstance, moduleData.ownershipData, isLoadingChartData]);
+  }, [chartInstance, moduleData?.ownershipData]);
 
-  // TODO 定義型別
   const tableHeaders: Array<DirectorTableHeaders> = useMemo(() => {
     return type === ChartModuleType.Holder
       ? [
@@ -572,8 +636,12 @@ const LineChart = (props: LineChartProps) => {
           gutterBottom
         >
           {type === ChartModuleType.Holder
-            ? `${moduleData.stockInfo.name} (${moduleData.stockInfo.symbol})`
-            : `${moduleData.directorData?.name || ""}`}
+            ? moduleData && "stockInfo" in moduleData && moduleData.stockInfo
+              ? `${moduleData.stockInfo.name} (${moduleData.stockInfo.symbol})`
+              : "載入中..."
+            : moduleData && "directorData" in moduleData
+            ? `${moduleData.directorData?.name || ""}`
+            : "載入中..."}
         </Typography>
         <Box
           sx={{
@@ -589,11 +657,10 @@ const LineChart = (props: LineChartProps) => {
         >
           <DisplayTypeRadio
             displayedDataType={displayedDataType}
-            isLoadingChartData={isLoadingChartData}
             handleDisplayedDataTypeChange={handleDisplayedDataTypeChange}
           />
           <InsetSwitch label="包含關係人" onClick={toggleDisplayRelatedParty} />
-          {!isAboveMd && !isLoadingChartData && (
+          {!isAboveMd && (
             <IconButton onClick={toggleDirectorListDisplay} size="small">
               <Menu fontSize="inherit" />
             </IconButton>
@@ -608,66 +675,69 @@ const LineChart = (props: LineChartProps) => {
           height: 350,
         }}
       >
-        {isLoadingChartData ? (
-          <Box
+        <Box
+          sx={{
+            display: "flex",
+            gap: 2,
+            width: "100%",
+            height: "100%",
+          }}
+        >
+          <Card
+            id="chartContainer"
             sx={{
-              width: "100%",
-              height: "100%",
               display: "flex",
-              alignItems: "center",
+              borderRadius: 4,
+              flexGrow: 1,
+              flexBasis: "100%", // 小尺寸時全寬
+              boxShadow: theme.shadows[1],
+              backgroundColor: theme.palette.background.paper,
+              border: isDarkMode ? "1px solid #5b5c5d" : null,
+              [theme.breakpoints.up("md")]: {
+                flexBasis: "auto", // 大尺寸時與 DirectorList 共享
+              },
+              position: "relative",
             }}
           >
-            <CircularProgress
+            <Box
+              component="div"
+              id="chart"
+              width="100% !important"
+              height="100%"
+              ref={chartRef}
               sx={{
-                width: "100%",
                 position: "absolute",
-                top: "50%",
-                left: "50%",
-                color: theme.palette.primary.main,
+                top: 0,
+                left: 0,
+                bottom: 0,
+                right: 0,
+                paddingY: 2,
+                flexGrow: 1,
               }}
             />
-          </Box>
-        ) : (
-          <Box
-            sx={{
-              display: "flex",
-              gap: 2,
-              width: "100%",
-              height: "100%",
-            }}
-          >
-            <Card
-              id="chartContainer"
+          </Card>
+          {isAboveMd ? (
+            <DirectorList
+              listStatus={listStatus}
+              toggleSelectAll={toggleSelectAll}
+              handleListItemClick={handleListItemClick}
+              resetSelectedHolders={resetSelectedHolders}
+              uniqueHolderNames={uniqueHolderNames}
+              checkedHolders={checkedHolders}
+              legendColors={legendColors}
+            />
+          ) : (
+            <Collapse
+              in={showListOnSmall}
+              unmountOnExit
+              mountOnEnter
               sx={{
-                display: "flex",
-                borderRadius: 4,
-                flexGrow: 1,
-                flexBasis: "100%", // 小尺寸時全寬
-                boxShadow: theme.shadows[1],
-                [theme.breakpoints.up("md")]: {
-                  flexBasis: "auto", // 大尺寸時與 DirectorList 共享
-                },
-                position: "relative",
+                position: "absolute",
+                right: 0,
+                top: 0,
+                zIndex: 1,
               }}
             >
-              <Box
-                component="div"
-                id="chart"
-                width="100% !important"
-                height="100%"
-                ref={chartRef}
-                sx={{
-                  position: "absolute",
-                  top: 0,
-                  left: 0,
-                  bottom: 0,
-                  right: 0,
-                  paddingY: 2,
-                  flexGrow: 1,
-                }}
-              />
-            </Card>
-            {isAboveMd ? (
               <DirectorList
                 listStatus={listStatus}
                 toggleSelectAll={toggleSelectAll}
@@ -677,31 +747,9 @@ const LineChart = (props: LineChartProps) => {
                 checkedHolders={checkedHolders}
                 legendColors={legendColors}
               />
-            ) : (
-              <Collapse
-                in={showListOnSmall}
-                unmountOnExit
-                mountOnEnter
-                sx={{
-                  position: "absolute",
-                  right: 0,
-                  top: 0,
-                  zIndex: 1,
-                }}
-              >
-                <DirectorList
-                  listStatus={listStatus}
-                  toggleSelectAll={toggleSelectAll}
-                  handleListItemClick={handleListItemClick}
-                  resetSelectedHolders={resetSelectedHolders}
-                  uniqueHolderNames={uniqueHolderNames}
-                  checkedHolders={checkedHolders}
-                  legendColors={legendColors}
-                />
-              </Collapse>
-            )}
-          </Box>
-        )}
+            </Collapse>
+          )}
+        </Box>
       </Box>
       <DirectorTable
         holderData={currentTableData as MonthlyDirectorData[]}

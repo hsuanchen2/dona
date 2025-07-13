@@ -58,7 +58,6 @@ export const CustomThemeProvider = ({
           ...Array(23).fill("none"), // Ensure exactly 25 elements
         ] as Shadows,
         palette: {
-          // todo 修正 darkmode中對應的顏色
           mode: resolvedTheme === "dark" ? "dark" : "light",
           ...(resolvedTheme === "dark"
             ? {

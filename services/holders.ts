@@ -2,7 +2,7 @@ import { getApiBaseUrl } from "@/utils/apiConfig";
 
 const baseUrl = getApiBaseUrl();
 import type { SearchMenuApiResponse, ApiResponse } from "@/types/SearchMenu";
-import { ChartDataType } from "@/types/DirectorHoldings";
+import { ChartDataType } from "@/enums/DirectorChart/directorChart";
 import type {
   APIResponse,
   HolderData,
@@ -13,6 +13,7 @@ import type {
   DirectorHolding,
   HoldingData,
   Holding,
+  DirectorTableData,
 } from "@/types/DirectorHoldings";
 
 /**
@@ -100,8 +101,8 @@ export const convertToChartData = (
   for (const key in result) {
     result[key] = _createBaseStructure(data);
   }
-  data.forEach((item: any, index: number) => {
-    item.holders.forEach((holder: any) => {
+  data.forEach((item: HolderDataWithDate, index: number) => {
+    item.holders.forEach((holder) => {
       result.lots[index][holder.name] = holder.lots;
       result.rate[index][holder.name] = holder.rate;
       result.withRelatedPartyLots[index][holder.name] =
@@ -122,12 +123,18 @@ export const convertToChartData = (
 const _createBaseStructure = (
   data: HolderDataWithDate[] | HoldingData[]
 ): HolderMonthData[] => {
-  return data?.map((item) => ({ date: `${item.year}-${item.month}` }));
+  return data?.map((item) => {
+    const formattedMonth =
+      item.month.toString().length === 1
+        ? `0${item.month}`
+        : item.month.toString();
+    return { date: `${item.year}-${formattedMonth}` };
+  });
 };
 
 const _createObjectWithEnum = <T extends Record<string, string>>(
   enumType: T
-): Record<string | number, any[]> => {
+) => {
   const result: Record<string | number, any[]> = {};
   for (const key in enumType) {
     Object.assign(result, { [enumType[key]]: [] });
@@ -140,10 +147,11 @@ const _createObjectWithEnum = <T extends Record<string, string>>(
  */
 
 export const convertToTableData = (data: HolderDataWithDate[]) => {
-  return data.reduce((acc: any, curr) => {
-    const monthKey = `${curr.year}-${curr.month}`;
+  return data.reduce((acc: DirectorTableData, curr) => {
+    const formattedMonth = curr.month.toString().padStart(2, "0");
+    const monthKey = `${curr.year}-${formattedMonth}`;
     const holders = curr.holders;
-    acc[monthKey] = holders.map((holder) => {
+    acc[monthKey] = holders?.map((holder) => {
       return {
         name: holder.name,
         lots: holder.lots,
@@ -151,6 +159,7 @@ export const convertToTableData = (data: HolderDataWithDate[]) => {
         rate: holder.rate,
         titles: holder.titles,
         pledgeLots: holder.pledgeLots,
+        pledgeRate: holder.pledgeRate,
         withRelatedPartyLots: holder.withRelatedPartyLots,
         withRelatedPartyRate: holder.withRelatedPartyRate,
         withRelatedPartyPledgeLots: holder.withRelatedPartyPledgeLots,
@@ -167,9 +176,10 @@ export const convertToTableData = (data: HolderDataWithDate[]) => {
  * @returns
  */
 
-export const convertDirectorNameHoldingToTable = (data: any[]) => {
+export const convertDirectorNameHoldingToTable = (data: HoldingData[]) => {
   return data.reduce((acc: any, curr) => {
-    const monthKey = `${curr.year}-${curr.month}`;
+    const formattedMonth = curr.month.toString().padStart(2, "0");
+    const monthKey = `${curr.year}-${formattedMonth}`;
     const holdings = curr.holdings;
     acc[monthKey] = holdings.map((h: Holding) => {
       return {
@@ -197,9 +207,11 @@ export const getAllMonths = (
     : (data.data as DirectorHolding).holdingData;
   return monthsData
     .map((item) => {
+      // 確保月份是兩位數格式
+      const formattedMonth = item.month.toString().padStart(2, "0");
       return {
-        month: `${item.year}-${item.month}`,
-        value: `${item.year}-${item.month}`,
+        month: `${item.year}-${formattedMonth}`,
+        value: `${item.year}-${formattedMonth}`,
       };
     })
     .toSorted((a, b) => b.month.localeCompare(a.month));

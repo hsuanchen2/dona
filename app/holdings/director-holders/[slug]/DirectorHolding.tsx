@@ -1,24 +1,20 @@
 "use client";
 import { FieldDefinition } from "@/components/directors/FieldDefinition";
 import ChartModule from "@/components/directors/ChartModule";
-
 import { Box } from "@mui/material";
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { APIResponse, HolderData } from "@/types/DirectorHoldings";
-import { ChartModuleType } from "@/types/DirectorHoldings";
+import { ChartModuleType } from "@/enums/DirectorChart/directorChart";
 // hydration issues with the way mui components imported
 // https://github.com/mui/material-ui/issues/43517
 
 interface IProps {
-  initialData: any;
+  initialData: APIResponse<HolderData>;
   initialId: string;
 }
 export default function ShareHolders(props: IProps) {
-  const { initialData, initialId } = props;
-  const [rawData, setRawData] = useState<APIResponse<HolderData> | null>(
-    () => initialData
-  );
-  const [isLoadingChartData, setIsLoadingChartData] = useState<boolean>(false);
+  const { initialData } = props;
+  const rawData = initialData;
   useEffect(() => {
     const latestIdx = (rawData?.data.holderData?.length ?? 1) - 1;
     const currentDirector = rawData?.data.holderData[latestIdx].holders[0].name;
@@ -35,11 +31,7 @@ export default function ShareHolders(props: IProps) {
           gap: 2,
         }}
       >
-        <ChartModule
-          rawData={rawData}
-          isLoadingChartData={isLoadingChartData}
-          type={ChartModuleType.Holder}
-        />
+        <ChartModule rawData={rawData} type={ChartModuleType.Holder} />
         <FieldDefinition />
       </Box>
     </>

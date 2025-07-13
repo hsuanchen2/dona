@@ -1,4 +1,4 @@
-import { Box, Typography, Icon, Card } from "@mui/material";
+import { Box, Typography, Card } from "@mui/material";
 import CircleIcon from "@mui/icons-material/Circle";
 import { useTheme } from "@mui/material/styles";
 
