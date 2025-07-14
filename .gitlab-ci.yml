@@ -85,6 +85,5 @@ deploy-job:
   environment:
     name: production # 定義環境名稱
     url: https://dona.com # 你的網站 URL
-    INTERNAL_API_URL: http://api_server:3001 # server side api end point 
   tags:
     - docker
