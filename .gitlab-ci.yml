@@ -29,7 +29,7 @@ build_web_server:
   script:
     - echo "Building web-server image..."
     - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
-    - docker build --no-cache --pull -f apps/my-app/Dockerfile -t $CI_REGISTRY_IMAGE/web-server:latest .
+    - docker build --no-cache --pull -f app/my-app/Dockerfile -t $CI_REGISTRY_IMAGE/web-server:latest .
     - docker push $CI_REGISTRY_IMAGE/web-server:latest
 
 deploy_web_server:
