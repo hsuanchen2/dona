@@ -1,35 +1,9 @@
-# GitLab CI/CD 配置文件 - 使用 Shared Runners
-stages:
-  - build
-  - deploy
-
+# 修改變數名稱
 variables:
   DOCKER_DRIVER: overlay2
   DOCKER_TLS_CERTDIR: "/certs"
   IMAGE_NAME: $CI_REGISTRY_IMAGE
 
-# 建置階段：構建並推送 Docker 映像檔
-build-image:
-  stage: build
-  image: docker:24.0.5
-  services:
-    - docker:24.0.5-dind
-  before_script:
-    - docker info
-    - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
-  script:
-    - echo "開始建置 Docker 映像檔..."
-    - docker build -t $IMAGE_NAME:$CI_COMMIT_SHA .
-    - docker tag $IMAGE_NAME:$CI_COMMIT_SHA $IMAGE_NAME:latest
-    - echo "推送映像檔到 Container Registry..."
-    - docker push $IMAGE_NAME:$CI_COMMIT_SHA
-    - docker push $IMAGE_NAME:latest
-    - echo "映像檔建置並推送完成"
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
-  # 使用 GitLab.com 的 Shared Runners，不需要指定 tags
-
-# 部署階段：更新生產服務器上的容器
 deploy-production:
   stage: deploy
   image: alpine:latest
@@ -39,26 +13,11 @@ deploy-production:
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
-    - ssh-keyscan -H $SERVER_HOST >> ~/.ssh/known_hosts
+    - ssh-keyscan -H $SSH_HOST >> ~/.ssh/known_hosts
   script:
     - echo "連接到生產服務器進行部署..."
     - |
-      ssh -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_HOST << EOF
-        cd /app/my-app
-        echo "登入 GitLab Container Registry..."
-        echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
-        echo "拉取最新的映像檔..."
-        docker pull "$IMAGE_NAME:latest"
-        echo "更新 docker-compose.prod.yml 中的映像檔..."
-        # 使用 sed 動態更新 docker-compose.prod.yml 中的映像檔名稱
-        sed -i "s|image: PLACEHOLDER_IMAGE_NAME:latest|image: $IMAGE_NAME:latest|g" docker-compose.prod.yml
-        echo "停止並重新啟動服務..."
-        docker compose -f docker-compose.prod.yml down web-server || true
-        docker compose -f docker-compose.prod.yml up -d web-server
-        echo "清理舊映像檔..."
-        docker image prune -f
-        echo "部署完成！"
-      EOF
+      ssh -tt gitlab@$SSH_HOST "sudo su -c 'cd /app/my-app && echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY && docker pull $IMAGE_NAME:latest && sed -i \"s|image: PLACEHOLDER_IMAGE_NAME:latest|image: $IMAGE_NAME:latest|g\" docker-compose.prod.yml && docker compose -f docker-compose.prod.yml down web-server || true && docker compose -f docker-compose.prod.yml up -d web-server && docker image prune -f'"
     - echo "部署流程完成"
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
