@@ -556,13 +556,28 @@ const LineChart = (props: LineChartProps) => {
     });
     chartInstance?.on("updateAxisPointer", (...args: unknown[]) => {
       const event = args[0] as UpdateAxisPointerParams;
-      if (!event.dataIndex) return;
-      const targetIndex =
-        event.dataIndex === 0 ? 0 : months.length - event.dataIndex - 1;
+      if (event.dataIndex === undefined || event.dataIndex === null) return;
+
+      // 索引轉換邏輯：
+      // ECharts: dataIndex 0 = 最舊, dataIndex (length-1) = 最新
+      // months: 索引 0 = 最新, 索引 (length-1) = 最舊
+      const targetIndex = months.length - 1 - event.dataIndex;
+
+      // 驗證索引範圍
+      if (targetIndex < 0 || targetIndex >= months.length) return;
+
       const targetMonth = months[targetIndex]?.value;
+
+      if (!targetMonth) return;
+
       const data = tableData[targetMonth];
-      setCurrentTableData(data);
-      setSelectedMonth(targetMonth);
+
+      if (data) {
+        setCurrentTableData(data);
+        setSelectedMonth(targetMonth);
+      } else {
+        console.log("No tableData found for month:", targetMonth);
+      }
     });
 
     const colors = chartInstance?.getOption().color as string[];
@@ -691,7 +706,7 @@ const LineChart = (props: LineChartProps) => {
               flexGrow: 1,
               flexBasis: "100%", // 小尺寸時全寬
               boxShadow: theme.shadows[1],
-              backgroundColor: theme.palette.background.paper,
+              background: theme.palette.background.paper,
               border: isDarkMode ? "1px solid #5b5c5d" : null,
               [theme.breakpoints.up("md")]: {
                 flexBasis: "auto", // 大尺寸時與 DirectorList 共享

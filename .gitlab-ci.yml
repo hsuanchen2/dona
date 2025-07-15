@@ -1,89 +1,69 @@
-# 定義 CI/CD 的執行階段
+# GitLab CI/CD 配置文件 - 使用 Shared Runners
 stages:
-  - build # 建置 Docker 映像檔
-  - push # 推送映像檔到 Registry
-  - deploy # 部署到生產服務器
+  - build
+  - deploy
 
-# 全域變數定義
 variables:
   DOCKER_DRIVER: overlay2
   DOCKER_TLS_CERTDIR: "/certs"
-  IMAGE_NAME: $CI_REGISTRY/later5742648/my-app
+  IMAGE_NAME: $CI_REGISTRY_IMAGE
 
-# 建置階段：構建 Docker 映像檔
-build-job:
+# 建置階段：構建並推送 Docker 映像檔
+build-image:
   stage: build
-  image: docker:24.0.5 # 使用較新的 Docker 版本
-  services:
-    - docker:24.0.5-dind # Docker-in-Docker 服務
-  before_script:
-    - docker info # 檢查 Docker 是否正常運作
-  script:
-    - echo "開始建置 Docker 映像檔..."
-    - docker build -t $IMAGE_NAME:$CI_COMMIT_SHA . # 用 commit hash 作為標籤
-    - docker tag $IMAGE_NAME:$CI_COMMIT_SHA $IMAGE_NAME:latest # 同時標記為 latest
-    - echo "映像檔建置完成"
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "main"' # 只在 main 分支觸發
-      when: on_success # 自動執行（移除 manual）
-  tags:
-    - docker # 使用有 docker 標籤的 runner
-
-# 推送階段：上傳映像檔到 Container Registry
-push-job:
-  stage: push
   image: docker:24.0.5
   services:
     - docker:24.0.5-dind
   before_script:
-    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker info
+    - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
   script:
+    - echo "開始建置 Docker 映像檔..."
+    - docker build -t $IMAGE_NAME:$CI_COMMIT_SHA .
+    - docker tag $IMAGE_NAME:$CI_COMMIT_SHA $IMAGE_NAME:latest
     - echo "推送映像檔到 Container Registry..."
-    - docker push $IMAGE_NAME:$CI_COMMIT_SHA # 推送特定版本
-    - docker push $IMAGE_NAME:latest # 推送 latest 標籤
-    - echo "映像檔推送完成"
+    - docker push $IMAGE_NAME:$CI_COMMIT_SHA
+    - docker push $IMAGE_NAME:latest
+    - echo "映像檔建置並推送完成"
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
-      when: on_success
-  dependencies:
-    - build-job
-  tags:
-    - docker
+  # 使用 GitLab.com 的 Shared Runners，不需要指定 tags
 
 # 部署階段：更新生產服務器上的容器
-deploy-job:
+deploy-production:
   stage: deploy
-  image: alpine:latest # 輕量級的 Linux 環境
+  image: alpine:latest
   before_script:
-    - apk add --no-cache openssh-client # 安裝 SSH 客戶端
-    - eval $(ssh-agent -s) # 啟動 SSH agent
-    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add - # 加載 SSH 私鑰
-    - mkdir -p ~/.ssh # 創建 SSH 目錄
-    - chmod 700 ~/.ssh # 設置正確的權限
-    - ssh-keyscan -H $SERVER_HOST >> ~/.ssh/known_hosts # 添加服務器到已知主機
+    - apk add --no-cache openssh-client
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - ssh-keyscan -H $SERVER_HOST >> ~/.ssh/known_hosts
   script:
     - echo "連接到生產服務器進行部署..."
     - |
-      ssh $SERVER_USER@$SERVER_HOST << 'EOF'
-        cd /app/my-app                                    # 進入專案目錄
+      ssh -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_HOST << EOF
+        cd /app/my-app
+        echo "登入 GitLab Container Registry..."
+        echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
         echo "拉取最新的映像檔..."
-        docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-        docker pull $IMAGE_NAME:latest                   # 拉取最新映像檔
+        docker pull "$IMAGE_NAME:latest"
+        echo "更新 docker-compose.prod.yml 中的映像檔..."
+        # 使用 sed 動態更新 docker-compose.prod.yml 中的映像檔名稱
+        sed -i "s|image: PLACEHOLDER_IMAGE_NAME:latest|image: $IMAGE_NAME:latest|g" docker-compose.prod.yml
         echo "停止並重新啟動服務..."
-        docker compose down web-server                   # 停止舊容器
-        docker compose up -d web-server                  # 啟動新容器
+        docker compose -f docker-compose.prod.yml down web-server || true
+        docker compose -f docker-compose.prod.yml up -d web-server
         echo "清理舊映像檔..."
-        docker image prune -f                            # 清理未使用的映像檔
+        docker image prune -f
         echo "部署完成！"
       EOF
     - echo "部署流程完成"
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
-      when: on_success
-  dependencies:
-    - push-job
   environment:
-    name: production # 定義環境名稱
-    url: https://dona.com # 你的網站 URL
-  tags:
-    - docker
+    name: production
+    url: https://dona.tw
+  needs:
+    - build-image

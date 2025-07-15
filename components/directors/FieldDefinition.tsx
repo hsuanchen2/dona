@@ -57,7 +57,7 @@ export const FieldDefinition = () => {
         </Box>
         <Card
           sx={{
-            backgroundColor: theme.palette.background.tableHeader,
+            background: theme.palette.background.tableHeader,
             padding: 4,
           }}
         >

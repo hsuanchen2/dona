@@ -79,7 +79,11 @@ const RenderCell = (
     );
 
   if (key === "withRelatedPartyPledgeLots")
-    return <TableCell align="left">{row.withRelatedPartyPledgeLots}</TableCell>;
+    return (
+      <TableCell align="left">
+        {numberWithCommas(row.withRelatedPartyPledgeLots)}
+      </TableCell>
+    );
 };
 
 export const DirectorTable = (tableProps: TableProps) => {
@@ -142,6 +146,21 @@ export const DirectorTable = (tableProps: TableProps) => {
                 "& .MuiTableCell-root": {
                   minWidth: "120px",
                   fontSize: "0.875rem",
+                },
+                // 只對 TableBody 中的 cell 添加相對定位和左邊框（除了第一個）
+                "& .MuiTableBody-root .MuiTableCell-root": {
+                  position: "relative",
+                },
+                "& .MuiTableBody-root .MuiTableCell-root:not(:first-of-type)": {
+                  "&::before": {
+                    content: '""',
+                    position: "absolute",
+                    left: 0,
+                    top: "10%", // 從 10% 開始
+                    bottom: "10%", // 到 90% 結束，總共 80% 高度
+                    width: "1px",
+                    borderLeft: `1px dashed ${theme.palette.divider}`,
+                  },
                 },
               }}
             >
