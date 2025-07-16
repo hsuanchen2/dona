@@ -36,4 +36,11 @@ deploy_web_server:
   <<: *deploy_setup
   script:
     - echo "Deploying web-server..."
-    - ssh -tt gitlab@$SSH_HOST "sudo su -c 'cd /app/my-app && git pull && echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY && docker pull $CI_REGISTRY_IMAGE/web-server:latest && export WEB_SERVER_IMAGE=$CI_REGISTRY_IMAGE/web-server:latest && docker compose down web-server && docker compose up -d web-server'"
+    - |
+      ssh -tt gitlab@$SSH_HOST "sudo su -c 'cd /app/my-app && 
+        echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY && 
+        docker pull $CI_REGISTRY_IMAGE/web-server:latest && 
+        sed -i \"s|image: PLACEHOLDER_IMAGE_NAME:latest|image: $CI_REGISTRY_IMAGE/web-server:latest|g\" docker-compose.prod.yml && 
+        docker compose -f docker-compose.prod.yml down web-server || true && 
+        docker compose -f docker-compose.prod.yml up -d web-server && 
+        docker image prune -f'"
