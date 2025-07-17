@@ -1,6 +1,4 @@
 import { getApiBaseUrl } from "@/utils/apiConfig";
-
-const baseUrl = getApiBaseUrl();
 import type { SearchMenuApiResponse, ApiResponse } from "@/types/SearchMenu";
 import { ChartDataType } from "@/enums/DirectorChart/directorChart";
 import type {
@@ -25,7 +23,7 @@ export const searchStockOrHolder = async (
   searchValue: string
 ): Promise<ApiResponse<SearchMenuApiResponse>> => {
   const response = await fetch(
-    `${baseUrl}/autocomplete?keyword=${searchValue}`,
+    `${getApiBaseUrl()}/autocomplete?keyword=${searchValue}`,
     {
       method: "GET",
     }
@@ -42,7 +40,7 @@ export const searchStockOrHolder = async (
 export const getInsidersOwnership = async (
   symbol: string = "2330"
 ): Promise<APIResponse<HolderData>> => {
-  const response = await fetch(`${baseUrl}/director-holders/${symbol}`, {
+  const response = await fetch(`${getApiBaseUrl()}/director-holders/${symbol}`, {
     method: "GET",
   });
   return await response.json();
@@ -57,7 +55,7 @@ export const getInsidersOwnership = async (
 export const getSharedHoldingStatusByDirectorName = async (
   directorName: string
 ): Promise<APIResponse<DirectorHolding>> => {
-  const response = await fetch(`${baseUrl}/director-holdings/${directorName}`, {
+  const response = await fetch(`${getApiBaseUrl()}/director-holdings/${directorName}`, {
     method: "GET",
   });
   return await response.json();

@@ -15,5 +15,5 @@ export const getApiBaseUrl = (): string => {
   }
   
   // Client-side: 使用公開 API URL
-  return process.env.NEXT_PUBLIC_BASE_URL || '';
+  return process.env.NEXT_PUBLIC_API_URL || '';
 };
