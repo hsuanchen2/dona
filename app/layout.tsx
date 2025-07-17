@@ -1,6 +1,7 @@
 import { LayoutContent } from "@/layouts/LayoutContent";
 import { CustomThemeProvider } from "@/theme/CustomThemeProvider";
 import { ThemeProvider } from "next-themes";
+import { GoogleAnalytics } from "@next/third-parties/google";
 
 import "./globals.css";
 
@@ -23,6 +24,7 @@ export default function RootLayout({
           </CustomThemeProvider>
         </ThemeProvider>
       </body>
+      <GoogleAnalytics gaId="G-K630181WXC" />
     </html>
   );
 }
