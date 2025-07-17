@@ -11,8 +11,8 @@ export async function generateMetadata({
     const { slug: directorName } = await params;
     if (!directorName) notFound();
     return {
-      title: `${decodeURIComponent(directorName)} | 每月持股狀況`,
-      description: `${decodeURIComponent(directorName)} | 每月持股狀況`,
+      title: `${decodeURIComponent(directorName)} - 每月持股狀況`,
+      description: `${decodeURIComponent(directorName)} - 每月持股狀況`,
     };
   } catch (error) {
     console.error("Metadata generation error:", error);
