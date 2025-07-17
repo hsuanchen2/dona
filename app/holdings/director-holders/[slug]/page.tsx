@@ -23,7 +23,7 @@ export async function generateMetadata({
 
   const stockData = await getStockData(slug);
   return {
-    title: `${slug} ${stockData.data.stockName} | 董監持股狀況`,
+    title: `${slug} ${stockData.data.stockName} - 董監持股狀況`,
     description: `${slug} ${stockData.data.stockName} 董監持股狀況，每月持股狀態`,
   };
 }
