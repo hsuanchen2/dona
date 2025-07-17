@@ -17,7 +17,6 @@ COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 # Enable production mode during build
 ENV NODE_ENV=production
-ENV NEXT_PUBLIC_API_URL="https://dona.tw/api"
 RUN npm run build
 
 FROM base AS runner
