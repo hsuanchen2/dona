@@ -602,7 +602,7 @@ const LineChart = (props: LineChartProps) => {
           { text: "包含關係人設質張數", key: "withRelatedPartyPledgeLots" },
         ]
       : [
-          { text: "公司名稱", key: "name" },
+          { text: "股名", key: "stockName" },
           { text: "職位", key: "titles" },
           { text: "目前持股", key: "lots" },
           { text: "持股比例", key: "rate" },

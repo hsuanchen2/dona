@@ -35,6 +35,8 @@ export interface Holding {
  */
 export interface Holder {
   name: string; // 董監姓名
+  stockName?: string; // 股票名稱
+  symbol?: string; // 股票代碼
   rate: number; // 持股比例
   withRelatedPartyRate: number; // 關係人持股比例
   titles: string[]; // 職稱
@@ -95,6 +97,8 @@ export interface ChartData {
 
 export interface MonthlyDirectorData {
   name: string;
+  stockName: string;
+  symbol: string;
   titles: string[];
   onboardLots: number;
   lots: number;

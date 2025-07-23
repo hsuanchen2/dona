@@ -79,6 +79,10 @@ export const CustomThemeProvider = ({
                   secondary: "#EAECEE", // General Text Color
                   disabled: "#989B9E", // Light text color
                 },
+                link: {
+                  primary: "#4D97CB",
+                  secondary: "#989B9E",
+                },
               }
             : {
                 primary: {
@@ -98,6 +102,10 @@ export const CustomThemeProvider = ({
                   primary: "#272944", // Main Text Color
                   secondary: "#323337", // General Text Color
                   disabled: "#6F6F71", // Light text color
+                },
+                link: {
+                  primary: "#4D97CB", // Link color
+                  secondary: "#6F6F71", // Light text color
                 },
               }),
         },
