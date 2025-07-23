@@ -6,6 +6,7 @@ import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import { Typography, Box } from "@mui/material";
+import Link from "next/link";
 import {
   type MonthlyDirectorData,
   type Month,
@@ -15,6 +16,8 @@ import {
 import MonthPicker from "@/components/directors/MonthPicker";
 import { numberWithCommas } from "@/utils/utils";
 import { useTheme } from "@/hooks/useTheme";
+import { Path } from "@/enums/global/path";
+import { Theme } from "@mui/material/styles";
 
 interface TableProps {
   holderData: MonthlyDirectorData[];
@@ -28,12 +31,90 @@ interface TableProps {
 const RenderCell = (
   row: MonthlyDirectorData | Holder,
   key: string,
-  index: number
+  index: number,
+  theme: Theme
 ) => {
   if (!row.hasOwnProperty(key)) return null;
-  const value = row[key as keyof MonthlyDirectorData];
-  // 股票 OR 董監姓名
-  if (key === "name") return <TableCell align="left">{row.name}</TableCell>;
+  const value = row[key as keyof (MonthlyDirectorData | Holder)];
+  if (key === "name") {
+    const rowData = row as MonthlyDirectorData;
+    return (
+      <TableCell align="left">
+        <Box sx={{ display: "flex", flexDirection: "column" }}>
+          <Link
+            href={`${Path.DirectorHoldings}/${rowData.name}`}
+            style={{
+              textDecoration: "none",
+              color: theme.palette.link.primary,
+            }}
+          >
+            <Typography
+              sx={{
+                fontSize: 14,
+                cursor: "pointer",
+                "&:hover": {
+                  textDecoration: "underline",
+                },
+              }}
+            >
+              {rowData.name}
+            </Typography>
+          </Link>
+          {rowData.symbol && rowData.stockName && (
+            <Link
+              href={`${Path.DirectorHolders}/${rowData.symbol}`}
+              style={{
+                textDecoration: "none",
+              }}
+            >
+              <Typography
+                sx={{
+                  fontSize: 14,
+                  color: theme.palette.link.secondary,
+                  textDecoration: "underline",
+                  lineHeight: 1.2,
+                  paddingTop: 1.5,
+                  cursor: "pointer",
+                  "&:hover": {
+                    opacity: 0.7,
+                  },
+                }}
+              >
+                {rowData.symbol} {rowData.stockName}
+              </Typography>
+            </Link>
+          )}
+        </Box>
+      </TableCell>
+    );
+  }
+  
+  if (key === "stockName") {
+    const rowData = row as MonthlyDirectorData;
+    return (
+      <TableCell align="left">
+        <Link
+          href={`${Path.DirectorHolders}/${rowData.symbol}`}
+          style={{
+            textDecoration: "none",
+            color: theme.palette.link.primary,
+          }}
+        >
+          <Typography
+            sx={{
+              fontSize: 14,
+              cursor: "pointer",
+              "&:hover": {
+                textDecoration: "underline",
+              },
+            }}
+          >
+            {rowData.symbol} {rowData.stockName}
+          </Typography>
+        </Link>
+      </TableCell>
+    );
+  }
 
   if (key === "titles" && Array.isArray(value)) {
     return (
@@ -194,7 +275,7 @@ export const DirectorTable = (tableProps: TableProps) => {
                       <React.Fragment
                         key={`${row.name}-${header.key}-${index}`}
                       >
-                        {RenderCell(row, header.key, index)}
+                        {RenderCell(row, header.key, index, theme)}
                       </React.Fragment>
                     ))}
                   </TableRow>

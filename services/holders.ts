@@ -152,6 +152,8 @@ export const convertToTableData = (data: HolderDataWithDate[]) => {
     acc[monthKey] = holders?.map((holder) => {
       return {
         name: holder.name,
+        ...(holder.symbol ? { symbol: holder.symbol } : {}),
+        ...(holder.stockName ? { stockName: holder.stockName } : {}),
         lots: holder.lots,
         onboardLots: holder.onboardLots,
         rate: holder.rate,
@@ -182,6 +184,8 @@ export const convertDirectorNameHoldingToTable = (data: HoldingData[]) => {
     acc[monthKey] = holdings.map((h: Holding) => {
       return {
         name: h.name,
+        stockName: h.stockName,
+        symbol: h.symbol,
         lots: h.lots,
         rate: h.rate,
         titles: h.titles,
