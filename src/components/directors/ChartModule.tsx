@@ -7,7 +7,8 @@ import InsetSwitch from "@/components/global/InsetSwitch";
 import * as echarts from "echarts";
 import { Menu } from "@mui/icons-material";
 import { numberWithCommas } from "@/utils/utils";
-import lineChartColors from "@/vendors/echarts/lineChartColors.json";
+import lineChartColors from "@/echarts/lineChartColors.json";
+
 import {
   DisplayedDataType,
   ChartModuleType,
