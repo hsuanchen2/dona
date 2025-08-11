@@ -4,16 +4,18 @@ import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
 import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
+import Button from "@mui/material/Button";
+// import Link as MUILink from "@mui/material/Link"
 import TableRow from "@mui/material/TableRow";
 import { Typography, Box } from "@mui/material";
-import Link from "next/link";
+import NextLink from "next/link";
 import {
   type MonthlyDirectorData,
   type Month,
   type DirectorTableHeaders,
   type Holder,
 } from "@/types/DirectorHoldings";
-import MonthPicker from "@/components/directors/MonthPicker";
+import MonthPicker from "@/components/holdings/MonthPicker";
 import { numberWithCommas } from "@/utils/utils";
 import { useTheme } from "@/hooks/useTheme";
 import { Path } from "@/enums/global/path";
@@ -40,8 +42,14 @@ const RenderCell = (
     const rowData = row as MonthlyDirectorData;
     return (
       <TableCell align="left">
-        <Box sx={{ display: "flex", flexDirection: "column" }}>
-          <Link
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "flex-start",
+          }}
+        >
+          <NextLink
             href={`${Path.DirectorHoldings}/${rowData.name}`}
             style={{
               textDecoration: "none",
@@ -59,41 +67,33 @@ const RenderCell = (
             >
               {rowData.name}
             </Typography>
-          </Link>
+          </NextLink>
           {rowData.symbol && rowData.stockName && (
-            <Link
+            <Button
+              variant="outlined"
+              size="small"
+              component={NextLink}
               href={`${Path.DirectorHolders}/${rowData.symbol}`}
-              style={{
-                textDecoration: "none",
+              sx={{
+                fontSize: "12px",
+                marginTop: 1,
+                color: theme.palette.secondary.light,
+                borderColor: theme.palette.secondary.light,
               }}
             >
-              <Typography
-                sx={{
-                  fontSize: 14,
-                  color: theme.palette.link.secondary,
-                  textDecoration: "underline",
-                  lineHeight: 1.2,
-                  paddingTop: 1.5,
-                  cursor: "pointer",
-                  "&:hover": {
-                    opacity: 0.7,
-                  },
-                }}
-              >
-                {rowData.symbol} {rowData.stockName}
-              </Typography>
-            </Link>
+              {rowData.symbol} {rowData.stockName}
+            </Button>
           )}
         </Box>
       </TableCell>
     );
   }
-  
+
   if (key === "stockName") {
     const rowData = row as MonthlyDirectorData;
     return (
       <TableCell align="left">
-        <Link
+        <NextLink
           href={`${Path.DirectorHolders}/${rowData.symbol}`}
           style={{
             textDecoration: "none",
@@ -111,7 +111,7 @@ const RenderCell = (
           >
             {rowData.symbol} {rowData.stockName}
           </Typography>
-        </Link>
+        </NextLink>
       </TableCell>
     );
   }

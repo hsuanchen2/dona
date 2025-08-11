@@ -1,5 +1,5 @@
 import { getApiBaseUrl } from "@/utils/apiConfig";
-import type { SearchMenuApiResponse, ApiResponse } from "@/types/SearchMenu";
+import type { ApiResponse } from "@/types/SearchMenu";
 import { ChartDataType } from "@/enums/DirectorChart/directorChart";
 import type {
   APIResponse,
@@ -15,24 +15,6 @@ import type {
 } from "@/types/DirectorHoldings";
 
 /**
- * 根據輸入框關鍵字搜尋股票
- * @param {string} searchValue // 搜尋的值，可能是股票名稱或是代碼
- * @returns {SearchMenuApiResponse}
- */
-export const searchStockOrHolder = async (
-  searchValue: string
-): Promise<ApiResponse<SearchMenuApiResponse>> => {
-  const response = await fetch(
-    `${getApiBaseUrl()}/autocomplete?keyword=${searchValue}`,
-    {
-      method: "GET",
-    }
-  );
-  const data = await response.json();
-  return data;
-};
-
-/**
  * 根據股票代碼取得該公司的董監持股資訊
  * @param {string} symbol
  * @returns {APIResponse<HolderData>}
@@ -40,9 +22,12 @@ export const searchStockOrHolder = async (
 export const getInsidersOwnership = async (
   symbol: string = "2330"
 ): Promise<APIResponse<HolderData>> => {
-  const response = await fetch(`${getApiBaseUrl()}/director-holders/${symbol}`, {
-    method: "GET",
-  });
+  const response = await fetch(
+    `${getApiBaseUrl()}/director-holders/${symbol}`,
+    {
+      method: "GET",
+    }
+  );
   return await response.json();
 };
 
@@ -55,9 +40,12 @@ export const getInsidersOwnership = async (
 export const getSharedHoldingStatusByDirectorName = async (
   directorName: string
 ): Promise<APIResponse<DirectorHolding>> => {
-  const response = await fetch(`${getApiBaseUrl()}/director-holdings/${directorName}`, {
-    method: "GET",
-  });
+  const response = await fetch(
+    `${getApiBaseUrl()}/director-holdings/${directorName}`,
+    {
+      method: "GET",
+    }
+  );
   return await response.json();
 };
 
@@ -247,7 +235,3 @@ export const convertToHoldingChartData = (
     withRelatedPartyRate: result.withRelatedPartyRate,
   } as DirectorHoldingsData;
 };
-
-/**
- * 將董監持股資料轉換成 table資料
- */

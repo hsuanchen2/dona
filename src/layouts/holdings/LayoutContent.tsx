@@ -13,12 +13,14 @@ import BreadCrumb from "@/components/global/BreadCrumb";
 import SearchInput from "@/components/global/SearchInput";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTheme } from "@mui/material/styles";
+import { useThemeToggle } from "@/hooks/ColorModeToggle";
 
 import { useState, useEffect, ReactNode } from "react";
 
 const DRAWER_WIDTH = 240;
 export const LayoutContent = ({ children }: { children: ReactNode }) => {
   const { setTheme } = useNextTheme();
+  const { toggleColorMode } = useThemeToggle();
   const theme = useTheme();
   const [mobileOpen, setMobileOpen] = useState<boolean>(false);
   const [desktopOpen, setDesktopOpen] = useState<boolean>(true);
@@ -51,10 +53,6 @@ export const LayoutContent = ({ children }: { children: ReactNode }) => {
     if (!isLargerThanMd) {
       setMobileOpen(false);
     }
-  };
-
-  const toggleColorMode = (): void => {
-    setTheme(theme.palette.mode === "dark" ? "light" : "dark");
   };
 
   return (

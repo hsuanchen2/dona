@@ -12,7 +12,7 @@ import type { SearchOption } from "@/types/SearchMenu";
 import React, { useState, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { debounce } from "@mui/material/utils";
-import { searchStockOrHolder } from "@/services/holders";
+import { searchStockOrHolder } from "@/services/global/search/search";
 import { useTheme } from "@/hooks/useTheme";
 import { CiSearch } from "react-icons/ci";
 import useMediaQuery from "@mui/material/useMediaQuery";

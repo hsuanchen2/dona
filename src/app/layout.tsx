@@ -1,5 +1,3 @@
-import { LayoutContent } from "@/layouts/LayoutContent";
-import { CustomThemeProvider } from "@/theme/CustomThemeProvider";
 import { ThemeProvider } from "next-themes";
 import { GoogleAnalytics } from "@next/third-parties/google";
 
@@ -16,12 +14,10 @@ export default function RootLayout({
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
-          enableSystem={true}
           storageKey="theme-mode"
+          enableSystem={true}
         >
-          <CustomThemeProvider>
-            <LayoutContent>{children}</LayoutContent>
-          </CustomThemeProvider>
+          {children}
         </ThemeProvider>
       </body>
       <GoogleAnalytics gaId="G-K630181WXC" />

@@ -1,8 +1,8 @@
 import { useState, useRef, useMemo, useEffect } from "react";
 import useMediaQuery from "@mui/material/useMediaQuery";
-import DirectorList from "@/components/directors/DirectorList";
-import { DirectorTable } from "@/components/directors/DirectorTable";
-import DisplayTypeRadio from "@/components/directors/DisplayTypeRadio";
+import DirectorList from "@/components/holdings/DirectorList";
+import { DirectorTable } from "@/components/holdings/DirectorTable";
+import DisplayTypeRadio from "@/components/holdings/DisplayTypeRadio";
 import InsetSwitch from "@/components/global/InsetSwitch";
 import * as echarts from "echarts";
 import { Menu } from "@mui/icons-material";
@@ -43,7 +43,7 @@ import {
   getAllMonths,
   convertToHoldingChartData,
   convertDirectorNameHoldingToTable,
-} from "@/services/holders";
+} from "@/services/holding/holders";
 
 import { useTheme } from "@/hooks/useTheme";
 
