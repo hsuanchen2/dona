@@ -1,7 +1,11 @@
 import { ThemeProvider } from "next-themes";
 import { CustomThemeProvider } from "@/theme/CustomThemeProvider";
 import { LayoutContent } from "@/layouts/landing/LandingLayoutContent";
-export default function LandingPageLayout() {
+export default function LandingPageLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   // This layout is used for the landing page
   return (
     <ThemeProvider
@@ -11,9 +15,7 @@ export default function LandingPageLayout() {
       enableSystem={true}
     >
       <CustomThemeProvider>
-        <LayoutContent>
-          <div>I'm landing page</div>
-        </LayoutContent>
+        <LayoutContent>{children}</LayoutContent>
       </CustomThemeProvider>
     </ThemeProvider>
   );

@@ -69,20 +69,22 @@ const RenderCell = (
             </Typography>
           </NextLink>
           {rowData.symbol && rowData.stockName && (
-            <Button
-              variant="outlined"
-              size="small"
+            <Typography
               component={NextLink}
               href={`${Path.DirectorHolders}/${rowData.symbol}`}
               sx={{
-                fontSize: "12px",
+                fontSize: "14px",
                 marginTop: 1,
                 color: theme.palette.secondary.light,
                 borderColor: theme.palette.secondary.light,
+                textDecoration: "none",
+                "&:hover": {
+                  textDecoration: "underline",
+                },
               }}
             >
               {rowData.symbol} {rowData.stockName}
-            </Button>
+            </Typography>
           )}
         </Box>
       </TableCell>

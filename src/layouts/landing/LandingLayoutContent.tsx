@@ -1,13 +1,10 @@
 "use client";
-import { AppBar, Box, Toolbar, IconButton } from "@mui/material";
+import { AppBar, Box, Toolbar } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { ReactNode } from "react";
-import { DarkModeOutlined, WbSunnyOutlined } from "@mui/icons-material";
-import { useThemeToggle } from "@/hooks/ColorModeToggle";
 
 export const LayoutContent = ({ children }: { children: ReactNode }) => {
   const theme = useTheme();
-  const { toggleColorMode } = useThemeToggle();
   return (
     <Box
       sx={{
@@ -37,13 +34,15 @@ export const LayoutContent = ({ children }: { children: ReactNode }) => {
             width: "100%",
           }}
         >
-          <IconButton onClick={toggleColorMode} sx={{ ml: "auto" }}>
-            {theme.palette.mode === "dark" ? (
-              <WbSunnyOutlined />
-            ) : (
-              <DarkModeOutlined />
-            )}
-          </IconButton>
+          <Box
+            component={"img"}
+            sx={{ width: 90, boxSizing: "border-box", marginLeft: 2 }}
+            src={
+              theme.palette.mode === "dark"
+                ? "/DONA_logo_white.svg"
+                : "/DONA_logo_black.svg"
+            }
+          />
         </Toolbar>
       </AppBar>
       {/* 頁面內容 */}
@@ -54,6 +53,8 @@ export const LayoutContent = ({ children }: { children: ReactNode }) => {
           p: 3,
           mt: "48px",
           backgroundColor: theme.palette.background.default,
+          maxWidth: "1200px",
+          marginX: "auto",
         }}
       >
         {children}

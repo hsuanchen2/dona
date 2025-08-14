@@ -7,7 +7,6 @@ import {
   LastPageOutlined,
 } from "@mui/icons-material";
 import { AppBar, Box, Toolbar, IconButton, Divider } from "@mui/material";
-import { useTheme as useNextTheme } from "next-themes";
 import AppDrawer from "@/components/global/Drawer";
 import BreadCrumb from "@/components/global/BreadCrumb";
 import SearchInput from "@/components/global/SearchInput";
@@ -19,7 +18,6 @@ import { useState, useEffect, ReactNode } from "react";
 
 const DRAWER_WIDTH = 240;
 export const LayoutContent = ({ children }: { children: ReactNode }) => {
-  const { setTheme } = useNextTheme();
   const { toggleColorMode } = useThemeToggle();
   const theme = useTheme();
   const [mobileOpen, setMobileOpen] = useState<boolean>(false);
@@ -101,7 +99,7 @@ export const LayoutContent = ({ children }: { children: ReactNode }) => {
           </IconButton>
           <Divider orientation="vertical" variant="middle" flexItem />
           <BreadCrumb />
-          <SearchInput />
+          <SearchInput width={300} />
           <IconButton onClick={toggleColorMode} sx={{ ml: "auto" }}>
             {theme.palette.mode === "dark" ? (
               <WbSunnyOutlined />
