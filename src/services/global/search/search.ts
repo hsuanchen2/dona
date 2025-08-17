@@ -1,4 +1,4 @@
-import { getApiBaseUrl } from "@/utils/apiConfig";
+import { getApiBaseUrl } from "@/utils/gloabl/apiConfig";
 import type { SearchMenuApiResponse, ApiResponse } from "@/types/SearchMenu";
 
 /**

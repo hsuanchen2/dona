@@ -1,7 +1,7 @@
 // app/holdings/director-holders/[slug]/page.tsx
 import { Metadata } from "next";
 import ShareHolders from "./DirectorHolding";
-import { getInsidersOwnership } from "@/services/holding/holders";
+import { getInsidersOwnership } from "@/services/holdings/holders";
 import { notFound } from "next/navigation";
 // 參考: https://react.dev/reference/react/cache
 import { cache } from "react";

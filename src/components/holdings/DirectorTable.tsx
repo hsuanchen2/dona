@@ -16,7 +16,7 @@ import {
   type Holder,
 } from "@/types/DirectorHoldings";
 import MonthPicker from "@/components/holdings/MonthPicker";
-import { numberWithCommas } from "@/utils/utils";
+import { numberWithCommas } from "@/utils/gloabl/utils";
 import { useTheme } from "@/hooks/useTheme";
 import { Path } from "@/enums/global/path";
 import { Theme } from "@mui/material/styles";

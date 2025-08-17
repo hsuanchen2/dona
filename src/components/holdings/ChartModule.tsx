@@ -6,7 +6,7 @@ import DisplayTypeRadio from "@/components/holdings/DisplayTypeRadio";
 import InsetSwitch from "@/components/global/InsetSwitch";
 import * as echarts from "echarts";
 import { Menu } from "@mui/icons-material";
-import { numberWithCommas } from "@/utils/utils";
+import { numberWithCommas } from "@/utils/gloabl/utils";
 import lineChartColors from "@/echarts/lineChartColors.json";
 
 import {
@@ -43,7 +43,7 @@ import {
   getAllMonths,
   convertToHoldingChartData,
   convertDirectorNameHoldingToTable,
-} from "@/services/holding/holders";
+} from "@/services/holdings/holders";
 
 import { useTheme } from "@/hooks/useTheme";
 

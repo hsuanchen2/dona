@@ -1,4 +1,4 @@
-import { getApiBaseUrl } from "@/utils/apiConfig";
+import { getApiBaseUrl } from "@/utils/gloabl/apiConfig";
 import type { ApiResponse } from "@/types/SearchMenu";
 import { ChartDataType } from "@/enums/DirectorChart/directorChart";
 import type {
@@ -13,6 +13,8 @@ import type {
   Holding,
   DirectorTableData,
 } from "@/types/DirectorHoldings";
+
+// TODO: 把轉換資料邏輯移轉到 utils
 
 /**
  * 根據股票代碼取得該公司的董監持股資訊
@@ -55,12 +57,14 @@ export const getSharedHoldingStatusByDirectorName = async (
  * @returns {string[]}
  */
 export const getDefaultSelectedHolders = (data: {
-  [key: string]: number;
+  [key: string]: number | string;
 }): string[] => {
   return Object.keys(data)
     .filter((holder: string) => holder !== "date")
-    .map((holder: string) => holder)
-    .toSorted((a: string, b: string) => data[b] - data[a]);
+    .map((holder: string) => holder) // 過濾掉可能的空值
+    .toSorted(
+      (a: string, b: string) => (data[b] as number) - (data[a] as number)
+    ); // 依照持股數量 DESC 排序
 };
 
 /**

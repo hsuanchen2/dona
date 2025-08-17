@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { getSharedHoldingStatusByDirectorName } from "@/services/holding/holders";
+import { getSharedHoldingStatusByDirectorName } from "@/services/holdings/holders";
 import { ChartModuleType } from "@/enums/DirectorChart/directorChart";
 import ChartModule from "@components/holdings/ChartModule";
 import type { DirectorHolding } from "@/types/DirectorHoldings";

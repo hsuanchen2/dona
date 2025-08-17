@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "unit-test": "vitest",
+    "codegen": "pnpm exec playwright codegen",
+    "e2e-all": "pnpm exec playwright test --ui"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -15,6 +18,7 @@
     "@mui/icons-material": "^6.2.0",
     "@mui/material": "^6.2.0",
     "@next/third-parties": "^15.4.1",
+    "dotenv": "^17.2.1",
     "echarts": "^5.5.1",
     "echarts-for-react": "^3.0.2",
     "next": "^15.4.1",
@@ -26,12 +30,19 @@
     "redux": "^5.0.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.54.2",
+    "@testing-library/dom": "^10.4.1",
+    "@testing-library/react": "^16.3.0",
     "@types/node": "^20",
     "@types/react": "19.0.10",
     "@types/react-dom": "19.0.4",
+    "@vitejs/plugin-react": "^4.7.0",
     "eslint": "^8",
     "eslint-config-next": "15.2.1",
+    "jsdom": "^26.1.0",
     "postcss": "^8",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vite-tsconfig-paths": "^5.1.4",
+    "vitest": "^3.2.4"
   }
 }
