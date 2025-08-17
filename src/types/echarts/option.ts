@@ -60,7 +60,6 @@ export interface EChartsOptionInstance {
   [key: string]: any;
 }
 
-// 為你的特定圖表創建一個更寬鬆的類型
 export interface ChartOption {
   [key: string]: any;
   dataset?: {
