@@ -100,7 +100,8 @@ const SearchAutoComplete = ({
       )}
       sx={{
         fontSize: "14px",
-        background: "white",
+        background: theme.palette.background.paper,
+       borderRadius: "50px",
         width: {
           xs: "100%",
           md: width ? `${width}px` : "300px",

@@ -14,7 +14,7 @@ export default function LandingPageLayout({
       storageKey="theme-mode"
       enableSystem={true}
     >
-      <CustomThemeProvider>
+      <CustomThemeProvider forceLight={true}>
         <LayoutContent>{children}</LayoutContent>
       </CustomThemeProvider>
     </ThemeProvider>

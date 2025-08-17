@@ -21,8 +21,10 @@ const roboto = Roboto({
 });
 export const CustomThemeProvider = ({
   children,
+  forceLight = false,
 }: {
   children: React.ReactNode;
+  forceLight?: boolean;
 }) => {
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
@@ -58,8 +60,8 @@ export const CustomThemeProvider = ({
           ...Array(23).fill("none"), // Ensure exactly 25 elements
         ] as Shadows,
         palette: {
-          mode: resolvedTheme === "dark" ? "dark" : "light",
-          ...(resolvedTheme === "dark"
+          mode: forceLight ? "light" : (resolvedTheme === "dark" ? "dark" : "light"),
+          ...((!forceLight && resolvedTheme === "dark")
             ? {
                 primary: {
                   main: "#EAECEE",
@@ -110,7 +112,7 @@ export const CustomThemeProvider = ({
               }),
         },
       }),
-    [resolvedTheme]
+    [resolvedTheme, forceLight]
   );
 
   // 在客戶端渲染之前返回 null 或基礎佈局
