@@ -24,7 +24,11 @@ export default function LandingPage() {
         src="/DONA_logo_black.svg"
         alt="Description"
       />
-      <SearchInput width={600} height={60} />
+      <SearchInput
+        width={600}
+        height={60}
+        shouldDisplayModalOnSmallScreen={false}
+      />
       <Box
         sx={{
           display: "flex",
@@ -46,13 +50,14 @@ export default function LandingPage() {
           sx={{
             display: "flex",
             alignItems: "center",
-            gap: 1,
+            gap: 2,
           }}
         >
           <Button
             sx={{
               borderRadius: 2,
             }}
+            href="/holdings/director-holders/2330"
             variant="outlined"
           >
             台積電 董監持股資料
@@ -62,6 +67,7 @@ export default function LandingPage() {
               color: theme.palette.text.secondary,
               borderRadius: 2,
             }}
+            href="holdings/director-holdings/魏哲家"
             variant="contained"
           >
             <Box

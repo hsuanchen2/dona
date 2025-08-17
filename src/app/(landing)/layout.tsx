@@ -10,9 +10,9 @@ export default function LandingPageLayout({
   return (
     <ThemeProvider
       attribute="class"
-      defaultTheme="system"
-      storageKey="theme-mode"
-      enableSystem={true}
+      defaultTheme="light"     // 改為 light
+      forcedTheme="light"      // 強制使用淺色主題
+      enableSystem={false}     // 停用系統主題偵測
     >
       <CustomThemeProvider forceLight={true}>
         <LayoutContent>{children}</LayoutContent>

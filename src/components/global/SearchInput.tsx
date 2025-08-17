@@ -101,7 +101,7 @@ const SearchAutoComplete = ({
       sx={{
         fontSize: "14px",
         background: theme.palette.background.paper,
-       borderRadius: "50px",
+        borderRadius: "50px",
         width: {
           xs: "100%",
           md: width ? `${width}px` : "300px",
@@ -216,8 +216,13 @@ const SearchAutoCompleteModal = ({
 interface SearchInputProps {
   width?: number;
   height?: number;
+  shouldDisplayModalOnSmallScreen?: boolean;
 }
-const SearchInput = ({ width, height }: SearchInputProps) => {
+const SearchInput = ({
+  width,
+  height,
+  shouldDisplayModalOnSmallScreen = true,
+}: SearchInputProps) => {
   const { theme } = useTheme();
   const isSmallScreen = useMediaQuery(theme.breakpoints.down("md"));
   const router = useRouter();
@@ -287,7 +292,7 @@ const SearchInput = ({ width, height }: SearchInputProps) => {
 
   return (
     <>
-      {isSmallScreen ? (
+      {isSmallScreen && shouldDisplayModalOnSmallScreen ? (
         <SearchAutoCompleteModal
           handleOpen={handleOpen}
           handleClose={handleClose}
