@@ -12,7 +12,7 @@ import type { SearchOption } from "@/types/SearchMenu";
 import React, { useState, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { debounce } from "@mui/material/utils";
-import { searchStockOrHolder } from "@/services/holders";
+import { searchStockOrHolder } from "@/services/global/search/search";
 import { useTheme } from "@/hooks/useTheme";
 import { CiSearch } from "react-icons/ci";
 import useMediaQuery from "@mui/material/useMediaQuery";
@@ -33,6 +33,8 @@ interface SearchAutoCompleteProps {
     value: string
   ) => void;
   theme: Theme;
+  width?: number;
+  height?: number;
 }
 
 interface ModalSearchProps {
@@ -48,7 +50,23 @@ const SearchAutoComplete = ({
   handleSearchResultClick,
   handleInputChange,
   theme,
+  width,
+  height,
 }: SearchAutoCompleteProps) => {
+  const [isFocused, setIsFocused] = useState(false);
+  const [inputValue, setInputValue] = useState("");
+
+  const handleFocus = () => setIsFocused(true);
+  const handleBlur = () => setIsFocused(false);
+
+  const handleInputChangeWithState = (
+    event: React.SyntheticEvent<Element, Event>,
+    value: string
+  ) => {
+    setInputValue(value);
+    handleInputChange(event, value);
+  };
+
   return (
     <Autocomplete
       {...defaultProps}
@@ -82,9 +100,11 @@ const SearchAutoComplete = ({
       )}
       sx={{
         fontSize: "14px",
+        background: theme.palette.background.paper,
+        borderRadius: "50px",
         width: {
           xs: "100%",
-          md: "300px",
+          md: width ? `${width}px` : "300px",
         },
         [`& .${autocompleteClasses.popupIndicator}`]: {
           transform: "none",
@@ -113,11 +133,13 @@ const SearchAutoComplete = ({
       filterOptions={(x) => x}
       noOptionsText="查無資料"
       onChange={handleSearchResultClick}
-      onInputChange={handleInputChange}
+      onInputChange={handleInputChangeWithState}
       clearOnBlur={false}
       renderInput={(params) => (
         <TextField
           {...params}
+          onFocus={handleFocus}
+          onBlur={handleBlur}
           slotProps={{
             input: {
               ...params.InputProps,
@@ -137,7 +159,10 @@ const SearchAutoComplete = ({
               ),
             },
             inputLabel: {
-              shrink: true,
+              shrink: isFocused || inputValue !== "",
+              sx: {
+                marginLeft: isFocused || inputValue !== "" ? 0 : "32px",
+              },
             },
           }}
           sx={{
@@ -147,7 +172,7 @@ const SearchAutoComplete = ({
               boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
             },
           }}
-          label="輸入公司代號/簡稱"
+          label="輸入公司代號 / 董監姓名"
           variant="outlined"
           size="small"
         />
@@ -188,7 +213,16 @@ const SearchAutoCompleteModal = ({
   );
 };
 
-const SearchInput = () => {
+interface SearchInputProps {
+  width?: number;
+  height?: number;
+  shouldDisplayModalOnSmallScreen?: boolean;
+}
+const SearchInput = ({
+  width,
+  height,
+  shouldDisplayModalOnSmallScreen = true,
+}: SearchInputProps) => {
   const { theme } = useTheme();
   const isSmallScreen = useMediaQuery(theme.breakpoints.down("md"));
   const router = useRouter();
@@ -258,7 +292,7 @@ const SearchInput = () => {
 
   return (
     <>
-      {isSmallScreen ? (
+      {isSmallScreen && shouldDisplayModalOnSmallScreen ? (
         <SearchAutoCompleteModal
           handleOpen={handleOpen}
           handleClose={handleClose}
@@ -270,6 +304,8 @@ const SearchInput = () => {
               handleSearchResultClick={handleSearchResultClick}
               handleInputChange={handleInputChange}
               theme={theme}
+              width={width}
+              height={height}
             />
           }
         />
@@ -280,6 +316,8 @@ const SearchInput = () => {
           handleSearchResultClick={handleSearchResultClick}
           handleInputChange={handleInputChange}
           theme={theme}
+          width={width}
+          height={height}
         />
       )}
     </>

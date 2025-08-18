@@ -9,6 +9,7 @@ import { useMemo } from "react";
 import { usePathname } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { useTheme } from "@/hooks/useTheme";
+import Link from "next/link";
 
 const DRAWER_WIDTH = 250;
 
@@ -91,15 +92,25 @@ export default function AppDrawer({
           mt: 1,
         }}
       >
-        <Box
-          component={"img"}
-          sx={{ width: 90, boxSizing: "border-box", marginLeft: 2 }}
-          src={
-            theme.palette.mode === "dark"
-              ? "/DONA_logo_white.svg"
-              : "/DONA_logo_black.svg"
-          }
-        />
+        <Link href="/" style={{ textDecoration: "none" }}>
+          <Box
+            component={"img"}
+            sx={{
+              width: 90,
+              boxSizing: "border-box",
+              marginLeft: 2,
+              cursor: "pointer",
+              "&:hover": {
+                opacity: 0.8,
+              },
+            }}
+            src={
+              theme.palette.mode === "dark"
+                ? "/DONA_logo_white.svg"
+                : "/DONA_logo_black.svg"
+            }
+          />
+        </Link>
       </Box>
       <List
         sx={{

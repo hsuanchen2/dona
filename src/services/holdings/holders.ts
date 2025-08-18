@@ -1,5 +1,5 @@
-import { getApiBaseUrl } from "@/utils/apiConfig";
-import type { SearchMenuApiResponse, ApiResponse } from "@/types/SearchMenu";
+import { getApiBaseUrl } from "@/utils/gloabl/apiConfig";
+import type { ApiResponse } from "@/types/SearchMenu";
 import { ChartDataType } from "@/enums/DirectorChart/directorChart";
 import type {
   APIResponse,
@@ -14,23 +14,7 @@ import type {
   DirectorTableData,
 } from "@/types/DirectorHoldings";
 
-/**
- * 根據輸入框關鍵字搜尋股票
- * @param {string} searchValue // 搜尋的值，可能是股票名稱或是代碼
- * @returns {SearchMenuApiResponse}
- */
-export const searchStockOrHolder = async (
-  searchValue: string
-): Promise<ApiResponse<SearchMenuApiResponse>> => {
-  const response = await fetch(
-    `${getApiBaseUrl()}/autocomplete?keyword=${searchValue}`,
-    {
-      method: "GET",
-    }
-  );
-  const data = await response.json();
-  return data;
-};
+// TODO: 把轉換資料邏輯移轉到 utils
 
 /**
  * 根據股票代碼取得該公司的董監持股資訊
@@ -40,9 +24,12 @@ export const searchStockOrHolder = async (
 export const getInsidersOwnership = async (
   symbol: string = "2330"
 ): Promise<APIResponse<HolderData>> => {
-  const response = await fetch(`${getApiBaseUrl()}/director-holders/${symbol}`, {
-    method: "GET",
-  });
+  const response = await fetch(
+    `${getApiBaseUrl()}/director-holders/${symbol}`,
+    {
+      method: "GET",
+    }
+  );
   return await response.json();
 };
 
@@ -55,9 +42,12 @@ export const getInsidersOwnership = async (
 export const getSharedHoldingStatusByDirectorName = async (
   directorName: string
 ): Promise<APIResponse<DirectorHolding>> => {
-  const response = await fetch(`${getApiBaseUrl()}/director-holdings/${directorName}`, {
-    method: "GET",
-  });
+  const response = await fetch(
+    `${getApiBaseUrl()}/director-holdings/${directorName}`,
+    {
+      method: "GET",
+    }
+  );
   return await response.json();
 };
 
@@ -67,12 +57,14 @@ export const getSharedHoldingStatusByDirectorName = async (
  * @returns {string[]}
  */
 export const getDefaultSelectedHolders = (data: {
-  [key: string]: number;
+  [key: string]: number | string;
 }): string[] => {
   return Object.keys(data)
     .filter((holder: string) => holder !== "date")
-    .map((holder: string) => holder)
-    .toSorted((a: string, b: string) => data[b] - data[a]);
+    .map((holder: string) => holder) // 過濾掉可能的空值
+    .toSorted(
+      (a: string, b: string) => (data[b] as number) - (data[a] as number)
+    ); // 依照持股數量 DESC 排序
 };
 
 /**
@@ -247,7 +239,3 @@ export const convertToHoldingChartData = (
     withRelatedPartyRate: result.withRelatedPartyRate,
   } as DirectorHoldingsData;
 };
-
-/**
- * 將董監持股資料轉換成 table資料
- */

@@ -1,5 +1,5 @@
 import { ContactForm } from "@/types/contactForm/ContactForm";
-import { getApiBaseUrl } from '@/utils/apiConfig';
+import { getApiBaseUrl } from "@/utils/gloabl/apiConfig";
 
 const baseUrl = getApiBaseUrl();
 export const submitContactForm = async (body: ContactForm) => {

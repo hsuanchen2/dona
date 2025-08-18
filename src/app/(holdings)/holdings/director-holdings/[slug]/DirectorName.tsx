@@ -1,15 +1,16 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { getSharedHoldingStatusByDirectorName } from "@/services/holders";
+import { getSharedHoldingStatusByDirectorName } from "@/services/holdings/holders";
 import { ChartModuleType } from "@/enums/DirectorChart/directorChart";
-import ChartModule from "@components/directors/ChartModule";
+import ChartModule from "@components/holdings/ChartModule";
 import type { DirectorHolding } from "@/types/DirectorHoldings";
 
 interface IProps {
   initialData: { data: DirectorHolding };
   initialDirectorName: string;
 }
+
 export default function DirectorName(props: IProps) {
   const { initialData, initialDirectorName } = props;
   const params = useParams();

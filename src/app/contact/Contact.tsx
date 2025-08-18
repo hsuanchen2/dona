@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { ContactForm } from "@/types/contactForm/ContactForm";
-import { submitContactForm } from "@/services/contact";
+import { submitContactForm } from "@/services/contact/contact";
 import { useTheme } from "@/hooks/useTheme";
 import {
   Box,

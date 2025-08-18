@@ -1,6 +1,6 @@
 "use client";
-import { FieldDefinition } from "@/components/directors/FieldDefinition";
-import ChartModule from "@/components/directors/ChartModule";
+import { FieldDefinition } from "@/components/holdings/FieldDefinition";
+import ChartModule from "@/components/holdings/ChartModule";
 import { Box } from "@mui/material";
 import { useEffect } from "react";
 import { APIResponse, HolderData } from "@/types/DirectorHoldings";
