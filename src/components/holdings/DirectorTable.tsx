@@ -3,11 +3,11 @@ import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
 import TableContainer from "@mui/material/TableContainer";
+import Chip from "@mui/material/Chip";
 import TableHead from "@mui/material/TableHead";
-import Button from "@mui/material/Button";
-// import Link as MUILink from "@mui/material/Link"
 import TableRow from "@mui/material/TableRow";
 import { Typography, Box } from "@mui/material";
+import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
 import NextLink from "next/link";
 import {
   type MonthlyDirectorData,
@@ -68,23 +68,24 @@ const RenderCell = (
               {rowData.name}
             </Typography>
           </NextLink>
+          {/* here */}
           {rowData.symbol && rowData.stockName && (
-            <Typography
+            <Chip
               component={NextLink}
               href={`${Path.DirectorHolders}/${rowData.symbol}`}
+              label={`${rowData.symbol} ${rowData.stockName}`}
+              size="small"
+              deleteIcon={<KeyboardArrowRightIcon />}
+              onDelete={() => {}}
+              clickable
               sx={{
-                fontSize: "14px",
+                fontSize: "12px",
                 marginTop: 1,
                 color: theme.palette.secondary.light,
                 borderColor: theme.palette.secondary.light,
                 textDecoration: "none",
-                "&:hover": {
-                  textDecoration: "underline",
-                },
               }}
-            >
-              {rowData.symbol} {rowData.stockName}
-            </Typography>
+            />
           )}
         </Box>
       </TableCell>

@@ -24,7 +24,7 @@ export async function generateMetadata({
   const stockData = await getStockData(slug);
   return {
     title: `${slug} ${stockData.data.stockName} - 董監持股狀況`,
-    description: `${slug} ${stockData.data.stockName} 董監持股狀況，每月持股狀態`,
+    description: `查看 ${stockData.data.stockName} (${slug}) 的董監持股狀況，包含每月持股變化資訊`,
   };
 }
 
