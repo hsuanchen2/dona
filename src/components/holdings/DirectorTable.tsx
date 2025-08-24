@@ -81,8 +81,9 @@ const RenderCell = (
               sx={{
                 fontSize: "12px",
                 marginTop: 1,
-                color: theme.palette.text.secondary,
-                borderColor: theme.palette.secondary.light,
+                color: theme.palette.chip.primary,
+                backgroundColor: theme.palette.chip.secondary,
+                borderColor: theme.palette.chip.primary,
                 textDecoration: "none",
               }}
             />
