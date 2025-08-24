@@ -60,8 +60,12 @@ export const CustomThemeProvider = ({
           ...Array(23).fill("none"), // Ensure exactly 25 elements
         ] as Shadows,
         palette: {
-          mode: forceLight ? "light" : (resolvedTheme === "dark" ? "dark" : "light"),
-          ...((!forceLight && resolvedTheme === "dark")
+          mode: forceLight
+            ? "light"
+            : resolvedTheme === "dark"
+            ? "dark"
+            : "light",
+          ...(!forceLight && resolvedTheme === "dark"
             ? {
                 primary: {
                   main: "#EAECEE",
