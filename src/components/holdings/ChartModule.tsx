@@ -1,11 +1,10 @@
 import { useState, useRef, useMemo, useEffect } from "react";
 import useMediaQuery from "@mui/material/useMediaQuery";
-import DirectorList from "@/components/holdings/DirectorList";
+import DirectorListWithModal from "@/components/holdings/DirectorList";
 import { DirectorTable } from "@/components/holdings/DirectorTable";
 import DisplayTypeRadio from "@/components/holdings/DisplayTypeRadio";
 import InsetSwitch from "@/components/global/InsetSwitch";
 import * as echarts from "echarts";
-import { Menu } from "@mui/icons-material";
 import { numberWithCommas } from "@/utils/gloabl/utils";
 import lineChartColors from "@/echarts/lineChartColors.json";
 
@@ -34,7 +33,8 @@ import {
   type LegendSelectChangedParams,
   type EChartsOptionInstance,
 } from "@/types/echarts/option";
-import { Typography, Card, Box, Collapse, IconButton } from "@mui/material";
+import { Typography, Card, Box, IconButton } from "@mui/material";
+import { FilterList } from "@mui/icons-material";
 
 import {
   getDefaultSelectedHolders,
@@ -56,6 +56,10 @@ const LineChart = (props: LineChartProps) => {
   /**
    * TODO:
    * 把 chart 初始化邏輯寫成 custom hook?
+   */
+
+  /**
+   * https://echarts.apache.org/zh/option.html#tooltip.triggerOn
    */
   const { rawData, type } = props;
   // 創建預設的空數據結構
@@ -99,7 +103,7 @@ const LineChart = (props: LineChartProps) => {
   }, [rawData, type]);
   const { theme } = useTheme();
   const chartRef = useRef<HTMLDivElement | null>(null);
-  const isAboveMd = useMediaQuery(theme.breakpoints.up("md"));
+  const isAboveLg = useMediaQuery(theme.breakpoints.up("lg"));
   const [chartInstance, setChartInstance] = useState<echarts.ECharts | null>(
     null
   );
@@ -113,6 +117,10 @@ const LineChart = (props: LineChartProps) => {
   );
   const [checkedHolders, setCheckedHolders] = useState<string[]>([]);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [modalOpen, setModalOpen] = useState(false);
+
+  const openModal = () => setModalOpen(true);
+  const closeModal = () => setModalOpen(false);
 
   const [tableData, setTableData] = useState<{
     [key: string]: MonthlyDirectorData[];
@@ -127,12 +135,7 @@ const LineChart = (props: LineChartProps) => {
   const isDarkMode = useMemo(() => {
     return theme.palette.mode === "dark";
   }, [theme.palette.mode]);
-  const [showListOnSmall, setShowListOnSmall] = useState<boolean>(false);
   const resizeObserver = useRef<ResizeObserver | null>(null);
-
-  const toggleDirectorListDisplay = (): void => {
-    setShowListOnSmall((prev: boolean) => !prev);
-  };
 
   const toggleSelectAll = (status: boolean) => {
     const currentOption =
@@ -314,17 +317,19 @@ const LineChart = (props: LineChartProps) => {
 
     // 更新整個 tooltip 配置
     if (currentOption.tooltip?.[0]) {
-      currentOption.tooltip[0] = {
+      const updatedTooltip = {
         ...currentOption.tooltip[0],
         backgroundColor: isDarkMode
           ? "#37393d"
           : theme.palette.background.paper,
+        triggerOn: isAboveLg ? "mousemove" : "click", // 根據螢幕尺寸設定觸發方式
         textStyle: {
           color: theme.palette.text.secondary,
         },
         formatter: (params: EChartsTooltipParam[]) =>
           generateTooltipContent(params, displayedDataType),
       };
+      currentOption.tooltip[0] = updatedTooltip as any;
     }
 
     chartInstance.setOption(currentOption);
@@ -426,9 +431,22 @@ const LineChart = (props: LineChartProps) => {
   }, [chartInstance]);
 
   useEffect(() => {
-    setShowListOnSmall(false);
     chartInstance?.resize();
-  }, [isAboveMd]);
+
+    // 更新 tooltip 觸發方式
+    if (chartInstance) {
+      const currentOption =
+        chartInstance.getOption() as Partial<EChartsOptionInstance>;
+      if (currentOption.tooltip?.[0]) {
+        const updatedTooltip = {
+          ...currentOption.tooltip[0],
+          triggerOn: isAboveLg ? "mousemove" : "click",
+        };
+        currentOption.tooltip[0] = updatedTooltip as any;
+        chartInstance.setOption(currentOption);
+      }
+    }
+  }, [isAboveLg]);
 
   useEffect(() => {
     if (!chartRef.current || !rawData) return;
@@ -498,6 +516,7 @@ const LineChart = (props: LineChartProps) => {
           (document.querySelector("chartContainer") as HTMLElement) ||
           undefined,
         trigger: "axis",
+        triggerOn: isAboveLg ? "mousemove" : "click", // 桌面版使用 hover，移動版使用點擊
         position: "inside",
         backgroundColor: isDarkMode
           ? "#37393d"
@@ -676,9 +695,9 @@ const LineChart = (props: LineChartProps) => {
             handleDisplayedDataTypeChange={handleDisplayedDataTypeChange}
           />
           <InsetSwitch label="包含關係人" onClick={toggleDisplayRelatedParty} />
-          {!isAboveMd && (
-            <IconButton onClick={toggleDirectorListDisplay} size="small">
-              <Menu fontSize="inherit" />
+          {!isAboveLg && (
+            <IconButton onClick={openModal}>
+              <FilterList />
             </IconButton>
           )}
         </Box>
@@ -732,39 +751,17 @@ const LineChart = (props: LineChartProps) => {
               }}
             />
           </Card>
-          {isAboveMd ? (
-            <DirectorList
-              listStatus={listStatus}
-              toggleSelectAll={toggleSelectAll}
-              handleListItemClick={handleListItemClick}
-              resetSelectedHolders={resetSelectedHolders}
-              uniqueHolderNames={uniqueHolderNames}
-              checkedHolders={checkedHolders}
-              legendColors={legendColors}
-            />
-          ) : (
-            <Collapse
-              in={showListOnSmall}
-              unmountOnExit
-              mountOnEnter
-              sx={{
-                position: "absolute",
-                right: 0,
-                top: 0,
-                zIndex: 1,
-              }}
-            >
-              <DirectorList
-                listStatus={listStatus}
-                toggleSelectAll={toggleSelectAll}
-                handleListItemClick={handleListItemClick}
-                resetSelectedHolders={resetSelectedHolders}
-                uniqueHolderNames={uniqueHolderNames}
-                checkedHolders={checkedHolders}
-                legendColors={legendColors}
-              />
-            </Collapse>
-          )}
+          <DirectorListWithModal
+            listStatus={listStatus}
+            toggleSelectAll={toggleSelectAll}
+            handleListItemClick={handleListItemClick}
+            resetSelectedHolders={resetSelectedHolders}
+            uniqueHolderNames={uniqueHolderNames}
+            checkedHolders={checkedHolders}
+            legendColors={legendColors}
+            modalOpen={modalOpen}
+            onModalClose={closeModal}
+          />
         </Box>
       </Box>
       <DirectorTable
