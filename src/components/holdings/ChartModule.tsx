@@ -1,4 +1,4 @@
-import { useState, useRef, useMemo, useEffect } from "react";
+import { useState, useRef, useMemo, useEffect, use } from "react";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import DirectorListWithModal from "@/components/holdings/DirectorList";
 import { DirectorTable } from "@/components/holdings/DirectorTable";
@@ -45,7 +45,7 @@ import {
   convertDirectorNameHoldingToTable,
 } from "@/services/holdings/holders";
 
-import { useTheme } from "@/hooks/useTheme";
+import { useTheme } from "@/hooks/global/useTheme";
 
 interface LineChartProps {
   rawData: APIResponse<HolderData | DirectorHolding> | null;
@@ -111,6 +111,8 @@ const LineChart = (props: LineChartProps) => {
   const [displayedDataType, setDisplayedDataType] = useState<DisplayedDataType>(
     DisplayedDataType.LOTS
   );
+  const [displayRelatedParty, setDisplayRelatedParty] =
+    useState<boolean>(false);
   const [months, setMonths] = useState<Month[]>([]);
   const [uniqueHolderNames, setUniqueHolderNames] = useState<Set<string>>(
     () => new Set<string>()
@@ -342,21 +344,29 @@ const LineChart = (props: LineChartProps) => {
     if (!moduleData?.ownershipData) return;
 
     const newDisplayType = event.target.value as DisplayedDataType;
-    setDisplayedDataType(event.target.value as DisplayedDataType);
+    setDisplayedDataType(newDisplayType as DisplayedDataType);
     const currentOption =
       chartInstance?.getOption() as Partial<EChartsOptionInstance>;
 
     if (currentOption?.dataset?.[0]) {
-      if (event.target.value === DisplayedDataType.LOTS) {
-        currentOption.dataset[0].source = moduleData.ownershipData?.lots;
-      } else {
-        currentOption.dataset[0].source = moduleData.ownershipData?.rate;
+      switch (newDisplayType) {
+        case DisplayedDataType.LOTS:
+          if (displayRelatedParty) {
+            currentOption.dataset[0].source =
+              moduleData.ownershipData?.withRelatedPartyLots;
+          } else {
+            currentOption.dataset[0].source = moduleData.ownershipData?.lots;
+          }
+          break;
+        case DisplayedDataType.RATE:
+          if (displayRelatedParty) {
+            currentOption.dataset[0].source =
+              moduleData.ownershipData?.withRelatedPartyRate;
+          } else {
+            currentOption.dataset[0].source = moduleData.ownershipData?.rate;
+          }
+          break;
       }
-    }
-
-    if (currentOption?.tooltip?.[0]) {
-      currentOption.tooltip[0].formatter = (params: EChartsTooltipParam[]) =>
-        generateTooltipContent(params, newDisplayType);
     }
     chartInstance?.setOption(currentOption);
   };
@@ -366,6 +376,7 @@ const LineChart = (props: LineChartProps) => {
   ): void => {
     if (!moduleData?.ownershipData) return;
     const displayRelatedParty = event.target.checked;
+    setDisplayRelatedParty(displayRelatedParty);
     const currentOption =
       chartInstance?.getOption() as Partial<EChartsOptionInstance>;
 
@@ -595,8 +606,6 @@ const LineChart = (props: LineChartProps) => {
       if (data) {
         setCurrentTableData(data);
         setSelectedMonth(targetMonth);
-      } else {
-        console.log("No tableData found for month:", targetMonth);
       }
     });
 

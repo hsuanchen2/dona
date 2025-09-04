@@ -13,7 +13,7 @@ import React, { useState, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { debounce } from "@mui/material/utils";
 import { searchStockOrHolder } from "@/services/global/search/search";
-import { useTheme } from "@/hooks/useTheme";
+import { useTheme } from "@/hooks/global/useTheme";
 import { CiSearch } from "react-icons/ci";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { Theme } from "@mui/material/styles";

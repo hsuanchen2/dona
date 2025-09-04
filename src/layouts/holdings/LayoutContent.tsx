@@ -12,7 +12,7 @@ import BreadCrumb from "@/components/global/BreadCrumb";
 import SearchInput from "@/components/global/SearchInput";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTheme } from "@mui/material/styles";
-import { useThemeToggle } from "@/hooks/ColorModeToggle";
+import { useThemeToggle } from "@/hooks/global/useColorModeToggle";
 
 import { useState, useEffect, ReactNode } from "react";
 

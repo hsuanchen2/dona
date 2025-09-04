@@ -1,7 +1,7 @@
 "use client";
 import { Box, Button, Typography } from "@mui/material";
 import SearchInput from "@/components/global/SearchInput";
-import { useTheme } from "@/hooks/useTheme";
+import { useTheme } from "@/hooks/global/useTheme";
 export default function LandingPage() {
   const { theme } = useTheme();
   return (
