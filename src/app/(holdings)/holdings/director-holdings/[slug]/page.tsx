@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import DirectorName from "./DirectorName";
 import { getSharedHoldingStatusByDirectorName } from "@/services/holdings/holders";
+
 export async function generateMetadata({
   params,
 }: {

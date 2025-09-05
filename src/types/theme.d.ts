@@ -10,5 +10,9 @@ declare module "@mui/material/styles" {
       primary: string;
       secondary: string;
     };
+    chip: {
+      primary: string;
+      secondary: string;
+    };
   }
 }

@@ -60,8 +60,12 @@ export const CustomThemeProvider = ({
           ...Array(23).fill("none"), // Ensure exactly 25 elements
         ] as Shadows,
         palette: {
-          mode: forceLight ? "light" : (resolvedTheme === "dark" ? "dark" : "light"),
-          ...((!forceLight && resolvedTheme === "dark")
+          mode: forceLight
+            ? "light"
+            : resolvedTheme === "dark"
+            ? "dark"
+            : "light",
+          ...(!forceLight && resolvedTheme === "dark"
             ? {
                 primary: {
                   main: "#EAECEE",
@@ -84,6 +88,10 @@ export const CustomThemeProvider = ({
                 link: {
                   primary: "#4D97CB",
                   secondary: "#989B9E",
+                },
+                chip: {
+                  primary: "#ADAFB2",
+                  secondary: "#4E5052",
                 },
               }
             : {
@@ -108,6 +116,10 @@ export const CustomThemeProvider = ({
                 link: {
                   primary: "#4D97CB", // Link color
                   secondary: "#6F6F71", // Light text color
+                },
+                chip: {
+                  primary: "#979797",
+                  secondary: "#E3E3E3",
                 },
               }),
         },

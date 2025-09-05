@@ -27,6 +27,7 @@ This file provides guidance for Copilot when working with code in this repositor
 - **State Management**: Redux + React Hook Form
 - **Themes**: `next-themes` for light/dark mode switching
 - **Fonts**: Google Fonts (Noto Sans TC, Roboto) + Geist
+- **Tests**: Vitest for unit and Playwright for end-to-end testing
 
 ### Key Directories
 

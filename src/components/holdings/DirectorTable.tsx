@@ -3,11 +3,11 @@ import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
 import TableContainer from "@mui/material/TableContainer";
+import Chip from "@mui/material/Chip";
 import TableHead from "@mui/material/TableHead";
-import Button from "@mui/material/Button";
-// import Link as MUILink from "@mui/material/Link"
 import TableRow from "@mui/material/TableRow";
 import { Typography, Box } from "@mui/material";
+import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
 import NextLink from "next/link";
 import {
   type MonthlyDirectorData,
@@ -17,7 +17,7 @@ import {
 } from "@/types/DirectorHoldings";
 import MonthPicker from "@/components/holdings/MonthPicker";
 import { numberWithCommas } from "@/utils/gloabl/utils";
-import { useTheme } from "@/hooks/useTheme";
+import { useTheme } from "@/hooks/global/useTheme";
 import { Path } from "@/enums/global/path";
 import { Theme } from "@mui/material/styles";
 
@@ -68,23 +68,25 @@ const RenderCell = (
               {rowData.name}
             </Typography>
           </NextLink>
+          {/* here */}
           {rowData.symbol && rowData.stockName && (
-            <Typography
+            <Chip
               component={NextLink}
               href={`${Path.DirectorHolders}/${rowData.symbol}`}
+              label={`${rowData.symbol} ${rowData.stockName}`}
+              size="small"
+              deleteIcon={<KeyboardArrowRightIcon />}
+              onDelete={() => {}}
+              clickable
               sx={{
-                fontSize: "14px",
+                fontSize: "12px",
                 marginTop: 1,
-                color: theme.palette.secondary.light,
-                borderColor: theme.palette.secondary.light,
+                color: theme.palette.chip.primary,
+                backgroundColor: theme.palette.chip.secondary,
+                borderColor: theme.palette.chip.primary,
                 textDecoration: "none",
-                "&:hover": {
-                  textDecoration: "underline",
-                },
               }}
-            >
-              {rowData.symbol} {rowData.stockName}
-            </Typography>
+            />
           )}
         </Box>
       </TableCell>

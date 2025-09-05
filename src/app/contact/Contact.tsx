@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { ContactForm } from "@/types/contactForm/ContactForm";
 import { submitContactForm } from "@/services/contact/contact";
-import { useTheme } from "@/hooks/useTheme";
+import { useTheme } from "@/hooks/global/useTheme";
 import {
   Box,
   TextField,

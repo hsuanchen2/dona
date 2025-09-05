@@ -5,11 +5,11 @@ import DrawerButton from "@/components/global/DrawerButton";
 import Groups2OutlinedIcon from "@mui/icons-material/Groups2Outlined";
 import PersonSearchOutlinedIcon from "@mui/icons-material/PersonSearchOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import LogoLink from "@/components/global/LogoLink";
 import { useMemo } from "react";
 import { usePathname } from "next/navigation";
 import { useRouter } from "next/navigation";
-import { useTheme } from "@/hooks/useTheme";
-import Link from "next/link";
+import { useTheme } from "@/hooks/global/useTheme";
 
 const DRAWER_WIDTH = 250;
 
@@ -92,25 +92,7 @@ export default function AppDrawer({
           mt: 1,
         }}
       >
-        <Link href="/" style={{ textDecoration: "none" }}>
-          <Box
-            component={"img"}
-            sx={{
-              width: 90,
-              boxSizing: "border-box",
-              marginLeft: 2,
-              cursor: "pointer",
-              "&:hover": {
-                opacity: 0.8,
-              },
-            }}
-            src={
-              theme.palette.mode === "dark"
-                ? "/DONA_logo_white.svg"
-                : "/DONA_logo_black.svg"
-            }
-          />
-        </Link>
+        <LogoLink />
       </Box>
       <List
         sx={{
